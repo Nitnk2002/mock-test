@@ -202,13 +202,16 @@ rm -rf /tmp/mocktest-upload
 
 On your **local computer**:
 ```bash
-# 1. Compute checksum locally:
+# 1. Convert content.db to journal_mode=DELETE (ensures single-file read-only mount without WAL lock journals)
+sqlite3 server/data/content.db "PRAGMA journal_mode = DELETE; VACUUM;"
+
+# 2. Compute checksum locally:
 sha256sum server/data/content.db
 
-# 2. Transfer content.db via scp:
+# 3. Transfer content.db via scp:
 scp -P 22 -i /path/to/private_key server/data/content.db ubuntu@YOUR_VM_PUBLIC_IP:/tmp/content.db
 
-# 3. (Optional) If you ran image mirroring locally, sync the media assets (approx 1.3 GB):
+# 4. (Optional) If you ran image mirroring locally, sync the media assets (approx 1.3 GB):
 rsync -avz -P -e "ssh -i /path/to/private_key" server/data/media/ ubuntu@YOUR_VM_PUBLIC_IP:/tmp/media/
 ```
 
@@ -297,23 +300,53 @@ Caddy will automatically contact Let's Encrypt, verify domain ownership via HTTP
 
 ---
 
-## 11. Off-Box Automated Backups via rclone (Optional but Highly Recommended)
+## 11. Off-Box Automated Backups via Encrypted rclone (`rclone crypt`)
 
-Because free virtual machines can theoretically be terminated or suffer disk corruption, syncing your encrypted daily backups off-box ensures total data survival.
+To guarantee data survival even if the cloud instance is unexpectedly terminated or reinstalled, backups should be replicated off-box. To ensure student attempt records and personal data remain 100% confidential in cloud storage, use **rclone crypt** for end-to-end client-side AES-256 encryption.
 
-Install and configure `rclone` (connects to Google Drive, OneDrive, Dropbox, or OCI Object Storage Free Tier):
+### Step A: Install rclone
 ```bash
 sudo apt-get install -y rclone
+```
+
+### Step B: Configure Base Cloud Storage Remote (`remote-storage`)
+Run the interactive wizard as the `mocktest` system user:
+```bash
 sudo -u mocktest rclone config
 ```
-1. Create a new remote named: `remote-backup`
-2. Select your cloud storage provider (e.g. `drive` for Google Drive or `s3` for OCI Object Storage).
-3. Follow the guided authentication prompts.
-4. Test the remote connection:
+1. Type `n` for New remote.
+2. Name: `remote-storage`
+3. Storage type: choose your preferred provider:
+   - `drive` for Google Drive
+   - `onedrive` for Microsoft OneDrive
+   - `s3` for OCI Object Storage / AWS S3 / Cloudflare R2
+4. Follow the interactive authentication instructions.
+5. Test the base connection:
    ```bash
-   sudo -u mocktest rclone lsd remote-backup:
+   sudo -u mocktest rclone lsd remote-storage:
    ```
-5. Once configured, `deploy/backup.sh` will automatically detect `remote-backup:` and replicate your nightly backups off-box at 03:00 IST!
+
+### Step C: Configure Encrypted Wrapper Remote (`mocktest-crypt`)
+Run `sudo -u mocktest rclone config` again:
+1. Type `n` for New remote.
+2. Name: `mocktest-crypt`
+3. Storage type: Choose `crypt` (Encrypt/Decrypt a remote).
+4. Remote to encrypt/decrypt: Enter `remote-storage:mocktest-backups`
+5. Filename encryption: Select `standard` (encrypts filenames so file names like `users_20261119.db.gz` are hidden as random cipher text).
+6. Directory name encryption: Select `true`.
+7. Password: Enter a strong passphrase (and save it securely in your password manager!).
+8. Password salt: Enter a strong salt (or choose generate).
+9. Confirm and exit (`q`).
+
+### Step D: Automated Nightly Off-Box Replication
+Once configured, `deploy/backup.sh` automatically detects `mocktest-crypt:` and syncs encrypted copies of all verified daily and weekly archives off-box every night at 03:00 IST!
+
+### Step E: One-Command Disaster Recovery from Remote
+If you ever need to rebuild the server on a fresh machine or restore from cloud storage:
+```bash
+# Automatically finds the latest remote backup, downloads it, decrypts it, validates integrity, and restores:
+sudo /var/www/mock-test/deploy/restore.sh --from-remote mocktest-crypt:
+```
 
 ---
 

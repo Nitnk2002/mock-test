@@ -379,3 +379,60 @@ test('10. Production Startup Safety & Secure Cookie Checks', () => {
     });
   }, 'Should start successfully with strong non-default password in production');
 });
+
+test('11. Foreign Key Enforcement & Cascading User Deletion (Attempts, Responses, Bookmarks, Sessions)', async () => {
+  // 1. Confirm PRAGMA foreign_keys = ON is active in users.db
+  const fkStatus = usersDb.pragma('foreign_keys', { simple: true });
+  assert.strictEqual(fkStatus, 1, 'users.db MUST have PRAGMA foreign_keys = ON enforced');
+
+  // 2. Create test user
+  const hashed = await hashPassword('CascadePass123!');
+  const userResult = usersDb.prepare(`
+    INSERT INTO users (username, password_hash, display_name, role, must_change_password, is_active, created_at, updated_at)
+    VALUES ('cascade_candidate', ?, 'Cascade Student', 'member', 0, 1, datetime('now'), datetime('now'))
+  `).run(hashed);
+  const candidateId = Number(userResult.lastInsertRowid);
+
+  // 3. Create a session for the candidate
+  usersDb.prepare(`
+    INSERT INTO sessions (id, user_id, created_at, expires_at, last_active_at)
+    VALUES ('session_cascade_test_01', ?, datetime('now'), datetime('now', '+14 days'), datetime('now'))
+  `).run(candidateId);
+
+  // 4. Create bookmarks for the candidate
+  usersDb.prepare(`
+    INSERT INTO question_bookmarks (user_id, test_id, question_index, created_at)
+    VALUES (?, 'TEST_CASC_1', 1, datetime('now')), (?, 'TEST_CASC_1', 2, datetime('now'))
+  `).run(candidateId, candidateId);
+
+  // 5. Create an attempt for the candidate
+  const attemptResult = usersDb.prepare(`
+    INSERT INTO attempts (user_id, test_id, test_version, mode, time_option, status, started_at, last_autosave_at, created_at)
+    VALUES (?, 'TEST_CASC_1', 1, 'exam', 'standard', 'submitted', datetime('now'), datetime('now'), datetime('now'))
+  `).run(candidateId);
+  const attemptId = Number(attemptResult.lastInsertRowid);
+
+  // 6. Create responses belonging to that attempt
+  usersDb.prepare(`
+    INSERT INTO attempt_responses (attempt_id, question_index, chosen_option, is_correct, status, section_name, subject, topic)
+    VALUES (?, 1, 2, 1, 'answered', 'General', 'Quant', 'Arithmetic'),
+           (?, 2, 3, 0, 'answered', 'General', 'Quant', 'Algebra')
+  `).run(attemptId, attemptId);
+
+  // Verify all rows exist before deletion
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM users WHERE id = ?').get(candidateId).c, 1);
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM sessions WHERE user_id = ?').get(candidateId).c, 1);
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM question_bookmarks WHERE user_id = ?').get(candidateId).c, 2);
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM attempts WHERE id = ?').get(attemptId).c, 1);
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM attempt_responses WHERE attempt_id = ?').get(attemptId).c, 2);
+
+  // 7. Delete user from users table
+  usersDb.prepare('DELETE FROM users WHERE id = ?').run(candidateId);
+
+  // 8. Verify cascade deletion across all child tables
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM users WHERE id = ?').get(candidateId).c, 0, 'User row must be deleted');
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM sessions WHERE user_id = ?').get(candidateId).c, 0, 'Sessions must cascade delete');
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM question_bookmarks WHERE user_id = ?').get(candidateId).c, 0, 'Bookmarks must cascade delete');
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM attempts WHERE id = ?').get(attemptId).c, 0, 'Attempts must cascade delete');
+  assert.strictEqual(usersDb.prepare('SELECT count(*) as c FROM attempt_responses WHERE attempt_id = ?').get(attemptId).c, 0, 'Attempt responses must cascade delete');
+});

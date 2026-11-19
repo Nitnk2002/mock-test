@@ -47,3 +47,53 @@ test('SEC-19: Built client dist/index.html does not contain inline scripts', () 
     );
   }
 });
+
+test('SEC-20: HSTS and Dynamic CSP Headers (MEDIA_MIRRORED flag behavior)', () => {
+  const securityHeaders = require('../src/middleware/securityHeaders');
+  const config = require('../src/config');
+
+  // Fake response mock
+  const createMockRes = () => {
+    const headers = {};
+    return {
+      setHeader: (name, val) => { headers[name.toLowerCase()] = val; },
+      getHeader: (name) => headers[name.toLowerCase()],
+      headers,
+    };
+  };
+
+  // Test 1: Verify default (MEDIA_MIRRORED = false)
+  config.MEDIA_MIRRORED = false;
+  const resDefault = createMockRes();
+  securityHeaders({}, resDefault, () => {});
+
+  assert.strictEqual(
+    resDefault.getHeader('strict-transport-security'),
+    'max-age=31536000',
+    'HSTS must be max-age=31536000 with no preload or includeSubDomains'
+  );
+
+  const cspDefault = resDefault.getHeader('content-security-policy');
+  assert.ok(
+    cspDefault.includes("img-src 'self' data: https://u1.oliveboard.in https://cms-cdn.classplus.co https://s1.practicemock.com"),
+    `CSP should permit external educational CDN image origins when MEDIA_MIRRORED is false. Got: ${cspDefault}`
+  );
+
+  // Test 2: Verify narrowed (MEDIA_MIRRORED = true)
+  config.MEDIA_MIRRORED = true;
+  const resNarrow = createMockRes();
+  securityHeaders({}, resNarrow, () => {});
+
+  const cspNarrow = resNarrow.getHeader('content-security-policy');
+  assert.ok(
+    cspNarrow.includes("img-src 'self' data:;"),
+    `CSP must narrow img-src strictly to 'self' data: when MEDIA_MIRRORED is true. Got: ${cspNarrow}`
+  );
+  assert.ok(
+    !cspNarrow.includes('oliveboard.in') && !cspNarrow.includes('classplus.co'),
+    'CSP must not include external domains when MEDIA_MIRRORED is true'
+  );
+
+  // Reset config back to default
+  config.MEDIA_MIRRORED = false;
+});

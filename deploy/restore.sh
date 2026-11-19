@@ -8,20 +8,53 @@
 set -euo pipefail
 
 if [ "$#" -lt 1 ]; then
-    echo "Usage: $0 <path_to_backup_file.db.gz> [target_database_path]"
-    exit 1
-fi
-
-BACKUP_FILE="$1"
-TARGET_DB="${2:-${USERS_DB_PATH:-/var/www/mock-test/server/data/users.db}}"
-
-if [ ! -f "${BACKUP_FILE}" ]; then
-    echo "[ERROR] Backup file not found: ${BACKUP_FILE}"
+    echo "Usage: $0 <path_to_backup_file.db.gz | --from-remote [remote_name]> [target_database_path]"
+    echo "Examples:"
+    echo "  $0 /var/backups/mocktest/daily/users_20261119.db.gz"
+    echo "  $0 --from-remote mocktest-crypt:"
     exit 1
 fi
 
 TEMP_RESTORE_DIR=$(mktemp -d)
 trap 'rm -rf "${TEMP_RESTORE_DIR}"' EXIT
+
+BACKUP_ARG="$1"
+TARGET_DB="${2:-${USERS_DB_PATH:-/var/www/mock-test/server/data/users.db}}"
+
+# Handle --from-remote or remote source
+if [ "${BACKUP_ARG}" == "--from-remote" ] || [[ "${BACKUP_ARG}" == *":"* ]]; then
+    REMOTE_NAME="mocktest-crypt:"
+    if [ "${BACKUP_ARG}" == "--from-remote" ] && [ "$#" -ge 2 ] && [[ "$2" == *":"* ]]; then
+        REMOTE_NAME="$2"
+        TARGET_DB="${3:-${USERS_DB_PATH:-/var/www/mock-test/server/data/users.db}}"
+    elif [[ "${BACKUP_ARG}" == *":"* ]]; then
+        REMOTE_NAME="${BACKUP_ARG}"
+    fi
+
+    echo "[INFO] Fetching latest backup from remote: ${REMOTE_NAME}..."
+    if ! command -v rclone &> /dev/null; then
+        echo "[ERROR] rclone command not found. Install rclone to restore from remote."
+        exit 1
+    fi
+
+    LATEST_REMOTE_FILE=$(rclone lsf "${REMOTE_NAME}/daily/" --files-only 2>/dev/null | sort | tail -n 1 || true)
+    if [ -z "${LATEST_REMOTE_FILE}" ]; then
+        echo "[ERROR] No backup files found in ${REMOTE_NAME}/daily/"
+        exit 1
+    fi
+
+    echo "[INFO] Found latest remote backup: ${LATEST_REMOTE_FILE}"
+    LOCAL_FETCHED="${TEMP_RESTORE_DIR}/${LATEST_REMOTE_FILE}"
+    rclone copy "${REMOTE_NAME}/daily/${LATEST_REMOTE_FILE}" "${TEMP_RESTORE_DIR}/"
+    BACKUP_FILE="${LOCAL_FETCHED}"
+else
+    BACKUP_FILE="${BACKUP_ARG}"
+fi
+
+if [ ! -f "${BACKUP_FILE}" ]; then
+    echo "[ERROR] Backup file not found: ${BACKUP_FILE}"
+    exit 1
+fi
 
 TEMP_DB="${TEMP_RESTORE_DIR}/restored.db"
 

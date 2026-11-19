@@ -28,7 +28,7 @@ mocktest.example.com {
 
     # Strict Security Headers
     header {
-        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        Strict-Transport-Security "max-age=31536000"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
         Referrer-Policy "strict-origin-when-cross-origin"

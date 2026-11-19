@@ -60,12 +60,18 @@ echo "[INFO] Rotated daily backups (retained last 14 days)."
 find "${WEEKLY_DIR}" -name "users_week_*.db.gz" -type f -mtime +56 -delete
 echo "[INFO] Rotated weekly backups (retained last 8 weeks)."
 
-# Optional Off-Box Replication via rclone (OCI Object Storage / Google Drive / OneDrive)
-# If rclone is configured for remote "remote-backup", uncomment below:
-if command -v rclone &> /dev/null && rclone listremotes | grep -q "remote-backup:"; then
-    echo "[INFO] Syncing backups off-box via rclone..."
-    rclone copy "${BACKUP_ROOT}" remote-backup:mocktest-backups/ --fast-list
-    echo "[SUCCESS] Off-box backup sync completed."
+# Optional Off-Box Replication via rclone (Encrypted Off-Box Backups)
+# Prioritizes encrypted crypt remote "mocktest-crypt:" for end-to-end client-side encryption.
+if command -v rclone &> /dev/null; then
+    if rclone listremotes | grep -q "^mocktest-crypt:"; then
+        echo "[INFO] Syncing backups off-box via encrypted rclone remote (mocktest-crypt:)..."
+        rclone copy "${BACKUP_ROOT}" mocktest-crypt:/ --fast-list
+        echo "[SUCCESS] Encrypted off-box backup sync completed."
+    elif rclone listremotes | grep -q "^remote-backup:"; then
+        echo "[INFO] Syncing backups off-box via rclone remote (remote-backup:mocktest-backups/)..."
+        rclone copy "${BACKUP_ROOT}" remote-backup:mocktest-backups/ --fast-list
+        echo "[SUCCESS] Off-box backup sync completed."
+    fi
 fi
 
 echo "[DONE] Backup routine completed successfully at $(date)."

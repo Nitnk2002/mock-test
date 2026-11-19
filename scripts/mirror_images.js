@@ -363,25 +363,84 @@ async function main() {
     console.log(`  - Image tags rewritten to /api/media/<hash>: ${rewrittenUrlsCount}`);
     console.log(`  - Questions newly flagged media_missing=1:    ${questionsFlaggedMissing}\n`);
 
-    // Recompute playable_questions and playable_marks for all tests
-    console.log('Recomputing playable_questions and playable_marks across tests...');
+    // Recompute playable_questions, playable_marks, scaled durations, and is_hidden
+    console.log('Recomputing playable_questions, playable_marks, scaled durations, and is_hidden across tests...');
+    const newlyHiddenTests = [];
+
     const recomputeTx = db.transaction(() => {
-      const tests = db.prepare('SELECT id FROM tests').all();
+      const tests = db.prepare(`
+        SELECT id, title, total_questions, duration_seconds, original_duration_seconds, duration_source, is_hidden
+        FROM tests
+      `).all();
+
+      const statsStmt = db.prepare(`
+        SELECT 
+          COUNT(CASE WHEN media_missing = 0 THEN 1 END) as playable_q,
+          COALESCE(SUM(CASE WHEN media_missing = 0 AND is_qualifying = 0 THEN marks ELSE 0 END), 0) as playable_m
+        FROM questions
+        WHERE test_id = ?
+      `);
+
       const updateTestStmt = db.prepare(`
         UPDATE tests
-        SET playable_questions = (SELECT count(*) FROM questions WHERE test_id = tests.id AND media_missing = 0),
-            playable_marks = (SELECT COALESCE(SUM(marks), 0) FROM questions WHERE test_id = tests.id AND media_missing = 0 AND is_qualifying = 0)
+        SET playable_questions = ?,
+            playable_marks = ?,
+            duration_seconds = ?,
+            is_hidden = ?
         WHERE id = ?
       `);
 
       for (const t of tests) {
-        updateTestStmt.run(t.id);
+        const stats = statsStmt.get(t.id);
+        const playableQ = stats.playable_q || 0;
+        const playableM = stats.playable_m || 0;
+
+        // Scaled duration: If duration_source == 'estimated', scale proportionally to playable_questions / total_questions
+        let newDuration = t.duration_seconds;
+        if (t.duration_source === 'estimated' && t.original_duration_seconds > 0 && t.total_questions > 0) {
+          newDuration = Math.max(60, Math.round(t.original_duration_seconds * (playableQ / t.total_questions)));
+        }
+
+        // Hidden test logic: If missing questions > 50% or 0 playable questions
+        const missingCount = t.total_questions - playableQ;
+        const missingRatio = t.total_questions > 0 ? (missingCount / t.total_questions) : 0;
+        const shouldHide = (missingRatio > 0.50 || playableQ === 0) ? 1 : t.is_hidden;
+
+        if (t.is_hidden === 0 && shouldHide === 1) {
+          newlyHiddenTests.push({
+            id: t.id,
+            title: t.title,
+            missing: missingCount,
+            total: t.total_questions,
+            pct: (missingRatio * 100).toFixed(1),
+          });
+        }
+
+        updateTestStmt.run(playableQ, playableM, newDuration, shouldHide, t.id);
       }
     });
+
     recomputeTx();
 
+    console.log(`  - Total tests processed: ${db.prepare('SELECT count(*) as c FROM tests').get().c}`);
+    console.log(`  - Newly hidden tests (>50% missing images): ${newlyHiddenTests.length}`);
+    if (newlyHiddenTests.length > 0) {
+      console.log('\n--- Newly Hidden Tests List ---');
+      for (const nh of newlyHiddenTests) {
+        console.log(`  * [HIDDEN] ${nh.id}: "${nh.title}" (${nh.missing}/${nh.total} missing questions, ${nh.pct}%)`);
+      }
+      console.log('-------------------------------\n');
+    }
+
+    // Convert content.db to journal_mode=DELETE and VACUUM
+    console.log('Optimizing content.db: Converting to journal_mode=DELETE and running VACUUM...');
+    db.pragma('journal_mode = DELETE');
+    db.exec('VACUUM;');
+    console.log('  - journal_mode set to DELETE (Single-file, no -wal or -shm journals needed for read-only mounts).');
+    console.log(`  - Pre-mirror safety backup preserved at: ${backupDbPath}`);
+
     console.log('===============================================================');
-    console.log(' [SUCCESS] content.db successfully rewritten and recomputed!');
+    console.log(' [SUCCESS] content.db successfully rewritten, recomputed and vacuumed!');
     console.log('===============================================================');
     db.close();
     return;
