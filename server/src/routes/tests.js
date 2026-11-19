@@ -8,16 +8,169 @@ const router = express.Router();
 router.use(requireAuth);
 
 /**
- * Helper to fetch all test overrides from users.db (is_hidden, custom duration)
+ * Helper to fetch all test overrides from users.db (is_hidden, custom duration, custom title)
  */
 function getTestOverridesMap() {
-  const rows = usersDb.prepare('SELECT test_id, is_hidden, duration_seconds FROM test_overrides').all();
+  const rows = usersDb.prepare('SELECT test_id, is_hidden, duration_seconds, custom_title FROM test_overrides').all();
   const map = new Map();
   for (const r of rows) {
     map.set(r.test_id, r);
   }
   return map;
 }
+
+/**
+ * GET /api/tests/categories
+ * Returns high-level category cards with user progress aggregation
+ */
+router.get('/categories', (req, res) => {
+  const contentDb = getContentDb();
+  if (!contentDb) {
+    return res.status(503).json({ error: 'Content database unavailable' });
+  }
+
+  const userAttemptsMap = getUserAttemptsMap(req.user.id);
+  const attemptedIds = Array.from(userAttemptsMap.keys());
+
+  // Distinct visible categories with test counts
+  const rows = contentDb.prepare(`
+    SELECT category, COUNT(*) as total_tests
+    FROM tests
+    WHERE is_current = 1 AND is_hidden = 0
+    GROUP BY category
+    ORDER BY total_tests DESC
+  `).all();
+
+  const CATEGORY_META = {
+    'SSC CGL': { icon: 'fa-graduation-cap', description: 'Tier 1 & Tier 2 Full Mocks, Sectionals & PYPs', order: 1 },
+    'Subject Practice': { icon: 'fa-book-open', description: 'Topic-wise drills across Math, Reasoning, English & GK', order: 2 },
+    'Current Affairs': { icon: 'fa-newspaper', description: 'Monthly & weekly news digests with practice tests', order: 3 },
+    'SSC Stenographer': { icon: 'fa-keyboard', description: 'Grade C & D mock exams & previous papers', order: 4 },
+    'Other Exams': { icon: 'fa-award', description: 'Miscellaneous government recruitment drills', order: 5 },
+  };
+
+  // Attempted tests per category for current user
+  let attemptedByCat = new Map();
+  if (attemptedIds.length > 0) {
+    const placeholders = attemptedIds.map(() => '?').join(',');
+    const userAttemptsPerCat = contentDb.prepare(`
+      SELECT category, COUNT(DISTINCT id) as attempted_count
+      FROM tests
+      WHERE id IN (${placeholders})
+        AND is_current = 1 AND is_hidden = 0
+      GROUP BY category
+    `).all(...attemptedIds);
+    attemptedByCat = new Map(userAttemptsPerCat.map((r) => [r.category, r.attempted_count]));
+  }
+
+  const categories = rows.map((r) => {
+    const meta = CATEGORY_META[r.category] || { icon: 'fa-folder', description: 'Comprehensive practice tests', order: 99 };
+    const attempted = attemptedByCat.get(r.category) || 0;
+    return {
+      name: r.category,
+      icon: meta.icon,
+      description: meta.description,
+      totalTests: r.total_tests,
+      attemptedCount: attempted,
+      progressPct: r.total_tests > 0 ? Math.round((attempted / r.total_tests) * 100) : 0,
+      order: meta.order,
+    };
+  }).sort((a, b) => a.order - b.order);
+
+  res.json({ categories });
+});
+
+/**
+ * GET /api/tests/category-structure
+ * Fast server-side aggregation for category pages (types, subjects, topics)
+ */
+router.get('/category-structure', (req, res) => {
+  const contentDb = getContentDb();
+  if (!contentDb) {
+    return res.status(503).json({ error: 'Content database unavailable' });
+  }
+
+  const { category } = req.query;
+  if (!category || typeof category !== 'string' || !category.trim()) {
+    return res.status(400).json({ error: 'Category is required' });
+  }
+
+  const userAttemptsMap = getUserAttemptsMap(req.user.id);
+  const attemptedIds = Array.from(userAttemptsMap.keys());
+
+  const typeRows = contentDb.prepare(`
+    SELECT test_type, COUNT(*) as total_tests
+    FROM tests
+    WHERE category = ? AND is_current = 1 AND is_hidden = 0
+    GROUP BY test_type
+    ORDER BY total_tests DESC
+  `).all(category);
+
+  const TYPE_LABELS = {
+    full: 'Full Mocks',
+    previous_year: 'Previous Year Papers',
+    subject: 'Sectional Tests',
+    topic: 'Topic Tests',
+    current_affairs: 'Current Affairs',
+  };
+
+  let attemptedByType = new Map();
+  if (attemptedIds.length > 0) {
+    const placeholders = attemptedIds.map(() => '?').join(',');
+    const attemptedByTypeRows = contentDb.prepare(`
+      SELECT test_type, COUNT(DISTINCT id) as attempted_count
+      FROM tests
+      WHERE category = ? AND id IN (${placeholders})
+        AND is_current = 1 AND is_hidden = 0
+      GROUP BY test_type
+    `).all(category, ...attemptedIds);
+    attemptedByType = new Map(attemptedByTypeRows.map((r) => [r.test_type, r.attempted_count]));
+  }
+
+  const types = typeRows.map((tr) => ({
+    type: tr.test_type,
+    label: TYPE_LABELS[tr.test_type] || tr.test_type,
+    totalTests: tr.total_tests,
+    attemptedCount: attemptedByType.get(tr.test_type) || 0,
+  }));
+
+  // If Subject Practice, also provide subject & topic breakdown
+  let subjects = [];
+  if (category === 'Subject Practice') {
+    const subjRows = contentDb.prepare(`
+      SELECT subject, COUNT(*) as total_tests
+      FROM tests
+      WHERE category = ? AND is_current = 1 AND is_hidden = 0 AND subject IS NOT NULL
+      GROUP BY subject
+      ORDER BY total_tests DESC
+    `).all(category);
+
+    let subjAttMap = new Map();
+    if (attemptedIds.length > 0) {
+      const placeholders = attemptedIds.map(() => '?').join(',');
+      const subjAttempted = contentDb.prepare(`
+        SELECT subject, COUNT(DISTINCT id) as attempted_count
+        FROM tests
+        WHERE category = ? AND id IN (${placeholders})
+          AND is_current = 1 AND is_hidden = 0
+        GROUP BY subject
+      `).all(category, ...attemptedIds);
+      subjAttMap = new Map(subjAttempted.map((r) => [r.subject, r.attempted_count]));
+    }
+
+    subjects = subjRows.map((sr) => ({
+      name: sr.subject,
+      totalTests: sr.total_tests,
+      attemptedCount: subjAttMap.get(sr.subject) || 0,
+    }));
+  }
+
+  res.json({
+    category,
+    types,
+    subjects,
+  });
+});
 
 /**
  * Helper to get user's attempt history by test_id
@@ -108,11 +261,11 @@ router.get('/', (req, res) => {
     }
   }
 
-  // Filter: Search across id, title, exam, topic
+  // Filter: Search across id, title, exam, topic, original_title, display_title
   if (search && typeof search === 'string' && search.trim()) {
     const s = `%${search.trim()}%`;
-    conditions.push('(id LIKE ? OR title LIKE ? OR exam LIKE ? OR topic LIKE ?)');
-    params.push(s, s, s, s);
+    conditions.push('(id LIKE ? OR title LIKE ? OR exam LIKE ? OR topic LIKE ? OR original_title LIKE ? OR display_title LIKE ?)');
+    params.push(s, s, s, s, s, s);
   }
 
   // Filter: Attempted ("not attempted yet")
@@ -187,9 +340,11 @@ router.get('/', (req, res) => {
   const total = countStmt.get(...params).count;
 
   // Sorting
-  let orderSql = 'ORDER BY created_at DESC, id DESC';
+  let orderSql = 'ORDER BY display_number ASC, id ASC';
   if (sort === 'title') {
     orderSql = 'ORDER BY title ASC';
+  } else if (sort === 'newest') {
+    orderSql = 'ORDER BY created_at DESC, id DESC';
   } else if (sort === 'most_questions') {
     orderSql = 'ORDER BY playable_questions DESC, id DESC';
   }
@@ -201,7 +356,8 @@ router.get('/', (req, res) => {
            total_questions, playable_questions, playable_marks, total_marks,
            is_hidden, marks_per_question, negative_marks_per_question,
            duration_seconds, original_duration_seconds, duration_source,
-           has_external_images, has_mathjax, has_sections, sections_source, created_at
+           has_external_images, has_mathjax, has_sections, sections_source, created_at,
+           display_number, display_title, original_title
     FROM tests
     ${whereSql}
     ${orderSql}
@@ -216,6 +372,9 @@ router.get('/', (req, res) => {
     const ov = overridesMap.get(t.id);
     const effectiveIsHidden = ov && ov.is_hidden !== null ? ov.is_hidden : t.is_hidden;
     const effectiveDuration = ov && ov.duration_seconds !== null ? ov.duration_seconds : t.duration_seconds;
+    const displayTitle = ov && ov.custom_title ? ov.custom_title : (t.display_title || `Mock Test ${t.display_number || 1}`);
+    const originalTitle = t.original_title || t.title;
+    const effectiveTitle = ov && ov.custom_title ? ov.custom_title : t.title;
 
     // Badges
     const missingCount = t.total_questions - t.playable_questions;
@@ -230,7 +389,10 @@ router.get('/', (req, res) => {
     return {
       id: t.id,
       version: t.version,
-      title: t.title,
+      title: effectiveTitle,
+      displayTitle: displayTitle,
+      originalTitle: originalTitle,
+      displayNumber: t.display_number || 1,
       category: t.category,
       testType: t.test_type,
       subject: t.subject || 'Uncategorized',
@@ -382,6 +544,36 @@ router.patch('/:id/duration', requireAdmin, (req, res) => {
     message: `Test '${testId}' duration updated to ${durationSeconds} seconds`,
     testId,
     durationSeconds,
+  });
+});
+
+/**
+ * PATCH /api/tests/:id/title (Admin only)
+ * Rename a test via test_overrides in users.db without shifting its display number
+ */
+router.patch('/:id/title', requireAdmin, (req, res) => {
+  const testId = req.params.id;
+  const { title } = req.body || {};
+
+  if (!title || typeof title !== 'string' || !title.trim()) {
+    return res.status(400).json({ error: 'title (non-empty string) is required' });
+  }
+
+  const cleanTitle = title.trim();
+  const now = new Date().toISOString();
+
+  usersDb.prepare(`
+    INSERT INTO test_overrides (test_id, custom_title, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(test_id) DO UPDATE SET
+      custom_title = excluded.custom_title,
+      updated_at = excluded.updated_at
+  `).run(testId, cleanTitle, now);
+
+  res.json({
+    message: `Test '${testId}' title updated to '${cleanTitle}'`,
+    testId,
+    title: cleanTitle,
   });
 });
 

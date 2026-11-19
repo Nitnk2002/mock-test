@@ -29,6 +29,13 @@ try {
   // Column already exists
 }
 
+// Ensure custom_title exists on test_overrides for admin test renaming
+try {
+  usersDb.exec(`ALTER TABLE test_overrides ADD COLUMN custom_title TEXT;`);
+} catch (e) {
+  // Column already exists
+}
+
 // Ensure topic exists on attempt_responses for zero cross-db read-time queries
 try {
   usersDb.exec(`ALTER TABLE attempt_responses ADD COLUMN topic TEXT;`);

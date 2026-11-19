@@ -135,12 +135,13 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
             )}
           </div>
 
-          <label style={styles.checkboxLabel}>
+          <label style={styles.checkboxLabel} htmlFor="instruction-agree-checkbox">
             <input
+              id="instruction-agree-checkbox"
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+              style={{ width: '18px', height: '18px', cursor: 'pointer', flexShrink: 0 }}
             />
             <span style={{ fontSize: '0.85rem', color: '#1f2937' }}>
               I have read and understood all the instructions. I understand that my test will be submitted automatically when time expires.
@@ -300,6 +301,8 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '0.75rem',
+    flexShrink: 0,
+    zIndex: 10,
   },
   langSelectRow: {
     display: 'flex',
