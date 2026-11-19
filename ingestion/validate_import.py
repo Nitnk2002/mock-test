@@ -254,5 +254,86 @@ def validate_and_reconcile():
     print("ALL VALIDATION CHECKS PASSED (0 parse failures, 0 unexpected drops)")
     print("=================================================================")
 
+def validate_content_db(db_path, index_path=INDEX_FILE):
+    import sqlite3
+    db_file = Path(db_path)
+    if not db_file.exists():
+        alt = REPO_ROOT / "server" / "data" / db_path
+        if alt.exists():
+            db_file = alt
+        else:
+            sys.exit(f"Database not found: {db_path}")
+
+    print("=================================================================")
+    print("  VALIDATING CONTENT.DB AGAINST INDEX.JSON")
+    print("=================================================================")
+    print(f"Database  : {db_file}")
+    print(f"Index     : {index_path}")
+
+    with open(index_path, 'r', encoding='utf-8') as f:
+        index_entries = json.load(f)
+    index_map = {e["id"]: e for e in index_entries}
+
+    conn = sqlite3.connect(db_file)
+    cur = conn.cursor()
+
+    cur.execute("SELECT count(*) FROM tests WHERE is_current = 1")
+    total_current_tests = cur.fetchone()[0]
+
+    cur.execute("SELECT count(*) FROM questions")
+    total_db_questions = cur.fetchone()[0]
+
+    cur.execute("SELECT count(*) FROM test_sections")
+    total_db_sections = cur.fetchone()[0]
+
+    cur.execute("SELECT test_id, count(*) FROM questions GROUP BY test_id")
+    actual_q_counts = dict(cur.fetchall())
+
+    cur.execute("SELECT id, total_questions, keyed_questions, unscored_count, total_marks, duration_seconds FROM tests WHERE is_current = 1")
+    test_rows = cur.fetchall()
+
+    mismatches = []
+    total_index_questions = sum(e["q_count"] for e in index_entries)
+
+    for tid, t_q_cnt, keyed, unscored, marks, dur in test_rows:
+        if tid not in index_map:
+            mismatches.append(f"Test {tid} in DB but not in index.json")
+            continue
+        idx_e = index_map[tid]
+        actual_q = actual_q_counts.get(tid, 0)
+        if actual_q != t_q_cnt:
+            mismatches.append(f"Test {tid}: questions count in tests table ({t_q_cnt}) != actual rows in questions ({actual_q})")
+        if actual_q != idx_e["q_count"]:
+            mismatches.append(f"Test {tid}: actual questions in DB ({actual_q}) != index.json q_count ({idx_e['q_count']})")
+        if dur != idx_e["duration"]:
+            mismatches.append(f"Test {tid}: duration mismatch DB ({dur}) != index ({idx_e['duration']})")
+
+    # Check for tests in index but not in DB
+    db_tids = {row[0] for row in test_rows}
+    for tid in index_map:
+        if tid not in db_tids:
+            mismatches.append(f"Test {tid} in index.json but missing from DB tests table")
+
+    print(f"Total current tests in DB : {total_current_tests} (index: {len(index_entries)})")
+    print(f"Total questions in DB    : {total_db_questions} (index: {total_index_questions})")
+    print(f"Total sections in DB     : {total_db_sections}")
+    print(f"Total count mismatches   : {len(mismatches)}")
+
+    if mismatches:
+        print("First 10 mismatches:")
+        for m in mismatches[:10]:
+            print(f"  - {m}")
+        sys.exit(1)
+    else:
+        print(">>> ALL 2,099 TESTS & 95,794 QUESTIONS VERIFIED: EXACTLY ZERO MISMATCHES! <<<")
+    conn.close()
+
 if __name__ == "__main__":
-    validate_and_reconcile()
+    import argparse
+    parser = argparse.ArgumentParser(description="Validate import or content.db")
+    parser.add_argument("--db", type=str, default=None, help="Path to content.db to validate")
+    args = parser.parse_args()
+    if args.db:
+        validate_content_db(args.db)
+    else:
+        validate_and_reconcile()

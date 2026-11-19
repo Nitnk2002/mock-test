@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-19T05:17:08.399928+00:00",
+  "database_file": "D:\\BeginnerProject\\mock-test\\server\\data\\content.db",
+  "database_size_mb": 386.26,
+  "total_tests": 2099,
+  "total_sections": 2432,
+  "total_questions": 95794,
+  "unkeyed_questions": 461,
+  "questions_by_subject": {
+    "null": 13390,
+    "Quantitative Aptitude": 17366,
+    "Reasoning": 16114,
+    "English": 25605,
+    "General Awareness": 21239,
+    "Computer Knowledge": 2080
+  },
+  "aliases_inserted": 131
+}

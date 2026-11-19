@@ -14,6 +14,13 @@ const appDb = new Database(config.APP_DB_PATH);
 appDb.pragma('journal_mode = WAL');
 appDb.pragma('foreign_keys = ON');
 
+// Initialize schema on first run
+const initMigrationPath = path.join(__dirname, 'migrations', '001_initial.sql');
+if (fs.existsSync(initMigrationPath)) {
+  const schemaSql = fs.readFileSync(initMigrationPath, 'utf-8');
+  appDb.exec(schemaSql);
+}
+
 // 2. Content Database (Read-Only)
 let contentDb = null;
 function getContentDb() {
