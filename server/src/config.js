@@ -25,5 +25,7 @@ module.exports = {
   SESSION_SECRET: process.env.SESSION_SECRET || 'dev-insecure-session-secret-change-in-prod',
   ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || (isProduction ? null : 'Admin@123'),
-  TRUST_PROXY: Number(process.env.TRUST_PROXY || 1),
+  TRUST_PROXY: process.env.TRUST_PROXY !== undefined
+    ? (process.env.TRUST_PROXY === 'true' ? true : (process.env.TRUST_PROXY === 'false' ? false : (!isNaN(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY)))
+    : 1,
 };

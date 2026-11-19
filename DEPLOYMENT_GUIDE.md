@@ -162,38 +162,72 @@ sudo chown -R mocktest:mocktest /var/www/mock-test /var/backups/mocktest
 
 ## 8. Deploying Code & Data to the Server
 
-### Step A: Clone the Repository on the Server
+### Step A: Transfer Code and Prebuilt Client from Local PC
+> [!TIP]
+> Building Vite client assets on a 1 GB RAM instance (AMD Micro) can cause an Out-Of-Memory crash. Build the client locally on your computer and sync the prebuilt `client/dist/` assets to the VM!
+
+On your **local computer**:
 ```bash
-cd /var/www
-sudo git clone <YOUR_GIT_REPOSITORY_URL> mock-test
-sudo chown -R mocktest:mocktest /var/www/mock-test
+# 1. Build the client locally on your PC:
+npm --prefix client run build
+
+# 2. Transfer application to the VM via rsync (excludes git, node_modules, raw HTML, and local DBs):
+rsync -avz -P \
+  --exclude 'node_modules' \
+  --exclude '.git' \
+  --exclude 'server/data/*.db*' \
+  --exclude 'OLIVEBOARD' \
+  --exclude "PUNDIT'S PAID MOCKS" \
+  --exclude 'server/scratch' \
+  -e "ssh -i /path/to/private_key" \
+  ./ ubuntu@YOUR_VM_PUBLIC_IP:/tmp/mocktest-upload/
 ```
-*(Or upload the codebase from your computer via rsync if keeping it private.)*
+
+On the **server**:
+```bash
+# 3. Move files to /var/www/mock-test and set ownership:
+sudo mkdir -p /var/www/mock-test
+sudo cp -r /tmp/mocktest-upload/* /var/www/mock-test/
+sudo chown -R mocktest:mocktest /var/www/mock-test
+rm -rf /tmp/mocktest-upload
+```
+
+*(Alternatively, if using a private Git repository, set up a deploy key and clone directly: `sudo git clone git@github.com:your-user/mock-test.git /var/www/mock-test`)*
 
 ---
 
-### Step B: Transfer `content.db` (347 MB) from Your Local PC
+### Step B: Transfer `content.db` (347 MB) & Media from Your Local PC
 > [!IMPORTANT]
-> `content.db` is 347 MB and is git-ignored. It must be copied directly from your local machine to the server. `content.db` is opened strictly **read-only** by the server. `users.db` is generated directly on the server.
+> `content.db` is 347 MB and is git-ignored. It must be copied directly from your local machine to the server. `content.db` is opened strictly **read-only** (`chmod 440`) by the server. `users.db` is generated directly on the server.
 
 On your **local computer**:
 ```bash
 # 1. Compute checksum locally:
 sha256sum server/data/content.db
 
-# 2. Transfer via rsync or scp:
+# 2. Transfer content.db via scp:
 scp -P 22 -i /path/to/private_key server/data/content.db ubuntu@YOUR_VM_PUBLIC_IP:/tmp/content.db
+
+# 3. (Optional) If you ran image mirroring locally, sync the media assets (approx 1.3 GB):
+rsync -avz -P -e "ssh -i /path/to/private_key" server/data/media/ ubuntu@YOUR_VM_PUBLIC_IP:/tmp/media/
 ```
 
 On the **server**:
 ```bash
-# 3. Verify checksum matches local PC:
+# 4. Verify checksum matches local PC:
 sha256sum /tmp/content.db
 
-# 4. Install into server data directory with read-only permissions (440):
-sudo mkdir -p /var/www/mock-test/server/data
+# 5. Install into server data directory with read-only permissions (440):
+sudo mkdir -p /var/www/mock-test/server/data /var/www/mock-test/server/data/media
 sudo install -o mocktest -g mocktest -m 440 /tmp/content.db /var/www/mock-test/server/data/content.db
-rm /tmp/content.db
+rm -f /tmp/content.db
+
+# 6. If media was transferred, place it under server/data/media:
+if [ -d /tmp/media ]; then
+    sudo cp -r /tmp/media/* /var/www/mock-test/server/data/media/
+    sudo chown -R mocktest:mocktest /var/www/mock-test/server/data/media
+    rm -rf /tmp/media
+fi
 ```
 
 ---
@@ -263,18 +297,78 @@ Caddy will automatically contact Let's Encrypt, verify domain ownership via HTTP
 
 ---
 
-## 11. First-Run Admin Steps
+## 11. Off-Box Automated Backups via rclone (Optional but Highly Recommended)
 
-1. Open your browser and navigate to `https://your-domain.com`.
-2. Log in using `admin` and the strong password you configured in `/etc/mocktest/mocktest.env`.
-3. Navigate to **Manage Users** (`/admin_users`).
-4. Create the 6–7 student accounts for your study group members.
-5. Provide each member with their temporary credentials.
-6. Verify no placeholder or test accounts exist.
+Because free virtual machines can theoretically be terminated or suffer disk corruption, syncing your encrypted daily backups off-box ensures total data survival.
+
+Install and configure `rclone` (connects to Google Drive, OneDrive, Dropbox, or OCI Object Storage Free Tier):
+```bash
+sudo apt-get install -y rclone
+sudo -u mocktest rclone config
+```
+1. Create a new remote named: `remote-backup`
+2. Select your cloud storage provider (e.g. `drive` for Google Drive or `s3` for OCI Object Storage).
+3. Follow the guided authentication prompts.
+4. Test the remote connection:
+   ```bash
+   sudo -u mocktest rclone lsd remote-backup:
+   ```
+5. Once configured, `deploy/backup.sh` will automatically detect `remote-backup:` and replicate your nightly backups off-box at 03:00 IST!
 
 ---
 
-## 12. Oracle Cloud Idle Reclamation Prevention
+## 12. First-Run Production Smoke Checklist
+
+Run through this verification checklist immediately after launching your live server:
+
+1. **Service Running Under Dedicated User:**
+   ```bash
+   sudo systemctl status mocktest.service
+   # Verify process is running as user "mocktest" (NOT root):
+   ps aux | grep node
+   ```
+2. **Healthz Check (Both Databases):**
+   ```bash
+   curl -i http://127.0.0.1:3000/healthz
+   # Expected response:
+   # HTTP/1.1 200 OK
+   # {"status":"ok","usersDb":"ok","contentDb":"ok","timestamp":"..."}
+   ```
+3. **Database Permissions & Read-Only Status:**
+   ```bash
+   ls -la /var/www/mock-test/server/data/
+   # Verify content.db has permissions: -r--r----- (440)
+   # Verify users.db has permissions:    -rw-rw---- (660)
+   ```
+4. **HTTPS & Security Headers Inspection:**
+   ```bash
+   curl -I https://your-domain.com
+   # Verify response headers contain:
+   # Strict-Transport-Security: max-age=63072000; includeSubDomains
+   # X-Robots-Tag: noindex, nofollow
+   # X-Content-Type-Options: nosniff
+   # X-Frame-Options: DENY
+   ```
+5. **No Placeholder Accounts Verification:**
+   - Log into `https://your-domain.com` with `admin` and your strong `ADMIN_PASSWORD`.
+   - Open **Manage Users** (`/admin_users`).
+   - Confirm **only** the `admin` account exists. Verify that zero placeholder accounts (e.g. `cand1`, `student_one`, `test_admin`) exist.
+6. **Create Study Group Accounts:**
+   - Add the 6–7 real candidate accounts for your study group members.
+   - Note the initial temporary passwords.
+7. **Forced Password Change Flow:**
+   - In an incognito window, log in as one of the newly created student accounts.
+   - Confirm the portal immediately presents the forced password change screen.
+   - Update the password and confirm regular student access is granted.
+8. **Automated Backup Timer:**
+   ```bash
+   sudo systemctl list-timers | grep mocktest
+   # Verify NEXT scheduled trigger is set for 03:00 IST (21:30 UTC)
+   ```
+
+---
+
+## 13. Oracle Cloud Idle Reclamation Prevention
 
 Oracle Cloud Always Free instances can be automatically reclaimed if CPU, memory, and network utilization fall below 20% over 7 continuous days.
 - **Mitigation 1 (Guaranteed):** Upgrade your Oracle Cloud account to **Pay As You Go (PAYG)**. Oracle never reclaims instances on PAYG accounts, and as long as you stay within the Always Free allowance limits (up to 4 OCPU / 24 GB ARM or 2 AMD micro VMs), your bill remains **$0.00**.

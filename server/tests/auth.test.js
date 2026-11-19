@@ -345,11 +345,12 @@ test('9. Strict Access Control on ALL /api/admin/* Routes (401 unauth, 403 stude
 test('10. Production Startup Safety & Secure Cookie Checks', () => {
   const { execSync } = require('child_process');
   const nodeExe = process.execPath;
+  const configPath = path.resolve(__dirname, '../src/config').replace(/\\/g, '/');
 
   // 1. Verify startup fails in production when ADMIN_PASSWORD is unset or default
   assert.throws(
     () => {
-      execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; delete process.env.ADMIN_PASSWORD; require('./server/src/config');"`, {
+      execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; delete process.env.ADMIN_PASSWORD; require('${configPath}');"`, {
         stdio: 'pipe',
       });
     },
@@ -361,7 +362,7 @@ test('10. Production Startup Safety & Secure Cookie Checks', () => {
 
   assert.throws(
     () => {
-      execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='Admin@123'; require('./server/src/config');"`, {
+      execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='Admin@123'; require('${configPath}');"`, {
         stdio: 'pipe',
       });
     },
@@ -373,7 +374,7 @@ test('10. Production Startup Safety & Secure Cookie Checks', () => {
 
   // 2. Verify startup succeeds when strong non-default password is provided
   assert.doesNotThrow(() => {
-    execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='SuperCustomProdPassword_999!'; require('./server/src/config');"`, {
+    execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='SuperCustomProdPassword_999!'; require('${configPath}');"`, {
       stdio: 'pipe',
     });
   }, 'Should start successfully with strong non-default password in production');

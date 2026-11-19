@@ -18,36 +18,54 @@ echo "=========================================================="
 echo " Starting SSC Mock-Test Deployment: $(date)"
 echo "=========================================================="
 
-# 1. Pre-Deployment Safety Backup of live users.db
-if [ -f "${BACKUP_SCRIPT}" ] && [ -f "${SERVER_DIR}/data/users.db" ]; then
-    echo "[STEP 1/6] Performing pre-deployment backup of users.db..."
-    bash "${BACKUP_SCRIPT}" || {
-        echo "[WARNING] Pre-deployment backup script had warnings, continuing..."
-    }
-else
-    echo "[STEP 1/6] No existing users.db found; skipping pre-backup."
+# 1. Directory and Environment Readiness
+echo "[STEP 1/6] Verifying directory structure and environment..."
+mkdir -p "${SERVER_DIR}/data" "${SERVER_DIR}/data/media" /var/backups/mocktest/daily /var/backups/mocktest/weekly /etc/mocktest
+
+if [ ! -f "/etc/mocktest/mocktest.env" ]; then
+    if [ -f "${APP_DIR}/deploy/mocktest.env.example" ]; then
+        echo "[INFO] Creating /etc/mocktest/mocktest.env from template..."
+        cp "${APP_DIR}/deploy/mocktest.env.example" /etc/mocktest/mocktest.env
+        chmod 640 /etc/mocktest/mocktest.env
+        echo "[IMPORTANT] Edit /etc/mocktest/mocktest.env with your real SESSION_SECRET and ADMIN_PASSWORD!"
+    fi
 fi
 
-# 2. Install production server dependencies (compile native modules if needed)
+# Pre-Deployment Safety Backup of live users.db if present
+if [ -f "${BACKUP_SCRIPT}" ] && [ -f "${SERVER_DIR}/data/users.db" ]; then
+    echo "           Performing pre-deployment backup of active users.db..."
+    bash "${BACKUP_SCRIPT}" || {
+        echo "[WARNING] Pre-deployment backup script returned warnings, continuing..."
+    }
+fi
+
+# 2. Install production server dependencies (compile native modules: argon2, better-sqlite3)
 echo "[STEP 2/6] Installing server production dependencies..."
 cd "${SERVER_DIR}"
 npm ci --omit=dev --no-audit --no-fund
 
-# 3. Build front-end production assets
-echo "[STEP 3/6] Building client bundle..."
-cd "${CLIENT_DIR}"
-npm ci --no-audit --no-fund
-npm run build
+# 3. Client Bundle (Support prebuilt upload or in-VM build)
+if [ -f "${CLIENT_DIR}/dist/index.html" ] && [ "${BUILD_CLIENT:-false}" != "true" ]; then
+    echo "[STEP 3/6] Prebuilt client assets found in client/dist/. Skipping in-VM build to conserve RAM."
+else
+    echo "[STEP 3/6] Building client bundle on VM..."
+    cd "${CLIENT_DIR}"
+    npm ci --no-audit --no-fund
+    npm run build
+fi
 
 # 4. Enforce strict permissions
 echo "[STEP 4/6] Setting ownership and permissions..."
-chown -R mocktest:mocktest "${APP_DIR}"
+chown -R mocktest:mocktest "${APP_DIR}" /var/backups/mocktest
 chmod -R 750 "${APP_DIR}"
 chmod 640 /etc/mocktest/mocktest.env 2>/dev/null || true
 
 # content.db is read-only
 if [ -f "${SERVER_DIR}/data/content.db" ]; then
     chmod 440 "${SERVER_DIR}/data/content.db"
+else
+    echo "[WARNING] content.db not found at ${SERVER_DIR}/data/content.db!"
+    echo "          Upload content.db via scp before starting production tests."
 fi
 
 # 5. Restart application service

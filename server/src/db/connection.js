@@ -54,6 +54,7 @@ function getContentDb() {
   if (!contentDb) {
     if (fs.existsSync(config.CONTENT_DB_PATH)) {
       contentDb = new Database(config.CONTENT_DB_PATH, { readonly: true, fileMustExist: true });
+      contentDb.pragma('query_only = ON');
     } else {
       contentDb = null;
     }
