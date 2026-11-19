@@ -53,6 +53,25 @@ router.post('/users', async (req, res) => {
     return res.status(409).json({ error: `Username '${cleanUsername}' already exists` });
   }
 
+  const trimmedDisplayName = displayName.trim();
+  if (trimmedDisplayName.length < 2 || trimmedDisplayName.length > 40) {
+    return res.status(400).json({ error: 'Display name must be between 2 and 40 characters' });
+  }
+  const cleanDisplayName = trimmedDisplayName
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const nameConflict = usersDb.prepare(`
+    SELECT id FROM users
+    WHERE LOWER(display_name) = LOWER(?) AND is_active = 1
+  `).get(cleanDisplayName);
+  if (nameConflict) {
+    return res.status(409).json({ error: `Display name '${trimmedDisplayName}' is already in use by an active candidate` });
+  }
+
   const hash = await hashPassword(initialPassword);
   const now = new Date().toISOString();
 
@@ -64,14 +83,14 @@ router.post('/users', async (req, res) => {
     ) VALUES (?, ?, ?, ?, 1, 1, 0, ?, ?)
   `);
 
-  const info = stmt.run(cleanUsername, hash, displayName.trim(), userRole, now, now);
+  const info = stmt.run(cleanUsername, hash, cleanDisplayName, userRole, now, now);
 
   res.status(201).json({
     message: 'User created successfully',
     user: {
       id: info.lastInsertRowid,
       username: cleanUsername,
-      displayName: displayName.trim(),
+      displayName: cleanDisplayName,
       role: userRole,
       mustChangePassword: true,
       initialPassword, // Returned once for the admin to distribute
@@ -89,7 +108,7 @@ router.patch('/users/:id', async (req, res) => {
     return res.status(400).json({ error: 'Invalid user ID' });
   }
 
-  const user = usersDb.prepare('SELECT id, username, role FROM users WHERE id = ?').get(targetId);
+  const user = usersDb.prepare('SELECT id, username, display_name, role FROM users WHERE id = ?').get(targetId);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
@@ -99,9 +118,43 @@ router.patch('/users/:id', async (req, res) => {
   const params = [];
   const now = new Date().toISOString();
 
-  if (typeof displayName === 'string' && displayName.trim().length > 0) {
-    updates.push('display_name = ?');
-    params.push(displayName.trim());
+  if (displayName !== undefined && displayName !== null) {
+    if (typeof displayName !== 'string') {
+      return res.status(400).json({ error: 'Display name must be a string' });
+    }
+    const trimmed = displayName.trim();
+    if (trimmed.length < 2 || trimmed.length > 40) {
+      return res.status(400).json({ error: 'Display name must be between 2 and 40 characters' });
+    }
+
+    // Escape HTML special characters
+    const cleanDisplayName = trimmed
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    // Case-insensitive uniqueness check among active users
+    const conflict = usersDb.prepare(`
+      SELECT id, username FROM users
+      WHERE LOWER(display_name) = LOWER(?) AND is_active = 1 AND id != ?
+    `).get(cleanDisplayName, targetId);
+
+    if (conflict) {
+      return res.status(409).json({ error: `Display name '${trimmed}' is already in use by another active candidate` });
+    }
+
+    if (cleanDisplayName !== user.display_name) {
+      // Audit log name change
+      usersDb.prepare(`
+        INSERT INTO name_change_logs (user_id, changed_by, old_name, new_name, changed_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(targetId, req.user.id, user.display_name || '', cleanDisplayName, now);
+
+      updates.push('display_name = ?');
+      params.push(cleanDisplayName);
+    }
   }
 
   if (typeof isActive === 'boolean' || typeof isActive === 'number') {

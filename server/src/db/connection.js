@@ -43,6 +43,15 @@ try {
   // Column already exists
 }
 
+// Ensure sectional timing columns exist
+try { usersDb.exec(`ALTER TABLE test_overrides ADD COLUMN timing_mode TEXT;`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE test_overrides ADD COLUMN section_durations_json TEXT;`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN timing_mode TEXT DEFAULT 'overall';`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN current_section_idx INTEGER DEFAULT 0;`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN section_started_at TEXT;`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN section_deadline TEXT;`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN section_timings_json TEXT;`); } catch (e) {}
+
 // Ensure question_bookmarks table exists
 usersDb.exec(`
   CREATE TABLE IF NOT EXISTS question_bookmarks (
@@ -52,6 +61,20 @@ usersDb.exec(`
     created_at TEXT NOT NULL,
     PRIMARY KEY (user_id, test_id, question_index),
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+  );
+`);
+
+// Ensure name_change_logs table exists
+usersDb.exec(`
+  CREATE TABLE IF NOT EXISTS name_change_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    changed_by INTEGER NOT NULL,
+    old_name TEXT NOT NULL,
+    new_name TEXT NOT NULL,
+    changed_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (changed_by) REFERENCES users (id) ON DELETE CASCADE
   );
 `);
 

@@ -4,12 +4,26 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const app = require('../src/index');
-const { usersDb } = require('../src/db/connection');
+const { usersDb, getContentDb } = require('../src/db/connection');
 const { hashPassword } = require('../src/utils/password');
 
 const screenshotsDir = path.resolve(__dirname, '../data/screenshots');
 if (!fs.existsSync(screenshotsDir)) {
   fs.mkdirSync(screenshotsDir, { recursive: true });
+}
+
+const artifactScreenshotsDir = 'C:/Users/Nitra/.gemini/antigravity/brain/84bfb401-e526-4ef0-9d7e-b9ecbbef617e/screenshots';
+if (!fs.existsSync(artifactScreenshotsDir)) {
+  fs.mkdirSync(artifactScreenshotsDir, { recursive: true });
+}
+
+async function takeScreenshot(targetPage, name) {
+  const p1 = path.join(screenshotsDir, name);
+  const p2 = path.join(artifactScreenshotsDir, name);
+  await targetPage.screenshot({ path: p1 });
+  try {
+    fs.copyFileSync(p1, p2);
+  } catch {}
 }
 
 test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> Test Grid -> Exam -> Result -> Analytics', async () => {
@@ -67,10 +81,10 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     console.log('         Home Page loaded successfully with greeting and category cards.');
 
     // Save Home Screenshots (Light & Dark)
-    await page.screenshot({ path: path.join(screenshotsDir, 'home-desktop-light.png') });
+    await takeScreenshot(page, 'home-desktop-light.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(screenshotsDir, 'home-desktop-dark.png') });
+    await takeScreenshot(page, 'home-desktop-dark.png');
     await page.click('#theme-toggle-btn'); // Switch back to light
     await page.waitForTimeout(200);
 
@@ -85,10 +99,10 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     console.log('         Category page for "SSC CGL" rendered.');
 
     // Save Category Screenshots (Light & Dark)
-    await page.screenshot({ path: path.join(screenshotsDir, 'category-desktop-light.png') });
+    await takeScreenshot(page, 'category-desktop-light.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(screenshotsDir, 'category-desktop-dark.png') });
+    await takeScreenshot(page, 'category-desktop-dark.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(200);
 
@@ -108,10 +122,10 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     console.log(`         Tile display title verified: "${firstTileTitle.trim()}"`);
 
     // Save Grid Screenshots (Light & Dark)
-    await page.screenshot({ path: path.join(screenshotsDir, 'grid-desktop-light.png') });
+    await takeScreenshot(page, 'grid-desktop-light.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(screenshotsDir, 'grid-desktop-dark.png') });
+    await takeScreenshot(page, 'grid-desktop-dark.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(200);
 
@@ -127,13 +141,13 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     await page.waitForSelector('.cbt-question-content', { timeout: 10000 });
     console.log('         Exam CBT screen mounted successfully.');
 
-    // Save Exam Screen Screenshots (Light & Dark)
-    await page.screenshot({ path: path.join(screenshotsDir, 'exam-desktop-light.png') });
-    // Toggle dark mode in exam via shortcut or body attribute
-    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(screenshotsDir, 'exam-desktop-dark.png') });
-    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    // Save Exam Screen Screenshots (Light & Dark via exam header toggle)
+    await takeScreenshot(page, 'exam-desktop-light.png');
+    await page.click('#theme-toggle-btn');
+    await page.waitForTimeout(250);
+    assert.strictEqual(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark');
+    await takeScreenshot(page, 'exam-desktop-dark.png');
+    await page.click('#theme-toggle-btn');
     await page.waitForTimeout(200);
 
     // Step 6: Test Option Selection
@@ -189,11 +203,11 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     console.log('          [PASS] Scorecard loaded.');
 
     // Save Result Screenshots (Light & Dark)
-    await page.screenshot({ path: path.join(screenshotsDir, 'result-desktop-light.png') });
-    await page.click('#theme-toggle-btn');
+    await takeScreenshot(page, 'result-desktop-light.png');
+    await page.click('#result-theme-toggle-btn');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(screenshotsDir, 'result-desktop-dark.png') });
-    await page.click('#theme-toggle-btn');
+    await takeScreenshot(page, 'result-desktop-dark.png');
+    await page.click('#result-theme-toggle-btn');
     await page.waitForTimeout(200);
 
     // Step 13: Navigate to Analytics Page via User Menu
@@ -206,10 +220,10 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     console.log('          Analytics dashboard rendered.');
 
     // Save Analytics Screenshots (Light & Dark)
-    await page.screenshot({ path: path.join(screenshotsDir, 'analytics-desktop-light.png') });
+    await takeScreenshot(page, 'analytics-desktop-light.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(screenshotsDir, 'analytics-desktop-dark.png') });
+    await takeScreenshot(page, 'analytics-desktop-dark.png');
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(200);
 
@@ -236,21 +250,21 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
 
     await mobilePage.waitForSelector('text=Exam Categories', { timeout: 10000 });
     console.log('          Mobile Home loaded.');
-    await mobilePage.screenshot({ path: path.join(screenshotsDir, 'home-mobile-light.png') });
+    await takeScreenshot(mobilePage, 'home-mobile-light.png');
     await mobilePage.click('#theme-toggle-btn');
     await mobilePage.waitForTimeout(200);
-    await mobilePage.screenshot({ path: path.join(screenshotsDir, 'home-mobile-dark.png') });
+    await takeScreenshot(mobilePage, 'home-mobile-dark.png');
     await mobilePage.click('#theme-toggle-btn');
 
     // Click Category on Mobile
     console.log('[Mobile 2] Opening Category & Grid on Mobile...');
     await mobilePage.locator('div[role="button"]:has-text("SSC CGL")').first().click();
     await mobilePage.waitForSelector('h1:text-is("SSC CGL")', { timeout: 10000 });
-    await mobilePage.screenshot({ path: path.join(screenshotsDir, 'category-mobile-light.png') });
+    await takeScreenshot(mobilePage, 'category-mobile-light.png');
 
     await mobilePage.locator('div[role="button"]:has-text("Full Mocks")').first().click();
     await mobilePage.waitForSelector('button:has-text("Start Test")', { timeout: 10000 });
-    await mobilePage.screenshot({ path: path.join(screenshotsDir, 'grid-mobile-light.png') });
+    await takeScreenshot(mobilePage, 'grid-mobile-light.png');
 
     // Start Exam on Mobile
     console.log('[Mobile 3] Starting exam on Mobile...');
@@ -260,7 +274,7 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     await mobilePage.locator('button:has-text("I am ready to begin")').click({ force: true });
 
     await mobilePage.waitForSelector('.cbt-question-content', { timeout: 10000 });
-    await mobilePage.screenshot({ path: path.join(screenshotsDir, 'exam-mobile-light.png') });
+    await takeScreenshot(mobilePage, 'exam-mobile-light.png');
 
     // Test mobile drawer toggle
     console.log('[Mobile 4] Toggling mobile question palette drawer...');
@@ -278,10 +292,143 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     await mobilePage.click('button:has-text("Submit Examination")');
 
     await mobilePage.waitForSelector('text=Total Score', { timeout: 10000 });
-    await mobilePage.screenshot({ path: path.join(screenshotsDir, 'result-mobile-light.png') });
+    await takeScreenshot(mobilePage, 'result-mobile-light.png');
     console.log('          [PASS] Mobile Scorecard rendered cleanly.');
 
     await mobileContext.close();
+
+    // =========================================================================
+    // PART C: DATA & RENDERING BUG VERIFICATION ("duyju en mocks wallah", Q1)
+    // =========================================================================
+    console.log('\n--- PART C: REPRO VERIFICATION (duyju en mocks wallah, Q1) ---');
+    const duyjuContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const duyjuPage = await duyjuContext.newPage();
+
+    await duyjuPage.goto(`http://127.0.0.1:${PORT}/`);
+    await duyjuPage.waitForSelector('#login-username', { timeout: 10000 });
+    await duyjuPage.fill('#login-username', candidateUser);
+    await duyjuPage.fill('#login-password', candidatePass);
+    await duyjuPage.click('button[type="submit"]');
+    await duyjuPage.waitForSelector('text=Exam Categories', { timeout: 10000 });
+
+    const searchInput = duyjuPage.locator('#global-search-input');
+    await searchInput.fill('duyju');
+    await duyjuPage.waitForSelector('div:has-text("duyju en mocks wallah")', { timeout: 10000 });
+    console.log('         Found "duyju en mocks wallah" in search results.');
+
+    const actionBtn = duyjuPage.locator('.card-hover button, button:has-text("Start Test"), button:has-text("Retake Test"), button:has-text("Resume Exam")').first();
+    await actionBtn.click();
+
+    const modalAgree = duyjuPage.locator('#instruction-agree-checkbox');
+    if (await modalAgree.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await modalAgree.check({ force: true });
+      await duyjuPage.locator('button:has-text("I am ready to begin")').click();
+    }
+
+    await duyjuPage.waitForSelector('.cbt-question-content', { timeout: 10000 });
+
+    // Verify question 1 stem: does NOT contain literal "<br/>" or "&lt;"
+    const stemText = await duyjuPage.locator('.cbt-question-content').innerText();
+    assert.ok(!stemText.includes('<br/>'), 'Stem must not render literal "<br/>" text');
+    assert.ok(!stemText.includes('&lt;'), 'Stem must not render literal "&lt;" entity');
+    console.log('         [PASS] Question stem renders clean formatted HTML with no literal tags.');
+
+    // Verify all 4 options have visible non-empty text
+    const optionElements = duyjuPage.locator('.cbt-option-content');
+    const count = await optionElements.count();
+    assert.strictEqual(count, 4, 'Question 1 must have 4 options');
+
+    const optTexts = await optionElements.allInnerTexts();
+    console.log('         Option texts found:', optTexts.map((t) => t.trim()));
+
+    assert.ok(optTexts[0].includes('[22,27,98]'), `Option A should contain [22,27,98], got "${optTexts[0]}"`);
+    assert.ok(optTexts[1].includes('[27,32,75]'), `Option B should contain [27,32,75], got "${optTexts[1]}"`);
+    assert.ok(optTexts[2].includes('[22,29,96]'), `Option C should contain [22,29,96], got "${optTexts[2]}"`);
+    assert.ok(optTexts[3].includes('[11,18,56]'), `Option D should contain [11,18,56], got "${optTexts[3]}"`);
+    console.log('         [PASS] Options show full mathematical set texts, not just empty (A)(B)(C)(D)!');
+
+    await duyjuPage.locator('label[for^="q_"]').nth(0).click();
+    await duyjuPage.click('button:has-text("Submit Test")');
+    await duyjuPage.waitForSelector('h3:has-text("Examination Summary")', { timeout: 5000 });
+    await duyjuPage.click('button:has-text("Submit Examination")');
+    await duyjuPage.waitForSelector('text=Total Score', { timeout: 10000 });
+    await duyjuContext.close();
+
+    // =========================================================================
+    // PART D: SECTIONAL TIMING VERIFICATION IN REAL BROWSER
+    // =========================================================================
+    console.log('\n--- PART D: SECTIONAL TIMING VERIFICATION IN REAL BROWSER ---');
+    const multiSecTest = getContentDb().prepare(`
+      SELECT t.id, t.title, COUNT(DISTINCT ts.name) as sec_count
+      FROM tests t
+      JOIN test_sections ts ON ts.test_id = t.id
+      GROUP BY t.id
+      HAVING sec_count >= 2
+      LIMIT 1
+    `).get();
+
+    if (multiSecTest) {
+      usersDb.prepare(`
+        INSERT OR REPLACE INTO test_overrides (test_id, timing_mode, section_durations_json, updated_at)
+        VALUES (?, 'sectional', '{"Section 1": 120, "Section 2": 120}', datetime('now'))
+      `).run(multiSecTest.id);
+
+      const secContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const secPage = await secContext.newPage();
+
+      await secPage.goto(`http://127.0.0.1:${PORT}/`);
+      await secPage.waitForSelector('#login-username', { timeout: 10000 });
+      await secPage.fill('#login-username', candidateUser);
+      await secPage.fill('#login-password', candidatePass);
+      await secPage.click('button[type="submit"]');
+      await secPage.waitForSelector('text=Exam Categories', { timeout: 10000 });
+
+      await secPage.locator('#global-search-input').fill(multiSecTest.title);
+      await secPage.waitForSelector(`div:has-text("${multiSecTest.title}")`, { timeout: 10000 });
+
+      const secActionBtn = secPage.locator('.card-hover button, button:has-text("Start Test"), button:has-text("Retake Test"), button:has-text("Resume Exam")').first();
+      await secActionBtn.click();
+
+      const secModalAgree = secPage.locator('#instruction-agree-checkbox');
+      if (await secModalAgree.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await secModalAgree.check({ force: true });
+        await secPage.locator('button:has-text("I am ready to begin")').click();
+      }
+
+      await secPage.waitForSelector('.cbt-question-content', { timeout: 10000 });
+
+      // Prominent Section Timer visible
+      await secPage.waitForSelector('span:has-text("Section Time")', { timeout: 5000 });
+      console.log('         [PASS] Prominent Section Timer displayed.');
+
+      // Section tabs: first section active, subsequent section locked
+      const sectionTabs = secPage.locator('.cbt-section-tab');
+      const tab0 = sectionTabs.nth(0);
+      const tab1 = sectionTabs.nth(1);
+
+      assert.strictEqual(await tab0.isDisabled(), false, 'Current section tab should be enabled');
+      assert.strictEqual(await tab1.isDisabled(), true, 'Future section tab should be disabled/locked');
+      console.log('         [PASS] Section tabs properly locked for non-active sections.');
+
+      // Submit Section button visible
+      await secPage.waitForSelector('#submit-section-btn', { timeout: 5000 });
+      console.log('         [PASS] "Submit Section" button displayed.');
+
+      // Click Submit Section -> Modal appears
+      await secPage.click('#submit-section-btn');
+      await secPage.waitForSelector('h3:has-text("Submit Section:")', { timeout: 5000 });
+      await secPage.waitForSelector('text=permanently locked', { timeout: 5000 });
+
+      // Confirm modal -> Advances to Section 2
+      await secPage.click('button:has-text("Submit Section & Proceed")');
+      await secPage.waitForTimeout(1000);
+
+      assert.strictEqual(await tab0.isDisabled(), true, 'Submitted section should now be disabled');
+      assert.strictEqual(await tab1.isDisabled(), false, 'Advanced section should now be active/enabled');
+      console.log('         [PASS] Section advanced cleanly; previous section permanently locked.');
+
+      await secContext.close();
+    }
 
     // Zero unhandled errors
     assert.strictEqual(

@@ -59,7 +59,7 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
         </div>
 
         <div style={styles.content}>
-          <p style={{ margin: '0 0 1rem 0', fontSize: '0.875rem', color: '#475569' }}>
+          <p style={{ margin: '0 0 1rem 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
             Please review your question attempt summary before submitting your examination:
           </p>
 
@@ -82,7 +82,7 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
                   <td style={{ ...styles.tdNum, color: '#16a34a', fontWeight: '600' }}>{s.answered}</td>
                   <td style={{ ...styles.tdNum, color: '#ea580c' }}>{s.notAnswered}</td>
                   <td style={{ ...styles.tdNum, color: '#7c3aed' }}>{s.marked}</td>
-                  <td style={{ ...styles.tdNum, color: '#64748b' }}>{s.notVisited}</td>
+                  <td style={{ ...styles.tdNum, color: 'var(--text-muted)' }}>{s.notVisited}</td>
                 </tr>
               ))}
               <tr style={styles.totalRow}>
@@ -91,14 +91,14 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
                 <td style={{ ...styles.tdNum, color: '#16a34a' }}><strong>{answeredAll}</strong></td>
                 <td style={{ ...styles.tdNum, color: '#ea580c' }}><strong>{notAnsweredAll}</strong></td>
                 <td style={{ ...styles.tdNum, color: '#7c3aed' }}><strong>{markedAll}</strong></td>
-                <td style={{ ...styles.tdNum, color: '#64748b' }}><strong>{notVisitedAll}</strong></td>
+                <td style={{ ...styles.tdNum, color: 'var(--text-muted)' }}><strong>{notVisitedAll}</strong></td>
               </tr>
             </tbody>
           </table>
 
           <div style={styles.warningBox}>
-            <i className="fa-solid fa-triangle-exclamation" style={{ color: '#d97706', fontSize: '18px' }}></i>
-            <span style={{ fontSize: '0.85rem', color: '#92400e' }}>
+            <i className="fa-solid fa-triangle-exclamation" style={{ color: 'var(--warning-text)', fontSize: '18px' }}></i>
+            <span style={{ fontSize: '0.85rem', color: 'var(--warning-text)' }}>
               Are you sure you want to submit? Once submitted, you cannot change your answers.
             </span>
           </div>
@@ -156,11 +156,12 @@ const styles = {
     padding: '1rem',
   },
   modal: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '10px',
     width: '100%',
     maxWidth: '680px',
-    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+    boxShadow: 'var(--shadow-lg)',
+    border: '1px solid var(--border-color)',
     overflow: 'hidden',
   },
   header: {
@@ -168,13 +169,13 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '1rem 1.25rem',
-    borderBottom: '1px solid #e2e8f0',
-    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-subtle)',
   },
   title: {
     fontSize: '1.1rem',
     fontWeight: '700',
-    color: '#0f172a',
+    color: 'var(--text-main)',
     margin: 0,
   },
   closeBtn: {
@@ -182,7 +183,7 @@ const styles = {
     border: 'none',
     fontSize: '1.15rem',
     cursor: 'pointer',
-    color: '#94a3b8',
+    color: 'var(--text-muted)',
   },
   content: {
     padding: '1.25rem',
@@ -194,43 +195,43 @@ const styles = {
     marginBottom: '1rem',
   },
   thRow: {
-    backgroundColor: '#f1f5f9',
-    borderBottom: '1px solid #cbd5e1',
+    backgroundColor: 'var(--bg-subtle)',
+    borderBottom: '1px solid var(--border-color)',
   },
   th: {
     padding: '0.6rem 0.75rem',
     textAlign: 'left',
-    color: '#334155',
+    color: 'var(--text-muted)',
     fontWeight: '600',
   },
   thNum: {
     padding: '0.6rem 0.75rem',
     textAlign: 'center',
-    color: '#334155',
+    color: 'var(--text-muted)',
     fontWeight: '600',
   },
   tr: {
-    borderBottom: '1px solid #e2e8f0',
+    borderBottom: '1px solid var(--border-color)',
   },
   td: {
     padding: '0.6rem 0.75rem',
-    color: '#1e293b',
+    color: 'var(--text-main)',
   },
   tdNum: {
     padding: '0.6rem 0.75rem',
     textAlign: 'center',
-    color: '#334155',
+    color: 'var(--text-muted)',
   },
   totalRow: {
-    backgroundColor: '#f8fafc',
-    borderTop: '2px solid #cbd5e1',
+    backgroundColor: 'var(--bg-subtle)',
+    borderTop: '2px solid var(--border-color)',
   },
   warningBox: {
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
-    backgroundColor: '#fffbeb',
-    border: '1px solid #fde68a',
+    backgroundColor: 'var(--warning-subtle)',
+    border: '1px solid var(--warning)',
     borderRadius: '6px',
     padding: '0.75rem 1rem',
   },
@@ -239,13 +240,13 @@ const styles = {
     justifyContent: 'flex-end',
     gap: '0.75rem',
     padding: '1rem 1.25rem',
-    backgroundColor: '#f8fafc',
-    borderTop: '1px solid #e2e8f0',
+    backgroundColor: 'var(--bg-subtle)',
+    borderTop: '1px solid var(--border-color)',
   },
   cancelBtn: {
-    backgroundColor: '#ffffff',
-    color: '#334155',
-    border: '1px solid #cbd5e1',
+    backgroundColor: 'var(--bg-surface)',
+    color: 'var(--text-main)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.55rem 1.25rem',
     fontSize: '0.85rem',

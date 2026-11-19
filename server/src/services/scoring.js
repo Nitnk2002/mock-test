@@ -105,7 +105,7 @@ function scoreAttempt(attemptId, submittedStatus = 'submitted') {
       }
 
       const qMarks = Number(q.marks) || 0;
-      const qNegMarks = Number(q.negative_marks) || 0;
+      const qNegMarks = Math.abs(Number(q.negative_marks) || 0);
 
       if (q.is_qualifying) {
         maxQualifyingMarks += qMarks;

@@ -20,6 +20,13 @@ export default function AdminUsersPage({ onBack }) {
   const [resettingUser, setResettingUser] = useState(null);
   const [resetPasswordVal, setResetPasswordVal] = useState('');
 
+  // Inline edit state
+  const [editingUserId, setEditingUserId] = useState(null);
+  const [editDisplayName, setEditDisplayName] = useState('');
+  const [editRole, setEditRole] = useState('member');
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [savingInline, setSavingInline] = useState(false);
+
   const fetchUsers = async () => {
     try {
       setLoading(true);
@@ -150,6 +157,45 @@ export default function AdminUsersPage({ onBack }) {
     }
   };
 
+  const handleStartEdit = (u) => {
+    setEditingUserId(u.id);
+    setEditDisplayName(u.display_name || '');
+    setEditRole(u.role || 'member');
+    setEditIsActive(Boolean(u.is_active));
+  };
+
+  const handleCancelEdit = () => {
+    setEditingUserId(null);
+  };
+
+  const handleSaveInlineEdit = async (userId) => {
+    setError('');
+    setNotification('');
+    setSavingInline(true);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: editDisplayName,
+          role: editRole,
+          isActive: editIsActive,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update user');
+      }
+      setNotification(`User '${data.user.username}' updated successfully.`);
+      setEditingUserId(null);
+      fetchUsers();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingInline(false);
+    }
+  };
+
   return (
     <div style={styles.container}>
       {/* Top Bar */}
@@ -238,23 +284,61 @@ export default function AdminUsersPage({ onBack }) {
             <tbody>
               {users.map((u) => {
                 const isSelf = u.id === currentUser?.id;
+                const isEditing = editingUserId === u.id;
                 return (
                   <tr key={u.id} style={styles.tr}>
                     <td style={styles.td}>#{u.id}</td>
                     <td style={styles.td}>
-                      <strong>{u.display_name}</strong>
-                      {isSelf && <span style={styles.selfBadge}>(You)</span>}
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          value={editDisplayName}
+                          onChange={(e) => setEditDisplayName(e.target.value)}
+                          style={styles.inlineInput}
+                          placeholder="Display Name (2-40 chars)"
+                          autoFocus
+                        />
+                      ) : (
+                        <>
+                          <strong>{u.display_name}</strong>
+                          {isSelf && <span style={styles.selfBadge}>(You)</span>}
+                        </>
+                      )}
                     </td>
                     <td style={styles.td}><code>{u.username}</code></td>
                     <td style={styles.td}>
-                      <span style={u.role === 'admin' ? styles.adminBadge : styles.memberBadge}>
-                        {u.role === 'admin' ? 'Administrator' : 'Candidate'}
-                      </span>
+                      {isEditing ? (
+                        <select
+                          value={editRole}
+                          onChange={(e) => setEditRole(e.target.value)}
+                          style={styles.inlineSelect}
+                          disabled={isSelf}
+                        >
+                          <option value="member">Candidate</option>
+                          <option value="admin">Administrator</option>
+                        </select>
+                      ) : (
+                        <span style={u.role === 'admin' ? styles.adminBadge : styles.memberBadge}>
+                          {u.role === 'admin' ? 'Administrator' : 'Candidate'}
+                        </span>
+                      )}
                     </td>
                     <td style={styles.td}>
-                      <span style={u.is_active ? styles.activeBadge : styles.inactiveBadge}>
-                        {u.is_active ? 'Active' : 'Deactivated'}
-                      </span>
+                      {isEditing ? (
+                        <select
+                          value={editIsActive ? '1' : '0'}
+                          onChange={(e) => setEditIsActive(e.target.value === '1')}
+                          style={styles.inlineSelect}
+                          disabled={isSelf}
+                        >
+                          <option value="1">Active</option>
+                          <option value="0">Deactivated</option>
+                        </select>
+                      ) : (
+                        <span style={u.is_active ? styles.activeBadge : styles.inactiveBadge}>
+                          {u.is_active ? 'Active' : 'Deactivated'}
+                        </span>
+                      )}
                     </td>
                     <td style={styles.td}>
                       {u.must_change_password ? (
@@ -269,33 +353,62 @@ export default function AdminUsersPage({ onBack }) {
                     </td>
                     <td style={styles.td}>
                       <div style={styles.actionGroup}>
-                        {!isSelf && (
-                          <button
-                            onClick={() => handleToggleActive(u)}
-                            style={u.is_active ? styles.actionBtnWarn : styles.actionBtnSuccess}
-                            title={u.is_active ? 'Deactivate account' : 'Reactivate account'}
-                          >
-                            <i className={u.is_active ? "fa-solid fa-user-slash" : "fa-solid fa-user-check"}></i>
-                          </button>
-                        )}
-                        <button
-                          onClick={() => {
-                            setResettingUser(u);
-                            setResetPasswordVal(`${u.username}@123`);
-                          }}
-                          style={styles.actionBtn}
-                          title="Reset Password"
-                        >
-                          <i className="fa-solid fa-key"></i>
-                        </button>
-                        {!isSelf && (
-                          <button
-                            onClick={() => handleDeleteUser(u)}
-                            style={styles.actionBtnDanger}
-                            title="Delete user account"
-                          >
-                            <i className="fa-solid fa-trash-can"></i>
-                          </button>
+                        {isEditing ? (
+                          <>
+                            <button
+                              onClick={() => handleSaveInlineEdit(u.id)}
+                              style={styles.actionBtnSuccess}
+                              title="Save changes"
+                              disabled={savingInline}
+                            >
+                              <i className="fa-solid fa-check"></i>
+                            </button>
+                            <button
+                              onClick={handleCancelEdit}
+                              style={styles.actionBtn}
+                              title="Cancel editing"
+                            >
+                              <i className="fa-solid fa-xmark"></i>
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleStartEdit(u)}
+                              style={styles.actionBtn}
+                              title="Edit candidate inline"
+                            >
+                              <i className="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            {!isSelf && (
+                              <button
+                                onClick={() => handleToggleActive(u)}
+                                style={u.is_active ? styles.actionBtnWarn : styles.actionBtnSuccess}
+                                title={u.is_active ? 'Deactivate account' : 'Reactivate account'}
+                              >
+                                <i className={u.is_active ? "fa-solid fa-user-slash" : "fa-solid fa-user-check"}></i>
+                              </button>
+                            )}
+                            <button
+                              onClick={() => {
+                                setResettingUser(u);
+                                setResetPasswordVal(`${u.username}@123`);
+                              }}
+                              style={styles.actionBtn}
+                              title="Reset Password"
+                            >
+                              <i className="fa-solid fa-key"></i>
+                            </button>
+                            {!isSelf && (
+                              <button
+                                onClick={() => handleDeleteUser(u)}
+                                style={styles.actionBtnDanger}
+                                title="Delete user account"
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </td>
@@ -503,10 +616,10 @@ const styles = {
     margin: '0.35rem 0',
   },
   tableCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface, #ffffff)',
     borderRadius: '8px',
-    border: '1px solid #e5e7eb',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
+    border: '1px solid var(--border-color, #e5e7eb)',
+    boxShadow: 'var(--shadow-sm, 0 1px 3px 0 rgba(0, 0, 0, 0.05))',
     overflowX: 'auto',
   },
   table: {
@@ -516,21 +629,41 @@ const styles = {
     fontSize: '0.875rem',
   },
   thRow: {
-    backgroundColor: '#f9fafb',
-    borderBottom: '1px solid #e5e7eb',
+    backgroundColor: 'var(--bg-subtle, #f9fafb)',
+    borderBottom: '1px solid var(--border-color, #e5e7eb)',
   },
   th: {
     padding: '0.75rem 1rem',
     fontWeight: '600',
-    color: '#374151',
+    color: 'var(--text-muted, #374151)',
   },
   tr: {
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid var(--border-color, #f3f4f6)',
   },
   td: {
     padding: '0.75rem 1rem',
-    color: '#1f2937',
+    color: 'var(--text-main, #1f2937)',
     verticalAlign: 'middle',
+  },
+  inlineInput: {
+    padding: '0.35rem 0.5rem',
+    fontSize: '0.85rem',
+    borderRadius: '4px',
+    border: '1px solid var(--accent, #4f46e5)',
+    backgroundColor: 'var(--bg-surface, #ffffff)',
+    color: 'var(--text-main, #0f172a)',
+    width: '100%',
+    minWidth: '140px',
+    boxSizing: 'border-box',
+  },
+  inlineSelect: {
+    padding: '0.35rem 0.5rem',
+    fontSize: '0.85rem',
+    borderRadius: '4px',
+    border: '1px solid var(--accent, #4f46e5)',
+    backgroundColor: 'var(--bg-surface, #ffffff)',
+    color: 'var(--text-main, #0f172a)',
+    boxSizing: 'border-box',
   },
   selfBadge: {
     marginLeft: '6px',

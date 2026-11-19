@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest }) {
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState('scorecard'); // 'scorecard' | 'review'
   const [resultData, setResultData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -173,21 +175,33 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
           </div>
         </div>
 
-        {/* Tab Switcher */}
-        <div style={styles.tabBar}>
+        {/* Tab Switcher & Theme Toggle */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={styles.tabBar}>
+            <button
+              onClick={() => setActiveTab('scorecard')}
+              style={activeTab === 'scorecard' ? styles.tabBtnActive : styles.tabBtn}
+            >
+              <i className="fa-solid fa-chart-pie" style={{ marginRight: '6px' }}></i>
+              Scorecard
+            </button>
+            <button
+              onClick={() => { setActiveTab('review'); setReviewPage(1); }}
+              style={activeTab === 'review' ? styles.tabBtnActive : styles.tabBtn}
+            >
+              <i className="fa-solid fa-book-open" style={{ marginRight: '6px' }}></i>
+              Review & Solutions
+            </button>
+          </div>
           <button
-            onClick={() => setActiveTab('scorecard')}
-            style={activeTab === 'scorecard' ? styles.tabBtnActive : styles.tabBtn}
+            type="button"
+            onClick={toggleTheme}
+            style={styles.themeToggleBtn}
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+            aria-label="Toggle theme"
+            id="result-theme-toggle-btn"
           >
-            <i className="fa-solid fa-chart-pie" style={{ marginRight: '6px' }}></i>
-            Scorecard
-          </button>
-          <button
-            onClick={() => { setActiveTab('review'); setReviewPage(1); }}
-            style={activeTab === 'review' ? styles.tabBtnActive : styles.tabBtn}
-          >
-            <i className="fa-solid fa-book-open" style={{ marginRight: '6px' }}></i>
-            Review & Solutions
+            <i className={theme === 'dark' ? "fa-solid fa-sun" : "fa-solid fa-moon"}></i>
           </button>
         </div>
       </header>
@@ -283,7 +297,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                 <div>
                   <span style={styles.metricCardLabel}>Wrong Answers</span>
                   <h3 style={{ ...styles.metricCardValue, color: '#dc2626' }}>{resultData.incorrectCount}</h3>
-                  <span style={styles.metricCardSub}>-{resultData.negativeMarksLost} negative marks lost</span>
+                  <span style={styles.metricCardSub}>-{Math.abs(resultData.negativeMarksLost || 0)} negative marks lost</span>
                 </div>
               </div>
 
@@ -533,7 +547,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                         <div style={styles.qHeaderLeft}>
                           <span style={styles.qIndexBadge}>Question {q.index}</span>
                           <span style={styles.qSectionTag}>{q.sectionName}</span>
-                          <span style={styles.qMarksTag}>+{q.marks} / -{q.negativeMarks}</span>
+                          <span style={styles.qMarksTag}>+{q.marks} / -{Math.abs(q.negativeMarks || 0)}</span>
                         </div>
                         <div style={styles.qHeaderRight}>
                           {isCorrect && (
@@ -545,7 +559,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                           {isWrong && (
                             <span style={styles.statusBadgeWrong}>
                               <i className="fa-solid fa-circle-xmark" style={{ marginRight: '4px' }}></i>
-                              Incorrect (-{q.negativeMarks})
+                              Incorrect (-{Math.abs(q.negativeMarks || 0)})
                             </span>
                           )}
                           {isSkipped && (
@@ -684,7 +698,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
 const styles = {
   page: {
     minHeight: '100vh',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: 'var(--bg-app)',
+    color: 'var(--text-main)',
     display: 'flex',
     flexDirection: 'column',
   },
@@ -694,6 +709,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
+    color: 'var(--text-muted)',
   },
   errorContainer: {
     minHeight: '80vh',
@@ -702,10 +718,11 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: '2rem',
+    color: 'var(--text-main)',
   },
   backBtn: {
     marginTop: '1.25rem',
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -714,15 +731,15 @@ const styles = {
     fontWeight: '600',
   },
   header: {
-    backgroundColor: '#ffffff',
-    borderBottom: '1px solid #e5e7eb',
-    padding: '1rem 2rem',
+    backgroundColor: 'var(--bg-surface)',
+    borderBottom: '1px solid var(--border-color)',
+    padding: '0.85rem 1.75rem',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '1rem',
-    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: 'var(--shadow-sm)',
   },
   headerLeft: {
     display: 'flex',
@@ -730,13 +747,13 @@ const styles = {
     gap: '1rem',
   },
   backNavBtn: {
-    backgroundColor: '#f3f4f6',
-    border: '1px solid #d1d5db',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.45rem 0.85rem',
     fontSize: '0.875rem',
     fontWeight: '500',
-    color: '#374151',
+    color: 'var(--text-main)',
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
@@ -745,20 +762,20 @@ const styles = {
     margin: 0,
     fontSize: '1.25rem',
     fontWeight: '700',
-    color: '#111827',
+    color: 'var(--text-main)',
   },
   headerSubtitle: {
     fontSize: '0.8rem',
-    color: '#6b7280',
+    color: 'var(--text-muted)',
   },
   tabBar: {
     display: 'flex',
     gap: '0.5rem',
   },
   tabBtn: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
-    border: '1px solid #d1d5db',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-muted)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.5rem 1rem',
     fontSize: '0.9rem',
@@ -768,9 +785,9 @@ const styles = {
     alignItems: 'center',
   },
   tabBtnActive: {
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
-    border: '1px solid #2563eb',
+    border: '1px solid var(--accent)',
     borderRadius: '6px',
     padding: '0.5rem 1rem',
     fontSize: '0.9rem',
@@ -778,6 +795,19 @@ const styles = {
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
+  },
+  themeToggleBtn: {
+    background: 'none',
+    border: '1px solid var(--border-color)',
+    borderRadius: '6px',
+    padding: '0.45rem 0.65rem',
+    cursor: 'pointer',
+    color: 'var(--text-main)',
+    backgroundColor: 'var(--bg-subtle)',
+    fontSize: '0.95rem',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   main: {
     maxWidth: '1100px',
@@ -795,16 +825,16 @@ const styles = {
     gap: '1.5rem',
   },
   heroBox: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '12px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     padding: '1.75rem',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '1.5rem',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: 'var(--shadow-sm)',
   },
   heroMain: {
     display: 'flex',
@@ -813,7 +843,7 @@ const styles = {
   heroLabel: {
     fontSize: '0.9rem',
     fontWeight: '600',
-    color: '#6b7280',
+    color: 'var(--text-muted)',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
@@ -826,19 +856,20 @@ const styles = {
   heroScoreNum: {
     fontSize: '3.5rem',
     fontWeight: '800',
-    color: '#1d4ed8',
+    color: 'var(--accent)',
     lineHeight: 1,
   },
   heroMaxMarks: {
     fontSize: '1.5rem',
     fontWeight: '600',
-    color: '#9ca3af',
+    color: 'var(--text-muted)',
   },
   qualifyingBadge: {
     marginTop: '0.75rem',
     fontSize: '0.85rem',
-    color: '#065f46',
-    backgroundColor: '#d1fae5',
+    color: 'var(--success-text)',
+    backgroundColor: 'var(--success-subtle)',
+    border: '1px solid var(--success)',
     padding: '0.3rem 0.6rem',
     borderRadius: '4px',
     display: 'inline-flex',
@@ -846,8 +877,8 @@ const styles = {
     width: 'fit-content',
   },
   benchmarkBox: {
-    backgroundColor: '#f8fafc',
-    border: '1px solid #e2e8f0',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '10px',
     padding: '1.25rem',
     minWidth: '280px',
@@ -856,7 +887,7 @@ const styles = {
     margin: '0 0 0.75rem 0',
     fontSize: '0.95rem',
     fontWeight: '700',
-    color: '#1e293b',
+    color: 'var(--text-main)',
     display: 'flex',
     alignItems: 'center',
   },
@@ -871,24 +902,24 @@ const styles = {
     justifyContent: 'space-between',
   },
   benchmarkLabel: {
-    color: '#64748b',
+    color: 'var(--text-muted)',
   },
   benchmarkVal: {
-    color: '#0f172a',
+    color: 'var(--text-main)',
   },
   percentileRow: {
     marginTop: '0.75rem',
     paddingTop: '0.75rem',
-    borderTop: '1px solid #e2e8f0',
+    borderTop: '1px solid var(--border-color)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     fontSize: '0.875rem',
-    color: '#475569',
+    color: 'var(--text-muted)',
   },
   percentilePill: {
-    backgroundColor: '#dbeafe',
-    color: '#1e40af',
+    backgroundColor: 'var(--accent-subtle)',
+    color: 'var(--accent-text)',
     padding: '0.2rem 0.6rem',
     borderRadius: '12px',
     fontWeight: '700',
@@ -900,14 +931,14 @@ const styles = {
     gap: '1rem',
   },
   metricCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     padding: '1.25rem',
     display: 'flex',
     alignItems: 'center',
     gap: '1rem',
-    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: 'var(--shadow-sm)',
   },
   metricIconWrap: {
     width: '44px',
@@ -921,31 +952,31 @@ const styles = {
   },
   metricCardLabel: {
     fontSize: '0.8rem',
-    color: '#6b7280',
+    color: 'var(--text-muted)',
     fontWeight: '500',
   },
   metricCardValue: {
     margin: '0.15rem 0',
     fontSize: '1.4rem',
     fontWeight: '700',
-    color: '#111827',
+    color: 'var(--text-main)',
   },
   metricCardSub: {
     fontSize: '0.75rem',
-    color: '#9ca3af',
+    color: 'var(--text-muted)',
   },
   sectionCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '12px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     padding: '1.5rem',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: 'var(--shadow-sm)',
   },
   sectionTitle: {
     margin: '0 0 1rem 0',
     fontSize: '1.1rem',
     fontWeight: '700',
-    color: '#111827',
+    color: 'var(--text-main)',
     display: 'flex',
     alignItems: 'center',
   },
@@ -958,32 +989,32 @@ const styles = {
     fontSize: '0.9rem',
   },
   tableHeadRow: {
-    backgroundColor: '#f9fafb',
-    borderBottom: '1px solid #e5e7eb',
+    backgroundColor: 'var(--bg-subtle)',
+    borderBottom: '1px solid var(--border-color)',
   },
   th: {
     textAlign: 'left',
     padding: '0.75rem 1rem',
     fontWeight: '600',
-    color: '#4b5563',
+    color: 'var(--text-muted)',
   },
   thCenter: {
     textAlign: 'center',
     padding: '0.75rem 1rem',
     fontWeight: '600',
-    color: '#4b5563',
+    color: 'var(--text-muted)',
   },
   tableRow: {
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid var(--border-color)',
   },
   tdSectionName: {
     padding: '0.85rem 1rem',
-    color: '#111827',
+    color: 'var(--text-main)',
   },
   qualifyingSectionTag: {
     marginLeft: '8px',
-    backgroundColor: '#e0e7ff',
-    color: '#3730a3',
+    backgroundColor: 'var(--accent-subtle)',
+    color: 'var(--accent-text)',
     padding: '0.15rem 0.45rem',
     borderRadius: '4px',
     fontSize: '0.7rem',
@@ -992,7 +1023,7 @@ const styles = {
   tdCenter: {
     textAlign: 'center',
     padding: '0.85rem 1rem',
-    color: '#374151',
+    color: 'var(--text-main)',
   },
   actionFooter: {
     display: 'flex',
@@ -1002,7 +1033,7 @@ const styles = {
     marginTop: '0.5rem',
   },
   actionBtnPrimary: {
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
     border: 'none',
     borderRadius: '8px',
@@ -1012,12 +1043,12 @@ const styles = {
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
-    boxShadow: '0 2px 4px 0 rgba(37, 99, 235, 0.2)',
+    boxShadow: 'var(--shadow-sm)',
   },
   actionBtnSecondary: {
-    backgroundColor: '#ffffff',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: 'var(--bg-surface)',
+    color: 'var(--text-main)',
+    border: '1px solid var(--border-color)',
     borderRadius: '8px',
     padding: '0.85rem 1.75rem',
     fontSize: '1rem',
@@ -1032,10 +1063,10 @@ const styles = {
     gap: '1.25rem',
   },
   reviewFilterBar: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     padding: '0.85rem 1.25rem',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -1048,18 +1079,18 @@ const styles = {
     flexWrap: 'wrap',
   },
   filterBtn: {
-    backgroundColor: '#f3f4f6',
-    border: '1px solid #d1d5db',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
     fontWeight: '500',
-    color: '#4b5563',
+    color: 'var(--text-muted)',
     cursor: 'pointer',
   },
   filterBtnActive: {
-    backgroundColor: '#1f2937',
-    border: '1px solid #1f2937',
+    backgroundColor: 'var(--accent)',
+    border: '1px solid var(--accent)',
     borderRadius: '6px',
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
@@ -1118,11 +1149,11 @@ const styles = {
     cursor: 'pointer',
   },
   reviewPaletteBox: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     padding: '1rem 1.25rem',
-    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: 'var(--shadow-sm)',
   },
   paletteHeader: {
     display: 'flex',
@@ -1185,30 +1216,30 @@ const styles = {
   },
   sectionSelect: {
     padding: '0.4rem 0.75rem',
-    border: '1px solid #d1d5db',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     fontSize: '0.85rem',
-    backgroundColor: '#ffffff',
-    color: '#374151',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-main)',
     cursor: 'pointer',
   },
   langToggle: {
     display: 'flex',
-    border: '1px solid #d1d5db',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     overflow: 'hidden',
   },
   langBtn: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-subtle)',
     border: 'none',
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#6b7280',
+    color: 'var(--text-muted)',
     cursor: 'pointer',
   },
   langBtnActive: {
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--accent)',
     border: 'none',
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
@@ -1219,9 +1250,9 @@ const styles = {
   reviewLoading: {
     textAlign: 'center',
     padding: '3rem',
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
   },
   questionsList: {
     display: 'flex',
@@ -1229,11 +1260,11 @@ const styles = {
     gap: '1.25rem',
   },
   questionCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     padding: '1.5rem',
-    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: 'var(--shadow-sm)',
   },
   questionCardHeader: {
     display: 'flex',
@@ -1241,7 +1272,7 @@ const styles = {
     alignItems: 'center',
     marginBottom: '1rem',
     paddingBottom: '0.75rem',
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid var(--border-color)',
     flexWrap: 'wrap',
     gap: '0.5rem',
   },
@@ -1252,19 +1283,19 @@ const styles = {
   },
   qIndexBadge: {
     fontWeight: '700',
-    color: '#111827',
+    color: 'var(--text-main)',
     fontSize: '1rem',
   },
   qSectionTag: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-muted)',
     padding: '0.15rem 0.45rem',
     borderRadius: '4px',
     fontSize: '0.75rem',
     fontWeight: '600',
   },
   qMarksTag: {
-    color: '#6b7280',
+    color: 'var(--text-muted)',
     fontSize: '0.8rem',
   },
   qHeaderRight: {},
@@ -1289,8 +1320,8 @@ const styles = {
     alignItems: 'center',
   },
   statusBadgeSkipped: {
-    backgroundColor: '#f3f4f6',
-    color: '#6b7280',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-muted)',
     padding: '0.25rem 0.6rem',
     borderRadius: '6px',
     fontSize: '0.8rem',
@@ -1301,7 +1332,7 @@ const styles = {
   qStem: {
     fontSize: '1rem',
     lineHeight: '1.6',
-    color: '#1f2937',
+    color: 'var(--text-main)',
     marginBottom: '1.25rem',
   },
   optionsGrid: {
@@ -1311,8 +1342,8 @@ const styles = {
     marginBottom: '1.25rem',
   },
   optionNeutral: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #e5e7eb',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '8px',
     padding: '0.75rem 1rem',
     display: 'flex',
@@ -1320,7 +1351,7 @@ const styles = {
     gap: '0.75rem',
   },
   optionCorrect: {
-    backgroundColor: '#f0fdf4',
+    backgroundColor: 'rgba(34, 197, 94, 0.15)',
     border: '2px solid #22c55e',
     borderRadius: '8px',
     padding: '0.75rem 1rem',
@@ -1329,7 +1360,7 @@ const styles = {
     gap: '0.75rem',
   },
   optionWrong: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: 'rgba(239, 68, 68, 0.15)',
     border: '2px solid #ef4444',
     borderRadius: '8px',
     padding: '0.75rem 1rem',
@@ -1341,19 +1372,19 @@ const styles = {
     width: '24px',
     height: '24px',
     borderRadius: '50%',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: 'var(--border-color)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: '700',
     fontSize: '0.85rem',
-    color: '#374151',
+    color: 'var(--text-main)',
     flexShrink: 0,
   },
   optionContent: {
     flex: 1,
     fontSize: '0.925rem',
-    color: '#1f2937',
+    color: 'var(--text-main)',
   },
   userChoiceBadgeGreen: {
     backgroundColor: '#dcfce7',
@@ -1380,8 +1411,8 @@ const styles = {
     fontWeight: '700',
   },
   solutionBox: {
-    backgroundColor: '#fffbeb',
-    border: '1px solid #fef3c7',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '8px',
     padding: '1rem 1.25rem',
     marginTop: '1rem',
@@ -1396,55 +1427,55 @@ const styles = {
     margin: 0,
     fontSize: '0.95rem',
     fontWeight: '700',
-    color: '#92400e',
+    color: 'var(--warning-text)',
   },
   solutionContent: {
     fontSize: '0.9rem',
     lineHeight: '1.6',
-    color: '#78350f',
+    color: 'var(--text-main)',
   },
   noSolutionBox: {
-    backgroundColor: '#f9fafb',
-    border: '1px solid #e5e7eb',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.75rem 1rem',
     fontSize: '0.85rem',
-    color: '#6b7280',
+    color: 'var(--text-muted)',
     marginTop: '0.75rem',
   },
   qMetaFooter: {
     display: 'flex',
     gap: '1.5rem',
     fontSize: '0.8rem',
-    color: '#9ca3af',
+    color: 'var(--text-muted)',
     marginTop: '1rem',
     paddingTop: '0.75rem',
-    borderTop: '1px solid #f3f4f6',
+    borderTop: '1px solid var(--border-color)',
   },
   emptyQuestions: {
     textAlign: 'center',
     padding: '3rem',
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
   },
   paginationBar: {
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     borderRadius: '8px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
     padding: '0.75rem 1rem',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   pageNav: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #d1d5db',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.4rem 0.85rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#374151',
+    color: 'var(--text-main)',
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',

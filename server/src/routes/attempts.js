@@ -18,10 +18,68 @@ function computeSecondsRemaining(deadline) {
 }
 
 /**
+ * Synchronize sectional timing state for sectional attempts.
+ * Handles auto-advancement of sections when section deadline expires,
+ * device clock immunity, and auto-submitting when all sections end.
+ */
+function syncSectionalState(attempt) {
+  if (!attempt || attempt.timing_mode !== 'sectional' || attempt.status !== 'in_progress') {
+    return attempt;
+  }
+
+  let sections = [];
+  try {
+    sections = JSON.parse(attempt.section_timings_json || '[]');
+  } catch {
+    sections = [];
+  }
+  if (sections.length === 0) return attempt;
+
+  let currentIdx = attempt.current_section_idx || 0;
+  let sectionDeadlineMs = new Date(attempt.section_deadline).getTime();
+  const nowMs = Date.now();
+
+  let changed = false;
+  while (nowMs >= sectionDeadlineMs && currentIdx < sections.length) {
+    currentIdx++;
+    if (currentIdx >= sections.length) {
+      // All sections expired -> auto submit test
+      return scoreAttempt(attempt.id, 'auto_submitted');
+    }
+    const nextDuration = sections[currentIdx].durationSeconds || 900;
+    sectionDeadlineMs += nextDuration * 1000;
+    changed = true;
+  }
+
+  if (changed) {
+    const curSec = sections[currentIdx];
+    const newStartedAt = new Date(sectionDeadlineMs - (curSec.durationSeconds * 1000)).toISOString();
+    const newDeadline = new Date(sectionDeadlineMs).toISOString();
+
+    usersDb.prepare(`
+      UPDATE attempts
+      SET current_section_idx = ?,
+          section_started_at = ?,
+          section_deadline = ?
+      WHERE id = ?
+    `).run(currentIdx, newStartedAt, newDeadline, attempt.id);
+
+    return usersDb.prepare('SELECT * FROM attempts WHERE id = ?').get(attempt.id);
+  }
+
+  return attempt;
+}
+
+/**
  * Lazy check to auto-finalize an attempt if its deadline has expired
  */
 function autoFinalizeIfExpired(attempt) {
-  if (attempt.status !== 'in_progress') return attempt;
+  if (!attempt || attempt.status !== 'in_progress') return attempt;
+
+  if (attempt.timing_mode === 'sectional') {
+    return syncSectionalState(attempt);
+  }
+
   if (!attempt.deadline) return attempt;
 
   const now = Date.now();
@@ -47,24 +105,32 @@ router.get('/active', (req, res) => {
     return res.json({ activeAttempt: null });
   }
 
-  // Check if expired
+  // Check if expired / advance section
   attempt = autoFinalizeIfExpired(attempt);
   if (attempt.status !== 'in_progress') {
     return res.json({ activeAttempt: null });
   }
 
   const test = contentDb ? contentDb.prepare('SELECT title FROM tests WHERE id = ?').get(attempt.test_id) : null;
-  const secondsRemaining = computeSecondsRemaining(attempt.deadline);
+  const isSectional = attempt.timing_mode === 'sectional';
+  const secRemaining = (isSectional && attempt.section_deadline)
+    ? computeSecondsRemaining(attempt.section_deadline)
+    : null;
+  const totalSecondsRemaining = computeSecondsRemaining(attempt.deadline);
 
   res.json({
     activeAttempt: {
       id: attempt.id,
       testId: attempt.test_id,
       testTitle: test ? test.title : attempt.test_id,
-      secondsRemaining,
-      currentQuestionIdx: attempt.current_question_idx,
+      timingMode: attempt.timing_mode || 'overall',
+      currentSectionIdx: attempt.current_section_idx || 0,
+      secondsRemaining: isSectional ? secRemaining : totalSecondsRemaining,
+      sectionSecondsRemaining: secRemaining,
+      totalSecondsRemaining,
       startedAt: attempt.started_at,
       deadline: attempt.deadline,
+      sectionDeadline: attempt.section_deadline,
     },
   });
 });
@@ -96,6 +162,12 @@ router.post('/', (req, res) => {
     if (existing.status === 'in_progress') {
       if (existing.test_id === testId) {
         // Resume same test
+        const isSec = existing.timing_mode === 'sectional';
+        const secRemaining = (isSec && existing.section_deadline)
+          ? computeSecondsRemaining(existing.section_deadline)
+          : null;
+        const totalRemaining = computeSecondsRemaining(existing.deadline);
+
         return res.json({
           resumed: true,
           attemptId: existing.id,
@@ -104,7 +176,14 @@ router.post('/', (req, res) => {
             testId: existing.test_id,
             resumed: true,
           },
-          secondsRemaining: computeSecondsRemaining(existing.deadline),
+          timingMode: existing.timing_mode || 'overall',
+          currentSectionIdx: existing.current_section_idx || 0,
+          secondsRemaining: isSec ? secRemaining : totalRemaining,
+          sectionSecondsRemaining: secRemaining,
+          totalSecondsRemaining: totalRemaining,
+          startedAt: existing.started_at,
+          deadline: existing.deadline,
+          sectionDeadline: existing.section_deadline,
         });
       } else {
         // Conflicting active test
@@ -120,7 +199,7 @@ router.post('/', (req, res) => {
   // 2. Fetch test metadata from content.db
   const test = contentDb.prepare(`
     SELECT id, version, title, total_questions, playable_questions, playable_marks,
-           duration_seconds, duration_source, sections_source
+           duration_seconds, duration_source, sections_source, timing_mode
     FROM tests
     WHERE id = ? AND is_current = 1
   `).get(testId);
@@ -129,13 +208,14 @@ router.post('/', (req, res) => {
     return res.status(404).json({ error: `Mock test '${testId}' not found` });
   }
 
-  // Check admin overrides for duration
-  const override = usersDb.prepare('SELECT duration_seconds FROM test_overrides WHERE test_id = ?').get(testId);
+  // Check admin overrides for duration and timing mode
+  const override = usersDb.prepare('SELECT duration_seconds, timing_mode, section_durations_json FROM test_overrides WHERE test_id = ?').get(testId);
   const effectiveDuration = (override && override.duration_seconds) ? override.duration_seconds : test.duration_seconds;
+  const timingMode = (override && override.timing_mode) || test.timing_mode || 'overall';
 
   // 3. Fetch playable question indexes (strictly media_missing = 0)
   const playableQuestions = contentDb.prepare(`
-    SELECT question_index
+    SELECT question_index, section_name
     FROM questions
     WHERE test_id = ? AND test_version = ? AND media_missing = 0
     ORDER BY question_index ASC
@@ -147,15 +227,57 @@ router.post('/', (req, res) => {
   }
 
   const now = new Date();
-  const deadline = new Date(now.getTime() + effectiveDuration * 1000);
+  let deadline = new Date(now.getTime() + effectiveDuration * 1000);
+  let sectionStartedAt = null;
+  let sectionDeadline = null;
+  let sectionTimingsJson = null;
+
+  if (timingMode === 'sectional') {
+    const rawSections = contentDb.prepare(`
+      SELECT section_index, name, first_q, last_q, duration_seconds
+      FROM test_sections
+      WHERE test_id = ? AND test_version = ?
+      ORDER BY section_index ASC
+    `).all(test.id, test.version);
+
+    let parsedOverrideDurations = {};
+    if (override && override.section_durations_json) {
+      try { parsedOverrideDurations = JSON.parse(override.section_durations_json); } catch {}
+    }
+
+    let secList = rawSections;
+    if (secList.length === 0) {
+      const distinctSecs = Array.from(new Set(playableQuestions.map(q => q.section_name || 'General')));
+      secList = distinctSecs.map((name, idx) => ({ section_index: idx, name, duration_seconds: null }));
+    }
+
+    const defaultSecDuration = Math.max(60, Math.round(effectiveDuration / Math.max(1, secList.length)));
+    const sectionTimings = secList.map((s, idx) => {
+      const dur = parsedOverrideDurations[s.name] || s.duration_seconds || defaultSecDuration;
+      return {
+        sectionIdx: idx,
+        name: s.name,
+        durationSeconds: dur
+      };
+    });
+
+    const totalSectionalDuration = sectionTimings.reduce((sum, s) => sum + s.durationSeconds, 0);
+    const sec0Duration = sectionTimings[0].durationSeconds;
+
+    sectionStartedAt = now.toISOString();
+    sectionDeadline = new Date(now.getTime() + sec0Duration * 1000).toISOString();
+    deadline = new Date(now.getTime() + totalSectionalDuration * 1000);
+    sectionTimingsJson = JSON.stringify(sectionTimings);
+  }
 
   // 4. Create new attempt in users.db
   const insertAttemptStmt = usersDb.prepare(`
     INSERT INTO attempts (
       user_id, test_id, test_version, mode, time_option, status,
       started_at, deadline, last_autosave_at, current_question_idx,
-      max_possible_score, question_set_json, created_at
-    ) VALUES (?, ?, ?, 'full', 'standard', 'in_progress', ?, ?, ?, 1, ?, ?, ?)
+      max_possible_score, question_set_json, created_at,
+      timing_mode, current_section_idx, section_started_at, section_deadline, section_timings_json
+    ) VALUES (?, ?, ?, 'full', 'standard', 'in_progress', ?, ?, ?, 1, ?, ?, ?, ?, 0, ?, ?, ?)
   `);
 
   const info = insertAttemptStmt.run(
@@ -167,7 +289,11 @@ router.post('/', (req, res) => {
     now.toISOString(),
     test.playable_marks,
     JSON.stringify(playableIndices),
-    now.toISOString()
+    now.toISOString(),
+    timingMode,
+    sectionStartedAt,
+    sectionDeadline,
+    sectionTimingsJson
   );
 
   const attemptId = info.lastInsertRowid;
@@ -187,6 +313,10 @@ router.post('/', (req, res) => {
   });
   initResponses();
 
+  const secRemaining = (timingMode === 'sectional' && sectionDeadline)
+    ? Math.max(0, Math.round((new Date(sectionDeadline).getTime() - now.getTime()) / 1000))
+    : effectiveDuration;
+
   res.status(201).json({
     resumed: false,
     attemptId,
@@ -195,9 +325,14 @@ router.post('/', (req, res) => {
       testId: test.id,
       resumed: false,
     },
-    secondsRemaining: effectiveDuration,
+    timingMode,
+    currentSectionIdx: 0,
+    secondsRemaining: secRemaining,
+    sectionSecondsRemaining: (timingMode === 'sectional') ? secRemaining : null,
+    totalSecondsRemaining: Math.max(0, Math.round((deadline.getTime() - now.getTime()) / 1000)),
     startedAt: now.toISOString(),
     deadline: deadline.toISOString(),
+    sectionDeadline,
   });
 });
 
@@ -297,7 +432,9 @@ router.get('/:id', (req, res) => {
   attempt = autoFinalizeIfExpired(attempt);
 
   const test = contentDb ? contentDb.prepare('SELECT title, sections_source FROM tests WHERE id = ?').get(attempt.test_id) : null;
-  const secondsRemaining = computeSecondsRemaining(attempt.deadline);
+  const isSectional = attempt.timing_mode === 'sectional';
+  const secSecondsRemaining = (isSectional && attempt.section_deadline) ? computeSecondsRemaining(attempt.section_deadline) : null;
+  const totalSecondsRemaining = computeSecondsRemaining(attempt.deadline);
 
   // Fetch responses
   const responsesList = usersDb.prepare(`
@@ -324,9 +461,14 @@ router.get('/:id', (req, res) => {
       testTitle: test ? test.title : attempt.test_id,
       sectionsSource: test ? test.sections_source : 'unknown',
       status: attempt.status,
+      timingMode: attempt.timing_mode || 'overall',
+      currentSectionIdx: attempt.current_section_idx || 0,
       startedAt: attempt.started_at,
       deadline: attempt.deadline,
-      secondsRemaining,
+      sectionDeadline: attempt.section_deadline,
+      secondsRemaining: isSectional ? secSecondsRemaining : totalSecondsRemaining,
+      sectionSecondsRemaining: secSecondsRemaining,
+      totalSecondsRemaining,
       currentQuestionIdx: attempt.current_question_idx,
       maxPossibleScore: attempt.max_possible_score,
       responses,
@@ -346,7 +488,7 @@ router.get('/:id/questions', (req, res) => {
     return res.status(503).json({ error: 'Content database not available' });
   }
 
-  const attempt = usersDb.prepare('SELECT * FROM attempts WHERE id = ?').get(attemptId);
+  let attempt = usersDb.prepare('SELECT * FROM attempts WHERE id = ?').get(attemptId);
   if (!attempt) {
     return res.status(404).json({ error: 'Attempt not found' });
   }
@@ -354,6 +496,12 @@ router.get('/:id/questions', (req, res) => {
   // Strict ownership check
   if (attempt.user_id !== req.user.id) {
     return res.status(403).json({ error: 'Access denied to this attempt' });
+  }
+
+  // Sync sectional progression or auto-finalize if expired
+  attempt = autoFinalizeIfExpired(attempt);
+  if (attempt.status !== 'in_progress') {
+    return res.status(410).json({ error: 'This attempt has already been submitted or auto-submitted', attemptId: attempt.id, status: attempt.status });
   }
 
   const test = contentDb.prepare(`
@@ -430,7 +578,7 @@ router.get('/:id/questions', (req, res) => {
       index: q.question_index,
       sectionName: secName,
       marks: Number(q.marks) || 0,
-      negativeMarks: Number(q.negative_marks) || 0,
+      negativeMarks: Math.abs(Number(q.negative_marks) || 0),
       isQualifying: Boolean(q.is_qualifying),
       questionEn: qEn,
       questionHi: qHi,
@@ -440,7 +588,15 @@ router.get('/:id/questions', (req, res) => {
     });
   }
 
-  const sections = Array.from(sectionsMap.values());
+  const isSectional = attempt.timing_mode === 'sectional';
+  const currentSecIdx = attempt.current_section_idx || 0;
+
+  const sections = Array.from(sectionsMap.values()).map((s, idx) => ({
+    ...s,
+    sectionIndex: idx,
+    isLocked: isSectional ? (idx !== currentSecIdx) : false,
+    isCompleted: isSectional ? (idx < currentSecIdx) : false,
+  }));
   const allQuestions = sections.flatMap((s) => s.questions);
 
   // Check if test is truly bilingual (both EN and HI content present)
@@ -456,6 +612,12 @@ router.get('/:id/questions', (req, res) => {
     languages: testLanguages,
     isBilingual,
     defaultLanguage,
+    timingMode: attempt.timing_mode || 'overall',
+    currentSectionIdx: isSectional ? currentSecIdx : 0,
+    sectionSecondsRemaining: (isSectional && attempt.section_deadline)
+      ? computeSecondsRemaining(attempt.section_deadline)
+      : null,
+    totalSecondsRemaining: computeSecondsRemaining(attempt.deadline),
     sections,
     totalQuestions: playableIndices.length,
   });
@@ -484,6 +646,12 @@ router.put('/:id/responses', (req, res) => {
   }
 
   // Check deadline with 5-second network grace period
+  attempt = autoFinalizeIfExpired(attempt);
+
+  if (attempt.status !== 'in_progress') {
+    return res.status(410).json({ error: 'Attempt is already finalized and submitted' });
+  }
+
   const now = Date.now();
   if (attempt.deadline) {
     const deadlineMs = new Date(attempt.deadline).getTime();
@@ -491,6 +659,35 @@ router.put('/:id/responses', (req, res) => {
       // Time is fully up -> auto-finalize and reject future writes
       scoreAttempt(attempt.id, 'auto_submitted');
       return res.status(410).json({ error: 'Time is up. This attempt has been auto-submitted.' });
+    }
+  }
+
+  // Sectional check: reject responses for locked sections
+  if (attempt.timing_mode === 'sectional') {
+    const secDeadlineMs = new Date(attempt.section_deadline).getTime();
+    if (now > secDeadlineMs + 5000) {
+      return res.status(403).json({ error: 'Current section time has expired and section is locked' });
+    }
+
+    const currentSecIdx = attempt.current_section_idx || 0;
+    let sectionTimings = [];
+    try { sectionTimings = JSON.parse(attempt.section_timings_json || '[]'); } catch {}
+    const activeSecName = sectionTimings[currentSecIdx]?.name;
+
+    if (activeSecName && responses.length > 0) {
+      const contentDb = getContentDb();
+      for (const r of responses) {
+        const qRow = contentDb ? contentDb.prepare(`
+          SELECT section_name FROM questions
+          WHERE test_id = ? AND question_index = ?
+        `).get(attempt.test_id, r.questionIndex) : null;
+
+        if (qRow && qRow.section_name && qRow.section_name !== activeSecName) {
+          return res.status(403).json({
+            error: `Cannot modify responses for question ${r.questionIndex} in locked section '${qRow.section_name}'`
+          });
+        }
+      }
     }
   }
 
@@ -551,12 +748,97 @@ router.put('/:id/responses', (req, res) => {
 
   saveBatch();
 
-  const secondsRemaining = computeSecondsRemaining(attempt.deadline);
+  const isSec = attempt.timing_mode === 'sectional';
+  const secRemaining = (isSec && attempt.section_deadline) ? computeSecondsRemaining(attempt.section_deadline) : null;
+  const totalRemaining = computeSecondsRemaining(attempt.deadline);
 
   res.json({
     success: true,
-    secondsRemaining,
+    secondsRemaining: isSec ? secRemaining : totalRemaining,
+    sectionSecondsRemaining: secRemaining,
+    totalSecondsRemaining: totalRemaining,
     lastAutosaveAt: new Date().toISOString(),
+  });
+});
+
+/**
+ * POST /api/attempts/:id/section-submit
+ * Submit the current section early and advance to the next section.
+ * Unused time from the section is NOT carried over.
+ * Submitting the last section finishes and scores the entire test.
+ */
+router.post('/:id/section-submit', (req, res) => {
+  const attemptId = Number(req.params.id);
+
+  let attempt = usersDb.prepare('SELECT * FROM attempts WHERE id = ?').get(attemptId);
+  if (!attempt) {
+    return res.status(404).json({ error: 'Attempt not found' });
+  }
+
+  if (attempt.user_id !== req.user.id) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  attempt = autoFinalizeIfExpired(attempt);
+
+  if (attempt.status !== 'in_progress') {
+    return res.status(409).json({ error: 'Attempt is already finalized and submitted' });
+  }
+
+  if (attempt.timing_mode !== 'sectional') {
+    return res.status(400).json({ error: 'Section submit is only available for sectional tests' });
+  }
+
+  let sections = [];
+  try {
+    sections = JSON.parse(attempt.section_timings_json || '[]');
+  } catch {
+    sections = [];
+  }
+
+  const currentIdx = attempt.current_section_idx || 0;
+  const nextIdx = currentIdx + 1;
+  const now = new Date();
+
+  if (nextIdx >= sections.length) {
+    // Last section submitted -> finish entire test
+    const scoredAttempt = scoreAttempt(attemptId, 'submitted');
+    return res.json({
+      success: true,
+      testFinished: true,
+      attemptId: scoredAttempt.id,
+      status: scoredAttempt.status,
+      totalScore: scoredAttempt.total_score,
+      maxPossibleScore: scoredAttempt.max_possible_score,
+    });
+  }
+
+  // Advance to next section: starts RIGHT NOW (unused time from previous section NOT carried over)
+  const nextSection = sections[nextIdx];
+  const nextSecDuration = nextSection.durationSeconds || 900;
+  const newSectionStartedAt = now.toISOString();
+  const newSectionDeadline = new Date(now.getTime() + nextSecDuration * 1000).toISOString();
+
+  // Recompute total remaining test deadline = now + sum of remaining sections durations
+  const remainingSecsDuration = sections.slice(nextIdx).reduce((sum, s) => sum + (s.durationSeconds || 900), 0);
+  const newTotalDeadline = new Date(now.getTime() + remainingSecsDuration * 1000).toISOString();
+
+  usersDb.prepare(`
+    UPDATE attempts
+    SET current_section_idx = ?,
+        section_started_at = ?,
+        section_deadline = ?,
+        deadline = ?
+    WHERE id = ?
+  `).run(nextIdx, newSectionStartedAt, newSectionDeadline, newTotalDeadline, attemptId);
+
+  res.json({
+    success: true,
+    testFinished: false,
+    currentSectionIdx: nextIdx,
+    sectionName: nextSection.name,
+    sectionSecondsRemaining: nextSecDuration,
+    totalSecondsRemaining: remainingSecsDuration,
   });
 });
 
@@ -853,7 +1135,7 @@ router.get('/:id/review', (req, res) => {
       index: q.question_index,
       sectionName: secName,
       marks: Number(q.marks) || 0,
-      negativeMarks: Number(q.negative_marks) || 0,
+      negativeMarks: Math.abs(Number(q.negative_marks) || 0),
       isQualifying: Boolean(q.is_qualifying),
       questionEn: q.question_en || '',
       questionHi: q.question_hi || '',

@@ -13,23 +13,21 @@ export default function QuestionPalette({
   const currentSection = sections[activeSectionIdx] || sections[0];
   const questions = currentSection ? currentSection.questions : [];
 
-  // Compute status counts for legend
+  // Compute status counts for legend (current section)
   let answeredCount = 0;
   let notAnsweredCount = 0;
   let notVisitedCount = 0;
   let markedCount = 0;
   let answeredMarkedCount = 0;
 
-  for (const sec of sections) {
-    for (const q of sec.questions) {
-      const resp = responses[q.index];
-      const status = resp ? resp.status : 'not_visited';
-      if (status === 'answered') answeredCount++;
-      else if (status === 'not_answered') notAnsweredCount++;
-      else if (status === 'marked') markedCount++;
-      else if (status === 'answered_marked') answeredMarkedCount++;
-      else notVisitedCount++;
-    }
+  for (const q of questions) {
+    const resp = responses[q.index];
+    const status = resp ? resp.status : 'not_visited';
+    if (status === 'answered') answeredCount++;
+    else if (status === 'not_answered') notAnsweredCount++;
+    else if (status === 'marked') markedCount++;
+    else if (status === 'answered_marked') answeredMarkedCount++;
+    else notVisitedCount++;
   }
 
   const getTileStyle = (qIdx) => {
@@ -37,9 +35,9 @@ export default function QuestionPalette({
     const resp = responses[qIdx];
     const status = resp ? resp.status : 'not_visited';
 
-    let bg = '#f1f5f9';
-    let text = '#334155';
-    let border = isCurrent ? '2px solid #2563eb' : '1px solid #cbd5e1';
+    let bg = 'var(--bg-subtle)';
+    let text = 'var(--text-main)';
+    let border = isCurrent ? '2px solid var(--accent)' : '1px solid var(--border-color)';
     let radius = '4px';
 
     if (status === 'answered') {
@@ -76,7 +74,7 @@ export default function QuestionPalette({
       fontWeight: '700',
       cursor: 'pointer',
       position: 'relative',
-      boxShadow: isCurrent ? '0 0 0 2px #93c5fd' : 'none',
+      boxShadow: isCurrent ? '0 0 0 2px var(--accent)' : 'none',
       transition: 'all 0.1s ease',
     };
   };
@@ -89,7 +87,7 @@ export default function QuestionPalette({
     >
       {/* Mobile Drawer Close Header */}
       <div style={{ ...styles.mobileHeader, display: isOpenMobile ? 'flex' : 'none' }}>
-        <span style={{ fontWeight: '700', color: '#1e293b' }}>Question Palette</span>
+        <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>Question Palette</span>
         <button id="close-palette-btn" onClick={onCloseMobile} style={styles.mobileCloseBtn} title="Close Palette">
           <i className="fa-solid fa-xmark"></i>
         </button>
@@ -98,7 +96,7 @@ export default function QuestionPalette({
       {/* Candidate Profile Box */}
       <div style={styles.profileBox}>
         <div style={styles.avatar}>
-          <i className="fa-solid fa-user" style={{ fontSize: '20px', color: '#64748b' }}></i>
+          <i className="fa-solid fa-user" style={{ fontSize: '20px', color: 'var(--text-muted)' }}></i>
         </div>
         <div>
           <span style={styles.candidateLabel}>Candidate</span>
@@ -121,7 +119,7 @@ export default function QuestionPalette({
 
         <div style={styles.legendRow}>
           <div style={styles.legendItem}>
-            <span style={{ ...styles.legendBadge, backgroundColor: '#f1f5f9', color: '#334155' }}>{notVisitedCount}</span>
+            <span style={{ ...styles.legendBadge, backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}>{notVisitedCount}</span>
             <span>Not Visited</span>
           </div>
           <div style={styles.legendItem}>
@@ -176,8 +174,8 @@ export default function QuestionPalette({
 const styles = {
   container: {
     width: '320px',
-    backgroundColor: '#ffffff',
-    borderLeft: '1px solid #e2e8f0',
+    backgroundColor: 'var(--bg-surface)',
+    borderLeft: '1px solid var(--border-color)',
     display: 'flex',
     flexDirection: 'column',
     height: '100%',
@@ -191,7 +189,7 @@ const styles = {
     bottom: 0,
     width: '300px',
     zIndex: 1050,
-    boxShadow: '-4px 0 15px rgba(0,0,0,0.2)',
+    boxShadow: '-4px 0 15px rgba(0,0,0,0.4)',
   },
   containerMobileClosed: {},
   mobileHeader: {
@@ -199,53 +197,53 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '0.75rem 1rem',
-    borderBottom: '1px solid #e2e8f0',
-    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-subtle)',
   },
   mobileCloseBtn: {
     background: 'none',
     border: 'none',
     fontSize: '1.25rem',
     cursor: 'pointer',
-    color: '#64748b',
+    color: 'var(--text-muted)',
   },
   profileBox: {
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
     padding: '1rem',
-    borderBottom: '1px solid #e2e8f0',
-    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-subtle)',
   },
   avatar: {
     width: '42px',
     height: '42px',
     borderRadius: '50%',
-    backgroundColor: '#e2e8f0',
+    backgroundColor: 'var(--border-color)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   },
   candidateLabel: {
     fontSize: '0.75rem',
-    color: '#64748b',
+    color: 'var(--text-muted)',
     textTransform: 'uppercase',
   },
   candidateName: {
     fontSize: '0.95rem',
-    color: '#0f172a',
+    color: 'var(--text-main)',
     margin: 0,
     fontWeight: '600',
   },
   legendContainer: {
     padding: '0.75rem 1rem',
-    borderBottom: '1px solid #e2e8f0',
-    backgroundColor: '#ffffff',
+    borderBottom: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-surface)',
     display: 'flex',
     flexDirection: 'column',
     gap: '0.5rem',
     fontSize: '0.75rem',
-    color: '#475569',
+    color: 'var(--text-muted)',
   },
   legendRow: {
     display: 'flex',
@@ -292,22 +290,24 @@ const styles = {
   },
   sectionTitleRow: {
     padding: '0.6rem 1rem',
-    backgroundColor: '#f1f5f9',
+    backgroundColor: 'var(--bg-subtle)',
+    borderBottom: '1px solid var(--border-color)',
     fontSize: '0.85rem',
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
   },
   sectionTitleLabel: {
-    color: '#64748b',
+    color: 'var(--text-muted)',
   },
   sectionTitleVal: {
-    color: '#1e293b',
+    color: 'var(--text-main)',
   },
   gridContainer: {
     padding: '1rem',
     flex: 1,
     overflowY: 'auto',
+    backgroundColor: 'var(--bg-surface)',
   },
   grid: {
     display: 'grid',

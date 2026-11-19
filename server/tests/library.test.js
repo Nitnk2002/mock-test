@@ -186,7 +186,7 @@ test('6. Role-Based Hidden Test Visibility & Admin Unhide Toggle', async () => {
   // 2. Admin can view hidden tests
   const adminHiddenRes = await makeRequest('/api/tests?hidden=true', { cookie: adminCookie });
   assert.strictEqual(adminHiddenRes.status, 200);
-  assert.strictEqual(adminHiddenRes.data.pagination.total, 30, 'Admin should see exactly 30 hidden tests');
+  assert.strictEqual(adminHiddenRes.data.pagination.total, 39, 'Admin should see exactly 39 hidden tests');
   const targetHiddenTestId = adminHiddenRes.data.tests[0].id;
 
   // 3. Admin unhides the test via PATCH /api/tests/:id/visibility

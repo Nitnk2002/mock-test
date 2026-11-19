@@ -437,3 +437,48 @@ test('9. Question Bookmarks (Toggle, List, Delete, Review Filter)', async () => 
   assert.strictEqual(listEmpty.data.bookmarks.length, 0);
 });
 
+test('10. Real question wrong answer drops score by penalty and never increases', async () => {
+  const contentDb = getContentDb();
+  const q = contentDb.prepare(`
+    SELECT test_id, question_index, correct_option_id, marks, negative_marks, is_qualifying
+    FROM questions
+    WHERE is_qualifying = 0 AND negative_marks = 0.5
+    LIMIT 1
+  `).get();
+  assert.ok(q, 'Must find a real question with negative marks 0.5');
+
+  const startRes = await makeRequest('/api/attempts', {
+    method: 'POST',
+    cookie: userACookie,
+    body: { testId: q.test_id },
+  });
+  assert.strictEqual(startRes.status, 201);
+  const attId = startRes.data.attemptId;
+
+  const correctOpt = Number(q.correct_option_id);
+  const wrongOpt = correctOpt === 1 ? 2 : 1;
+
+  // Answer ONLY this question wrong
+  await makeRequest(`/api/attempts/${attId}/responses`, {
+    method: 'PUT',
+    cookie: userACookie,
+    body: {
+      responses: [
+        { questionIndex: q.question_index, chosenOption: wrongOpt, status: 'answered', timeSpentDelta: 5, seq: 1 },
+      ],
+      currentQuestionIdx: q.question_index,
+    },
+  });
+
+  const subRes = await makeRequest(`/api/attempts/${attId}/submit`, { method: 'POST', cookie: userACookie });
+  assert.strictEqual(subRes.status, 200);
+  assert.strictEqual(subRes.data.totalScore, -0.5, 'Score must drop by exactly the 0.5 penalty');
+
+  const resRes = await makeRequest(`/api/attempts/${attId}/result`, { cookie: userACookie });
+  assert.strictEqual(resRes.status, 200);
+  assert.strictEqual(resRes.data.totalScore, -0.5);
+  assert.strictEqual(resRes.data.negativeMarksLost, 0.5, 'Negative marks lost must be 0.5');
+  assert.strictEqual(resRes.data.incorrectCount, 1);
+  assert.strictEqual(resRes.data.correctCount, 0);
+});
+

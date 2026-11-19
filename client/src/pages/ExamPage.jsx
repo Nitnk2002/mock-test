@@ -1,16 +1,25 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { sanitizeHtml } from '../utils/sanitizeHtml';
 import QuestionPalette from '../components/QuestionPalette';
 import SubmitConfirmModal from '../components/SubmitConfirmModal';
 
 export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, onExit }) {
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   // Test & Attempt State
-  const [testData, setTestData] = useState(null); // { title, sections }
+  const [testData, setTestData] = useState(null); // { title, timingMode, currentSectionIdx, sectionSecondsRemaining, totalSecondsRemaining, sections }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Sectional Timing State
+  const [timingMode, setTimingMode] = useState('overall'); // 'overall' | 'sectional'
+  const [currentSectionIdx, setCurrentSectionIdx] = useState(0);
+  const [sectionSecondsRemaining, setSectionSecondsRemaining] = useState(null);
+  const [sectionSwitchNotice, setSectionSwitchNotice] = useState(null);
+  const [showSectionSubmitModal, setShowSectionSubmitModal] = useState(false);
 
   // Active question state
   const [activeSectionIdx, setActiveSectionIdx] = useState(0);
@@ -111,8 +120,15 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         if (!isMounted) return;
 
         setTestData(qJson);
-        setSecondsRemaining(att.secondsRemaining);
-        setCurrentQuestionIdx(att.currentQuestionIdx || 1);
+        const resolvedTimingMode = qJson.timingMode || att.timingMode || 'overall';
+        setTimingMode(resolvedTimingMode);
+
+        const curSecIdx = qJson.currentSectionIdx || 0;
+        setCurrentSectionIdx(curSecIdx);
+        setActiveSectionIdx(curSecIdx);
+
+        setSectionSecondsRemaining(qJson.sectionSecondsRemaining ?? null);
+        setSecondsRemaining(qJson.totalSecondsRemaining ?? att.secondsRemaining);
 
         // Language resolution: if test is not bilingual or has specific defaultLanguage
         if (qJson.defaultLanguage && (!qJson.isBilingual || !initialLang)) {
@@ -121,25 +137,34 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
           setSelectedLanguage(initialLang);
         }
 
+        // Determine starting question index
+        let initialQIdx = att.currentQuestionIdx || 1;
+        if (resolvedTimingMode === 'sectional') {
+          const activeSecQuestions = qJson.sections?.[curSecIdx]?.questions || [];
+          const isInActiveSec = activeSecQuestions.some((q) => q.index === initialQIdx && !q.isLocked);
+          if (!isInActiveSec && activeSecQuestions.length > 0) {
+            initialQIdx = activeSecQuestions[0].index;
+          }
+        }
+        setCurrentQuestionIdx(initialQIdx);
+
         // Populate initial responses
         const initialResponses = { ...att.responses };
-        // Mark first question as not_answered if it was not_visited
-        const firstQIdx = att.currentQuestionIdx || 1;
-        if (!initialResponses[firstQIdx] || initialResponses[firstQIdx].status === 'not_visited') {
-          const prevStatus = initialResponses[firstQIdx]?.status;
-          const prevChosen = initialResponses[firstQIdx]?.chosenOption ?? null;
+        if (!initialResponses[initialQIdx] || initialResponses[initialQIdx].status === 'not_visited') {
+          const prevStatus = initialResponses[initialQIdx]?.status;
+          const prevChosen = initialResponses[initialQIdx]?.chosenOption ?? null;
           const resolvedStatus = (prevStatus && prevStatus !== 'not_visited')
             ? prevStatus
             : (prevChosen !== null ? 'answered' : 'not_answered');
 
-          initialResponses[firstQIdx] = {
+          initialResponses[initialQIdx] = {
             chosenOption: prevChosen,
             status: resolvedStatus,
-            timeSpent: initialResponses[firstQIdx]?.timeSpent || 0,
-            visitCount: (initialResponses[firstQIdx]?.visitCount || 0) + 1,
+            timeSpent: initialResponses[initialQIdx]?.timeSpent || 0,
+            visitCount: (initialResponses[initialQIdx]?.visitCount || 0) + 1,
           };
-          queueUpdate(firstQIdx, {
-            chosenOption: initialResponses[firstQIdx].chosenOption,
+          queueUpdate(initialQIdx, {
+            chosenOption: initialResponses[initialQIdx].chosenOption,
             status: resolvedStatus,
             timeSpentDelta: 0,
             visitCountDelta: 1,
@@ -148,9 +173,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
         setResponses(initialResponses);
 
-        // Find which section contains the active question
-        if (qJson.sections) {
-          const secIdx = qJson.sections.findIndex((s) => s.questions.some((q) => q.index === firstQIdx));
+        // Find which section contains the active question (if overall mode)
+        if (resolvedTimingMode !== 'sectional' && qJson.sections) {
+          const secIdx = qJson.sections.findIndex((s) => s.questions.some((q) => q.index === initialQIdx));
           if (secIdx >= 0) setActiveSectionIdx(secIdx);
         }
 
@@ -183,18 +208,17 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     };
   }, [attemptId]);
 
-  // 2. Countdown Timer
+  // 2. Countdown Timer (Overall)
   useEffect(() => {
     if (secondsRemaining === null || secondsRemaining === undefined) return;
 
     if (secondsRemaining <= 0) {
-      // Auto-submit immediately when timer expires
       handleFinalSubmit();
       return;
     }
 
     if (secondsRemaining <= 300) {
-      setTimerAlert(true); // Red warning under 5 minutes
+      setTimerAlert(true);
     }
 
     const interval = setInterval(() => {
@@ -211,7 +235,30 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     return () => clearInterval(interval);
   }, [secondsRemaining]);
 
-  // 3. Question Time Tracker (Tracks time spent on current question)
+  // 2b. Countdown Timer (Sectional)
+  useEffect(() => {
+    if (timingMode !== 'sectional' || sectionSecondsRemaining === null || sectionSecondsRemaining === undefined) return;
+
+    if (sectionSecondsRemaining <= 0) {
+      handleSectionSubmit(true);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setSectionSecondsRemaining((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(interval);
+          handleSectionSubmit(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timingMode, sectionSecondsRemaining]);
+
+  // 3. Question Time Tracker
   useEffect(() => {
     lastTickTimeRef.current = Date.now();
     activeQuestionTimerRef.current = setInterval(() => {
@@ -230,7 +277,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     };
   }, [currentQuestionIdx, queueUpdate]);
 
-  // 4. Autosave Flush Function (Every 5s or on explicit action)
+  // 4. Autosave Flush Function
   const flushAutosave = useCallback(async () => {
     if (pendingUpdatesRef.current.size === 0) return;
 
@@ -248,7 +295,6 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       });
 
       if (res.status === 410) {
-        // Time expired and auto-submitted
         localStorage.removeItem(queueKey);
         alert('Time is up. Your examination has been automatically submitted.');
         if (onSubmitted) onSubmitted({ id: attemptId });
@@ -259,8 +305,23 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
       const data = await res.json();
       if (data.secondsRemaining !== null && data.secondsRemaining !== undefined) {
-        // Re-sync local timer to authoritative server clock
         setSecondsRemaining(data.secondsRemaining);
+      }
+      if (data.timingMode === 'sectional') {
+        if (data.sectionSecondsRemaining !== undefined) {
+          setSectionSecondsRemaining(data.sectionSecondsRemaining);
+        }
+        if (data.currentSectionIdx !== undefined && data.currentSectionIdx !== currentSectionIdx) {
+          setCurrentSectionIdx(data.currentSectionIdx);
+          setActiveSectionIdx(data.currentSectionIdx);
+          const qRes = await fetch(`/api/attempts/${attemptId}/questions`);
+          if (qRes.ok) {
+            const qJson = await qRes.json();
+            setTestData(qJson);
+            const firstQ = qJson.sections?.[data.currentSectionIdx]?.questions?.[0];
+            if (firstQ) setCurrentQuestionIdx(firstQ.index);
+          }
+        }
       }
 
       // Deduplicate: remove items whose seq was successfully applied
@@ -278,7 +339,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       persistQueue();
       setSaveStatus('offline');
     }
-  }, [attemptId, currentQuestionIdx, onSubmitted, queueKey, persistQueue]);
+  }, [attemptId, currentQuestionIdx, currentSectionIdx, onSubmitted, queueKey, persistQueue]);
 
   // Restore queued updates on mount (page load) and flush immediately
   useEffect(() => {
@@ -343,9 +404,14 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   // 5. Question Navigation & Answer Handlers
   const navigateToQuestion = (targetIdx) => {
     if (targetIdx === currentQuestionIdx) return;
+
+    // Reject navigating to locked questions
+    const targetQ = allQuestions.find((q) => q.index === targetIdx);
+    if (targetQ && targetQ.isLocked) return;
+
     flushAutosave();
 
-    // If next question was not visited, mark as not_answered
+    // If target question was not visited, mark as not_answered
     setResponses((prev) => {
       const updated = { ...prev };
       if (!updated[targetIdx] || updated[targetIdx].status === 'not_visited') {
@@ -365,8 +431,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       return updated;
     });
 
-    // Check which section targetIdx belongs to
-    if (testData?.sections) {
+    if (timingMode !== 'sectional' && testData?.sections) {
       const secIdx = testData.sections.findIndex((s) => s.questions.some((q) => q.index === targetIdx));
       if (secIdx >= 0) setActiveSectionIdx(secIdx);
     }
@@ -443,7 +508,11 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       status: newStatus,
     });
 
-    const nextQ = allQuestions.find((q) => q.index > qIdx);
+    const playableScope = (timingMode === 'sectional')
+      ? (testData?.sections?.[activeSectionIdx]?.questions.filter((q) => !q.isLocked) || [])
+      : allQuestions;
+
+    const nextQ = playableScope.find((q) => q.index > qIdx);
     if (nextQ) {
       navigateToQuestion(nextQ.index);
     } else {
@@ -469,11 +538,74 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       status: newStatus,
     });
 
-    const nextQ = allQuestions.find((q) => q.index > qIdx);
+    const playableScope = (timingMode === 'sectional')
+      ? (testData?.sections?.[activeSectionIdx]?.questions.filter((q) => !q.isLocked) || [])
+      : allQuestions;
+
+    const nextQ = playableScope.find((q) => q.index > qIdx);
     if (nextQ) {
       navigateToQuestion(nextQ.index);
     } else {
       flushAutosave();
+    }
+  };
+
+  const handleSectionSubmit = async (auto = false) => {
+    if (submitting) return;
+    setSubmitting(true);
+    await flushAutosave();
+
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/section-submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autoSubmit: auto }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to submit section');
+
+      if (data.testFinished) {
+        try {
+          localStorage.removeItem(queueKey);
+          pendingUpdatesRef.current.clear();
+        } catch (e) {}
+
+        if (onSubmitted) {
+          onSubmitted(data.result);
+        } else {
+          alert('Examination completed successfully!');
+          if (onExit) onExit();
+        }
+        return;
+      }
+
+      // Advance section
+      const nextSecIdx = data.currentSectionIdx;
+      setCurrentSectionIdx(nextSecIdx);
+      setActiveSectionIdx(nextSecIdx);
+      setSectionSecondsRemaining(data.sectionSecondsRemaining);
+      if (data.totalSecondsRemaining !== undefined) {
+        setSecondsRemaining(data.totalSecondsRemaining);
+      }
+
+      setSectionSwitchNotice(`Section submitted. Now beginning: ${data.sectionName || `Section ${nextSecIdx + 1}`}`);
+      setTimeout(() => setSectionSwitchNotice(null), 4500);
+
+      // Refresh questions payload
+      const qRes = await fetch(`/api/attempts/${attemptId}/questions`);
+      if (qRes.ok) {
+        const qJson = await qRes.json();
+        setTestData(qJson);
+        const nextQ = qJson.sections?.[nextSecIdx]?.questions?.[0];
+        if (nextQ) {
+          setCurrentQuestionIdx(nextQ.index);
+        }
+      }
+    } catch (err) {
+      alert(`Section submission error: ${err.message}`);
+    } finally {
+      setSubmitting(false);
+      setShowSectionSubmitModal(false);
     }
   };
 
@@ -512,8 +644,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   // Keyboard navigation shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't trigger if inside an input or modal
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || showSubmitModal) return;
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || showSubmitModal || showSectionSubmitModal) return;
 
       if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
         const optNum = parseInt(e.key, 10);
@@ -531,14 +662,14 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentQuestion, currentResponse, showSubmitModal]);
+  }, [currentQuestion, currentResponse, showSubmitModal, showSectionSubmitModal]);
 
   if (loading) {
     return (
       <div style={styles.loadingContainer}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '36px', color: '#1d4ed8' }}></i>
-        <h3 style={{ marginTop: '1rem', color: '#1e293b' }}>Loading SSC Examination Environment...</h3>
-        <p style={{ color: '#64748b' }}>Syncing question palette and server timer.</p>
+        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '36px', color: 'var(--accent)' }}></i>
+        <h3 style={{ marginTop: '1rem', color: 'var(--text-main)' }}>Loading SSC Examination Environment...</h3>
+        <p style={{ color: 'var(--text-muted)' }}>Syncing question palette and server timer.</p>
       </div>
     );
   }
@@ -546,9 +677,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   if (error || !testData || !currentQuestion) {
     return (
       <div style={styles.errorContainer}>
-        <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '40px', color: '#dc2626' }}></i>
-        <h3>Unable to load examination</h3>
-        <p style={{ color: '#64748b' }}>{error || 'Question set could not be initialized.'}</p>
+        <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '40px', color: 'var(--danger)' }}></i>
+        <h3 style={{ color: 'var(--text-main)' }}>Unable to load examination</h3>
+        <p style={{ color: 'var(--text-muted)' }}>{error || 'Question set could not be initialized.'}</p>
         <button onClick={onExit} style={styles.exitBtn}>Return to Library</button>
       </div>
     );
@@ -557,9 +688,10 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   // Format countdown string
   const formatTimer = (secs) => {
     if (secs === null || secs === undefined) return '--:--:--';
-    const h = Math.floor(secs / 3600);
-    const m = Math.floor((secs % 3600) / 60);
-    const s = secs % 60;
+    const clamped = Math.max(0, secs);
+    const h = Math.floor(clamped / 3600);
+    const m = Math.floor((clamped % 3600) / 60);
+    const s = clamped % 60;
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
@@ -575,9 +707,17 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       : (currentQuestion.questionHi || '');
   })();
 
+  const playableScope = (timingMode === 'sectional')
+    ? (testData.sections[activeSectionIdx]?.questions.filter((q) => !q.isLocked) || [])
+    : allQuestions;
+  const currentIdxInScope = playableScope.findIndex((q) => q.index === currentQuestionIdx);
+  const prevQuestion = currentIdxInScope > 0 ? playableScope[currentIdxInScope - 1] : null;
+  const isLastSection = timingMode !== 'sectional' || (activeSectionIdx >= testData.sections.length - 1);
+  const currentSectionName = testData.sections[activeSectionIdx]?.name || `Section ${activeSectionIdx + 1}`;
+
   return (
     <div style={styles.examWrapper}>
-      {/* 1. Header Bar: Title, Candidate Info, Timer, Language Toggle */}
+      {/* 1. Header Bar: Title, Candidate Info, Timers, Theme Toggle, Language Toggle */}
       <header style={styles.header}>
         <div style={styles.headerLeft}>
           <div style={styles.examBadge}>SSC CBT</div>
@@ -587,10 +727,22 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         </div>
 
         <div style={styles.headerRight}>
+          {/* Theme Toggle Button */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            style={styles.themeToggleBtn}
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+            aria-label="Toggle theme"
+            id="theme-toggle-btn"
+          >
+            <i className={theme === 'dark' ? "fa-solid fa-sun" : "fa-solid fa-moon"}></i>
+          </button>
+
           {/* Autosave Status Pill */}
           <div style={styles.saveStatusPill}>
             {saveStatus === 'saving' && (
-              <span style={{ color: '#2563eb' }}><i className="fa-solid fa-spinner fa-spin"></i> Saving...</span>
+              <span style={{ color: 'var(--accent)' }}><i className="fa-solid fa-spinner fa-spin"></i> Saving...</span>
             )}
             {saveStatus === 'saved' && (
               <span style={{ color: '#16a34a' }}><i className="fa-solid fa-cloud-arrow-up"></i> Saved</span>
@@ -603,7 +755,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
           {/* Language Switcher: Only toggle if test is bilingual */}
           {testData.isBilingual ? (
             <div style={styles.langToggle}>
-              <span style={{ fontSize: '0.8rem', color: '#64748b', marginRight: '4px' }}>Lang:</span>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginRight: '4px' }}>Lang:</span>
               <button
                 type="button"
                 onClick={() => setSelectedLanguage('en')}
@@ -621,18 +773,48 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
             </div>
           ) : (
             <div style={styles.singleLangBadge}>
-              <i className="fa-solid fa-language" style={{ marginRight: '5px', color: '#2563eb' }}></i>
+              <i className="fa-solid fa-language" style={{ marginRight: '5px', color: 'var(--accent)' }}></i>
               <span>{testData.defaultLanguage === 'hi' ? 'Hindi' : 'English'}</span>
             </div>
           )}
 
-          {/* Countdown Timer */}
-          <div style={{ ...styles.timerBox, backgroundColor: timerAlert ? '#fef2f2' : '#f8fafc', borderColor: timerAlert ? '#f87171' : '#cbd5e1' }}>
-            <i className="fa-regular fa-clock" style={{ color: timerAlert ? '#dc2626' : '#2563eb', fontSize: '16px' }}></i>
-            <span style={{ ...styles.timerDigits, color: timerAlert ? '#dc2626' : '#0f172a' }}>
-              {formatTimer(secondsRemaining)}
-            </span>
-          </div>
+          {/* Timers */}
+          {timingMode === 'sectional' ? (
+            <div style={styles.sectionalTimerGroup}>
+              <div style={{
+                ...styles.timerBox,
+                backgroundColor: (sectionSecondsRemaining <= 60) ? 'var(--danger-subtle)' : 'var(--bg-subtle)',
+                borderColor: (sectionSecondsRemaining <= 60) ? 'var(--danger)' : 'var(--border-color)',
+              }}>
+                <i className="fa-regular fa-clock" style={{ color: (sectionSecondsRemaining <= 60) ? 'var(--danger)' : 'var(--accent)', fontSize: '16px' }}></i>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                  <span style={{ fontSize: '0.65rem', fontWeight: '700', textTransform: 'uppercase', color: (sectionSecondsRemaining <= 60) ? 'var(--danger)' : 'var(--text-muted)' }}>
+                    Section Time
+                  </span>
+                  <span style={{ ...styles.timerDigits, color: (sectionSecondsRemaining <= 60) ? 'var(--danger)' : 'var(--text-main)' }}>
+                    {formatTimer(sectionSecondsRemaining)}
+                  </span>
+                </div>
+              </div>
+              <div style={styles.totalTimerBox}>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '600' }}>Total:</span>
+                <span style={{ fontSize: '0.8rem', fontFamily: 'monospace', fontWeight: '700', color: 'var(--text-main)' }}>
+                  {formatTimer(secondsRemaining)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div style={{
+              ...styles.timerBox,
+              backgroundColor: timerAlert ? 'var(--danger-subtle)' : 'var(--bg-subtle)',
+              borderColor: timerAlert ? 'var(--danger)' : 'var(--border-color)',
+            }}>
+              <i className="fa-regular fa-clock" style={{ color: timerAlert ? 'var(--danger)' : 'var(--accent)', fontSize: '16px' }}></i>
+              <span style={{ ...styles.timerDigits, color: timerAlert ? 'var(--danger)' : 'var(--text-main)' }}>
+                {formatTimer(secondsRemaining)}
+              </span>
+            </div>
+          )}
 
           {/* Mobile Palette Toggle Button */}
           <button
@@ -647,28 +829,57 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       </header>
 
       {/* 2. Section Navigation Tabs */}
-      <div style={styles.sectionTabsBar}>
+      <div style={styles.sectionTabsBar} className="cbt-section-tabs-bar">
         <span style={styles.sectionsLabel}>SECTIONS:</span>
-        <div style={styles.tabsScroll}>
+        <div style={styles.tabsScroll} className="cbt-tabs-scroll">
           {testData.sections.map((sec, idx) => {
             const isActive = idx === activeSectionIdx;
+            const isCompleted = timingMode === 'sectional' && idx < currentSectionIdx;
+            const isLocked = timingMode === 'sectional' && (idx !== currentSectionIdx || sec.isLocked);
             return (
               <button
                 key={sec.name}
+                className={`cbt-section-tab ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}`}
+                data-section-idx={idx}
+                disabled={isLocked || isCompleted}
                 onClick={() => {
+                  if (isLocked || isCompleted) return;
                   setActiveSectionIdx(idx);
                   if (sec.questions && sec.questions.length > 0) {
                     navigateToQuestion(sec.questions[0].index);
                   }
                 }}
-                style={{ ...styles.sectionTab, ...(isActive ? styles.sectionTabActive : {}) }}
+                style={{
+                  ...styles.sectionTab,
+                  ...(isActive ? styles.sectionTabActive : {}),
+                  ...(isCompleted ? styles.sectionTabCompleted : {}),
+                  ...(isLocked && !isCompleted ? styles.sectionTabLocked : {}),
+                }}
+                title={isCompleted ? "Section Completed" : isLocked ? "Section Locked" : sec.name}
               >
-                {sec.name} ({sec.questions.length})
+                {sec.name} ({sec.questions ? sec.questions.length : 0})
+                {isCompleted && <i className="fa-solid fa-check" style={{ marginLeft: '4px', fontSize: '0.75rem' }}></i>}
+                {isLocked && !isCompleted && <i className="fa-solid fa-lock" style={{ marginLeft: '4px', fontSize: '0.75rem' }}></i>}
               </button>
             );
           })}
         </div>
       </div>
+
+      {/* 2b. Section Switch & Warning Banners */}
+      {sectionSwitchNotice && (
+        <div style={styles.sectionNoticeBanner}>
+          <i className="fa-solid fa-circle-info" style={{ marginRight: '8px' }}></i>
+          {sectionSwitchNotice}
+        </div>
+      )}
+
+      {timingMode === 'sectional' && sectionSecondsRemaining !== null && sectionSecondsRemaining <= 60 && sectionSecondsRemaining > 0 && (
+        <div style={styles.sectionWarningBanner}>
+          <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '8px' }}></i>
+          <strong>Warning:</strong> Less than 1 minute remaining in this section ({currentSectionName}). Answers will lock and advance automatically when time expires.
+        </div>
+      )}
 
       {/* 3. Main Stage: Question Area + Question Palette */}
       <div style={styles.stage}>
@@ -681,7 +892,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
               <span style={styles.qTypeBadge}>Single Choice</span>
             </div>
             <div style={styles.marksBadge}>
-              <span style={{ color: '#16a34a' }}>+{currentQuestion.marks}</span> / <span style={{ color: '#dc2626' }}>-{currentQuestion.negativeMarks}</span> Marks
+              <span style={{ color: '#16a34a' }}>+{currentQuestion.marks}</span> / <span style={{ color: '#dc2626' }}>-{Math.abs(currentQuestion.negativeMarks || 0)}</span> Marks
             </div>
           </div>
 
@@ -695,7 +906,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
             {/* Options List */}
             <div style={styles.optionsContainer}>
-              {currentQuestion.options.map((opt, oIdx) => {
+              {currentQuestion.options && currentQuestion.options.map((opt, oIdx) => {
                 const optText = (selectedLanguage === 'hi')
                   ? (opt.textHi || opt.text_hi || opt.textEn || opt.text_en || '')
                   : (opt.textEn || opt.text_en || opt.textHi || opt.text_hi || '');
@@ -727,7 +938,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
                     <span style={{
                       ...styles.optionLetter,
                       fontWeight: isSelected ? '700' : '600',
-                      color: isSelected ? '#1d4ed8' : '#64748b',
+                      color: isSelected ? 'var(--accent)' : 'var(--text-muted)',
                     }}>
                       ({String.fromCharCode(65 + oIdx)})
                     </span>
@@ -766,12 +977,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
             <div style={styles.footerRight}>
               {/* Previous Button */}
-              {allQuestions.findIndex((q) => q.index === currentQuestionIdx) > 0 && (
+              {prevQuestion && (
                 <button
-                  onClick={() => {
-                    const prevQ = allQuestions[allQuestions.findIndex((q) => q.index === currentQuestionIdx) - 1];
-                    if (prevQ) navigateToQuestion(prevQ.index);
-                  }}
+                  onClick={() => navigateToQuestion(prevQuestion.index)}
                   style={styles.btnSecondary}
                 >
                   <i className="fa-solid fa-arrow-left" style={{ marginRight: '6px' }}></i>
@@ -789,14 +997,26 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
                 <i className="fa-solid fa-arrow-right" style={{ marginLeft: '6px' }}></i>
               </button>
 
-              {/* Submit Test Button */}
-              <button
-                onClick={() => setShowSubmitModal(true)}
-                style={styles.btnGreen}
-              >
-                <i className="fa-solid fa-check-double" style={{ marginRight: '6px' }}></i>
-                Submit Test
-              </button>
+              {/* Submit Section or Submit Test Button */}
+              {timingMode === 'sectional' && !isLastSection ? (
+                <button
+                  onClick={() => setShowSectionSubmitModal(true)}
+                  style={styles.btnSectionSubmit}
+                  id="submit-section-btn"
+                >
+                  <i className="fa-solid fa-forward-step" style={{ marginRight: '6px' }}></i>
+                  Submit Section
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowSubmitModal(true)}
+                  style={styles.btnGreen}
+                  id="submit-test-btn"
+                >
+                  <i className="fa-solid fa-check-double" style={{ marginRight: '6px' }}></i>
+                  Submit Test
+                </button>
+              )}
             </div>
           </footer>
         </main>
@@ -808,13 +1028,59 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
           currentQuestionIdx={currentQuestionIdx}
           responses={responses}
           onSelectQuestion={navigateToQuestion}
-          userName={user?.displayName}
+          userName={user?.displayName || user?.name || 'Student'}
           isOpenMobile={isPaletteOpenMobile}
           onCloseMobile={() => setIsPaletteOpenMobile(false)}
         />
       </div>
 
-      {/* Confirmation Modal */}
+      {/* Section Submit Confirmation Modal */}
+      {showSectionSubmitModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.sectionModal}>
+            <div style={styles.sectionModalHeader}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-forward-step" style={{ color: 'var(--accent)', fontSize: '20px' }}></i>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-main)' }}>Submit Section: {currentSectionName}?</h3>
+              </div>
+              <button onClick={() => setShowSectionSubmitModal(false)} style={styles.closeBtn} disabled={submitting}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div style={{ padding: '1.25rem' }}>
+              <p style={{ margin: '0 0 1rem 0', color: 'var(--text-main)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                Are you sure you want to proceed to the next section?
+              </p>
+              <div style={{ backgroundColor: 'var(--warning-subtle)', border: '1px solid var(--warning)', borderRadius: '6px', padding: '0.75rem 1rem', display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                <i className="fa-solid fa-triangle-exclamation" style={{ color: 'var(--warning-text)', marginTop: '2px' }}></i>
+                <span style={{ fontSize: '0.85rem', color: 'var(--warning-text)', lineHeight: 1.4 }}>
+                  Once you submit this section, it will be <strong>permanently locked</strong>. You will not be able to revisit or modify any answers in this section. Any unused time in this section will <strong>not</strong> carry over.
+                </span>
+              </div>
+            </div>
+            <div style={{ padding: '1rem 1.25rem', backgroundColor: 'var(--bg-subtle)', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <button
+                type="button"
+                onClick={() => setShowSectionSubmitModal(false)}
+                style={styles.btnSecondary}
+                disabled={submitting}
+              >
+                Resume Section
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSectionSubmit(false)}
+                style={styles.btnPrimary}
+                disabled={submitting}
+              >
+                {submitting ? 'Submitting...' : 'Submit Section & Proceed'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Examination Submit Confirmation Modal */}
       {showSubmitModal && (
         <SubmitConfirmModal
           sections={testData.sections}
@@ -833,7 +1099,8 @@ const styles = {
     height: '100vh',
     display: 'flex',
     flexDirection: 'column',
-    backgroundColor: '#f8fafc',
+    backgroundColor: 'var(--bg-app)',
+    color: 'var(--text-main)',
     overflow: 'hidden',
   },
   loadingContainer: {
@@ -842,7 +1109,8 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: 'var(--bg-app)',
+    color: 'var(--text-main)',
   },
   errorContainer: {
     height: '100vh',
@@ -850,11 +1118,12 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: 'var(--bg-app)',
+    color: 'var(--text-main)',
   },
   exitBtn: {
     marginTop: '1rem',
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
     border: 'none',
     padding: '0.65rem 1.25rem',
@@ -863,8 +1132,8 @@ const styles = {
     fontWeight: '600',
   },
   header: {
-    backgroundColor: '#ffffff',
-    borderBottom: '1px solid #e2e8f0',
+    backgroundColor: 'var(--bg-surface)',
+    borderBottom: '1px solid var(--border-color)',
     padding: '0.6rem 1.25rem',
     display: 'flex',
     justifyContent: 'space-between',
@@ -878,7 +1147,7 @@ const styles = {
     maxWidth: '55%',
   },
   examBadge: {
-    backgroundColor: '#1e40af',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
     fontSize: '0.75rem',
     fontWeight: '800',
@@ -889,7 +1158,7 @@ const styles = {
   headerTitle: {
     fontSize: '1rem',
     fontWeight: '700',
-    color: '#0f172a',
+    color: 'var(--text-main)',
     margin: 0,
     whiteSpace: 'nowrap',
     overflow: 'hidden',
@@ -900,6 +1169,19 @@ const styles = {
     alignItems: 'center',
     gap: '0.75rem',
   },
+  themeToggleBtn: {
+    background: 'none',
+    border: '1px solid var(--border-color)',
+    borderRadius: '6px',
+    padding: '0.35rem 0.6rem',
+    cursor: 'pointer',
+    color: 'var(--text-main)',
+    backgroundColor: 'var(--bg-subtle)',
+    fontSize: '0.9rem',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   saveStatusPill: {
     fontSize: '0.8rem',
     fontWeight: '600',
@@ -909,11 +1191,11 @@ const styles = {
   langToggle: {
     display: 'flex',
     alignItems: 'center',
-    border: '1px solid #cbd5e1',
+    border: '1px solid var(--border-color)',
     borderRadius: '4px',
     overflow: 'hidden',
     padding: '1px',
-    backgroundColor: '#f8fafc',
+    backgroundColor: 'var(--bg-subtle)',
   },
   langBtn: {
     background: 'none',
@@ -921,24 +1203,29 @@ const styles = {
     padding: '0.2rem 0.45rem',
     fontSize: '0.75rem',
     fontWeight: '600',
-    color: '#64748b',
+    color: 'var(--text-muted)',
     cursor: 'pointer',
   },
   langBtnActive: {
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
     borderRadius: '2px',
   },
   singleLangBadge: {
     display: 'flex',
     alignItems: 'center',
-    backgroundColor: '#eff6ff',
-    color: '#1d4ed8',
+    backgroundColor: 'var(--accent-subtle)',
+    color: 'var(--accent-text)',
     padding: '0.2rem 0.55rem',
     borderRadius: '4px',
     fontSize: '0.75rem',
     fontWeight: '600',
-    border: '1px solid #bfdbfe',
+    border: '1px solid var(--accent)',
+  },
+  sectionalTimerGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
   },
   timerBox: {
     display: 'flex',
@@ -946,7 +1233,17 @@ const styles = {
     gap: '0.5rem',
     padding: '0.35rem 0.75rem',
     borderRadius: '6px',
-    border: '1px solid #cbd5e1',
+    border: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-subtle)',
+  },
+  totalTimerBox: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    padding: '0.2rem 0.45rem',
+    borderRadius: '4px',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
   },
   timerDigits: {
     fontFamily: 'monospace',
@@ -956,27 +1253,27 @@ const styles = {
   },
   mobilePaletteBtn: {
     display: 'none',
-    backgroundColor: '#f1f5f9',
-    border: '1px solid #cbd5e1',
+    backgroundColor: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
     borderRadius: '4px',
     padding: '0.4rem 0.6rem',
     fontSize: '1rem',
     cursor: 'pointer',
-    color: '#334155',
+    color: 'var(--text-main)',
   },
   sectionTabsBar: {
-    backgroundColor: '#e2e8f0',
+    backgroundColor: 'var(--bg-subtle)',
     padding: '0.35rem 1rem',
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
-    borderBottom: '1px solid #cbd5e1',
+    borderBottom: '1px solid var(--border-color)',
     flexShrink: 0,
   },
   sectionsLabel: {
     fontSize: '0.75rem',
     fontWeight: '700',
-    color: '#475569',
+    color: 'var(--text-muted)',
     letterSpacing: '0.05em',
   },
   tabsScroll: {
@@ -985,20 +1282,55 @@ const styles = {
     overflowX: 'auto',
   },
   sectionTab: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #cbd5e1',
+    backgroundColor: 'var(--bg-surface)',
+    border: '1px solid var(--border-color)',
     borderRadius: '4px',
     padding: '0.25rem 0.65rem',
     fontSize: '0.8rem',
     fontWeight: '600',
-    color: '#475569',
+    color: 'var(--text-muted)',
     cursor: 'pointer',
     whiteSpace: 'nowrap',
+    display: 'flex',
+    alignItems: 'center',
   },
   sectionTabActive: {
-    backgroundColor: '#1d4ed8',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
-    borderColor: '#1d4ed8',
+    borderColor: 'var(--accent)',
+  },
+  sectionTabCompleted: {
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-subtle)',
+    borderColor: 'var(--border-color)',
+    cursor: 'not-allowed',
+    opacity: 0.8,
+  },
+  sectionTabLocked: {
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-subtle)',
+    borderColor: 'var(--border-color)',
+    cursor: 'not-allowed',
+    opacity: 0.6,
+  },
+  sectionNoticeBanner: {
+    backgroundColor: 'var(--info-subtle)',
+    color: 'var(--info-text)',
+    padding: '0.5rem 1.25rem',
+    fontSize: '0.85rem',
+    fontWeight: '600',
+    borderBottom: '1px solid var(--info)',
+    display: 'flex',
+    alignItems: 'center',
+  },
+  sectionWarningBanner: {
+    backgroundColor: 'var(--warning-subtle)',
+    color: 'var(--warning-text)',
+    padding: '0.5rem 1.25rem',
+    fontSize: '0.85rem',
+    borderBottom: '1px solid var(--warning)',
+    display: 'flex',
+    alignItems: 'center',
   },
   stage: {
     flex: 1,
@@ -1009,7 +1341,7 @@ const styles = {
     flex: 1,
     display: 'flex',
     flexDirection: 'column',
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--bg-surface)',
     overflow: 'hidden',
   },
   qMetaBar: {
@@ -1017,26 +1349,26 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '0.6rem 1.5rem',
-    backgroundColor: '#f8fafc',
-    borderBottom: '1px solid #e2e8f0',
+    backgroundColor: 'var(--bg-subtle)',
+    borderBottom: '1px solid var(--border-color)',
     flexShrink: 0,
   },
   qNumBadge: {
     fontSize: '0.95rem',
     fontWeight: '700',
-    color: '#0f172a',
+    color: 'var(--text-main)',
   },
   qTypeBadge: {
     fontSize: '0.75rem',
-    color: '#64748b',
-    backgroundColor: '#e2e8f0',
+    color: 'var(--text-muted)',
+    backgroundColor: 'var(--border-color)',
     padding: '0.15rem 0.45rem',
     borderRadius: '4px',
   },
   marksBadge: {
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#334155',
+    color: 'var(--text-muted)',
   },
   qBody: {
     flex: 1,
@@ -1046,7 +1378,7 @@ const styles = {
   stemText: {
     fontSize: '1rem',
     lineHeight: 1.6,
-    color: '#1e293b',
+    color: 'var(--text-main)',
     marginBottom: '1.5rem',
   },
   optionsContainer: {
@@ -1060,26 +1392,26 @@ const styles = {
     gap: '0.75rem',
     padding: '0.85rem 1rem',
     borderRadius: '8px',
-    border: '1px solid #e2e8f0',
-    backgroundColor: '#f8fafc',
+    border: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-subtle)',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
   },
   optionItemSelected: {
-    backgroundColor: '#eff6ff',
-    borderColor: '#3b82f6',
-    boxShadow: '0 0 0 1px #3b82f6',
+    backgroundColor: 'var(--accent-subtle)',
+    borderColor: 'var(--accent)',
+    boxShadow: '0 0 0 1px var(--accent)',
   },
   optionLetter: {
     fontWeight: '700',
     fontSize: '0.9rem',
-    color: '#334155',
+    color: 'var(--text-muted)',
     flexShrink: 0,
   },
   optionText: {
     fontSize: '0.95rem',
     lineHeight: 1.5,
-    color: '#1e293b',
+    color: 'var(--text-main)',
     flex: 1,
   },
   actionFooter: {
@@ -1087,8 +1419,8 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '0.85rem 1.25rem',
-    backgroundColor: '#f1f5f9',
-    borderTop: '1px solid #cbd5e1',
+    backgroundColor: 'var(--bg-subtle)',
+    borderTop: '1px solid var(--border-color)',
     flexWrap: 'wrap',
     gap: '0.75rem',
     flexShrink: 0,
@@ -1102,7 +1434,7 @@ const styles = {
     gap: '0.5rem',
   },
   btnPrimary: {
-    backgroundColor: '#1d4ed8',
+    backgroundColor: 'var(--accent)',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -1114,9 +1446,9 @@ const styles = {
     alignItems: 'center',
   },
   btnSecondary: {
-    backgroundColor: '#ffffff',
-    color: '#334155',
-    border: '1px solid #cbd5e1',
+    backgroundColor: 'var(--bg-surface)',
+    color: 'var(--text-main)',
+    border: '1px solid var(--border-color)',
     borderRadius: '6px',
     padding: '0.55rem 1rem',
     fontSize: '0.875rem',
@@ -1126,7 +1458,7 @@ const styles = {
     alignItems: 'center',
   },
   btnPurple: {
-    backgroundColor: '#7c3aed',
+    backgroundColor: 'var(--cbt-marked)',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -1138,7 +1470,7 @@ const styles = {
     alignItems: 'center',
   },
   btnGreen: {
-    backgroundColor: '#16a34a',
+    backgroundColor: 'var(--cbt-answered)',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -1148,5 +1480,54 @@ const styles = {
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
+  },
+  btnSectionSubmit: {
+    backgroundColor: 'var(--warning-text)',
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: '6px',
+    padding: '0.55rem 1.25rem',
+    fontSize: '0.875rem',
+    fontWeight: '700',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1100,
+    padding: '1rem',
+  },
+  sectionModal: {
+    backgroundColor: 'var(--bg-surface)',
+    borderRadius: '10px',
+    width: '100%',
+    maxWidth: '520px',
+    boxShadow: 'var(--shadow-lg)',
+    border: '1px solid var(--border-color)',
+    overflow: 'hidden',
+  },
+  sectionModalHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '1rem 1.25rem',
+    borderBottom: '1px solid var(--border-color)',
+    backgroundColor: 'var(--bg-subtle)',
+  },
+  closeBtn: {
+    background: 'none',
+    border: 'none',
+    fontSize: '1.15rem',
+    cursor: 'pointer',
+    color: 'var(--text-muted)',
   },
 };

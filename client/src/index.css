@@ -246,3 +246,41 @@ button, input, select, textarea {
     display: none !important;
   }
 }
+
+/* Dark mode math and embedded content */
+[data-theme="dark"] mjx-container,
+[data-theme="dark"] .MathJax,
+[data-theme="dark"] .math-tex,
+[data-theme="dark"] .math-exp,
+[data-theme="dark"] .cbt-question-content,
+[data-theme="dark"] .cbt-option-content,
+[data-theme="dark"] .cbt-solution-content {
+  color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .cbt-question-content span,
+[data-theme="dark"] .cbt-option-content span,
+[data-theme="dark"] .cbt-solution-content span {
+  color: inherit !important;
+}
+
+[data-theme="dark"] .math-line {
+  border-top-color: currentColor !important;
+}
+
+/* Question options dark mode */
+[data-theme="dark"] .cbt-option-item {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .cbt-option-item:hover {
+  background-color: var(--bg-hover) !important;
+  border-color: var(--border-hover) !important;
+}
+
+[data-theme="dark"] .cbt-option-item.selected {
+  background-color: rgba(99, 102, 241, 0.2) !important;
+  border-color: #818cf8 !important;
+}
