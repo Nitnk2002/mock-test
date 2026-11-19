@@ -1,0 +1,2049 @@
+{
+  "total_probed": 200,
+  "host_stats": {
+    "englishmadhyam.info": {
+      "total": 2,
+      "success_200": 0,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 2,
+      "other_status": {},
+      "content_types": {},
+      "size_count": 0,
+      "size_min_bytes": 0,
+      "size_avg_bytes": 0,
+      "size_median_bytes": 0,
+      "size_max_bytes": 0,
+      "methods_used": {
+        "GET": 2
+      },
+      "sample_errors": [
+        {
+          "url": "https://englishmadhyam.info/public/exam-panel/img/check.png",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        },
+        {
+          "url": "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        }
+      ]
+    },
+    "hranker.com": {
+      "total": 15,
+      "success_200": 13,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 0,
+      "other_status": {},
+      "content_types": {
+        "image/png": 11
+      },
+      "size_count": 13,
+      "size_min_bytes": 3304,
+      "size_avg_bytes": 14742.1,
+      "size_median_bytes": 16432,
+      "size_max_bytes": 30032,
+      "methods_used": {
+        "HEAD": 15
+      },
+      "sample_errors": [
+        {
+          "url": "https://hranker.com/admin/assets/uploads/ckeditor/Screenshot 2025-05-28 at 52025_05_28_17_47_46.47",
+          "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2025-05-28 at 52025_05_28_17_47_46.47' (found at least ' ')",
+          "status": null
+        },
+        {
+          "url": "https://hranker.com/admin/assets/uploads/ckeditor/double digit52025_05_28_14_33_27.png",
+          "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/double digit52025_05_28_14_33_27.png' (found at least ' ')",
+          "status": null
+        }
+      ]
+    },
+    "thepunditstesting.hranker.com": {
+      "total": 20,
+      "success_200": 0,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 0,
+      "other_status": {},
+      "content_types": {},
+      "size_count": 0,
+      "size_min_bytes": 0,
+      "size_avg_bytes": 0,
+      "size_median_bytes": 0,
+      "size_max_bytes": 0,
+      "methods_used": {
+        "HEAD": 20
+      },
+      "sample_errors": [
+        {
+          "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/1.png",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/BTCj31770366403586.png",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/BTCj31770366403610.gif",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/IMG_20260405_231043.jpg",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Picture 10 2.png",
+          "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Picture 10 2.png' (found at least ' ')",
+          "status": null
+        }
+      ]
+    },
+    "s1.practicemock.com": {
+      "total": 25,
+      "success_200": 25,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 0,
+      "other_status": {},
+      "content_types": {
+        "image/jpeg": 13,
+        "image/png": 10,
+        "image/gif": 2
+      },
+      "size_count": 25,
+      "size_min_bytes": 638,
+      "size_avg_bytes": 5108.9,
+      "size_median_bytes": 4607,
+      "size_max_bytes": 12483,
+      "methods_used": {
+        "HEAD": 25
+      },
+      "sample_errors": []
+    },
+    "cms-cdn.classplus.co": {
+      "total": 45,
+      "success_200": 0,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 0,
+      "other_status": {},
+      "content_types": {},
+      "size_count": 0,
+      "size_min_bytes": 0,
+      "size_avg_bytes": 0,
+      "size_median_bytes": 0,
+      "size_max_bytes": 0,
+      "methods_used": {
+        "HEAD": 45
+      },
+      "sample_errors": [
+        {
+          "url": "https://cms-cdn.classplus.co/parserImages/0041d046-8bf1-495d-b46e-4c0e82024153.png",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://cms-cdn.classplus.co/parserImages/b0ce748e-8fce-45eb-adab-945791baeff9.png",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://cms-cdn.classplus.co/parserImages/production/110396_1745511855207.gif",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://cms-cdn.classplus.co/parserImages/production/130618_1724489368163.gif",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>",
+          "status": null
+        },
+        {
+          "url": "https://cms-cdn.classplus.co/parserImages/production/153487_1724680319738.png",
+          "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>",
+          "status": null
+        }
+      ]
+    },
+    "u1.oliveboard.in": {
+      "total": 45,
+      "success_200": 44,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 0,
+      "other_status": {},
+      "content_types": {
+        "image/png": 34,
+        "image/gif": 1,
+        "image/jpeg": 9
+      },
+      "size_count": 44,
+      "size_min_bytes": 470,
+      "size_avg_bytes": 5035.9,
+      "size_median_bytes": 2929,
+      "size_max_bytes": 17820,
+      "methods_used": {
+        "HEAD": 45
+      },
+      "sample_errors": [
+        {
+          "url": "https://u1.oliveboard.in/exams/solution//static/images/simg/Logical Venn Diagram/./UntiOE24.JPG",
+          "error": "HEAD Exception: URL can't contain control characters. '/exams/solution//static/images/simg/Logical Venn Diagram/./UntiOE24.JPG' (found at least ' ')",
+          "status": null
+        }
+      ]
+    },
+    "www.thepunditsofficial.in": {
+      "total": 48,
+      "success_200": 0,
+      "redirect_3xx": 0,
+      "forbidden_403": 0,
+      "not_found_404": 48,
+      "other_status": {},
+      "content_types": {},
+      "size_count": 0,
+      "size_min_bytes": 0,
+      "size_avg_bytes": 0,
+      "size_median_bytes": 0,
+      "size_max_bytes": 0,
+      "methods_used": {
+        "HEAD": 48
+      },
+      "sample_errors": [
+        {
+          "url": "https://www.thepunditsofficial.in/admin/assets/uploads/ckeditor/2yEg61772691469384.png",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        },
+        {
+          "url": "https://www.thepunditsofficial.in/admin/uploads/docx/1773398490ProMocks%20Series%20-%20Eduquity%20Quiz%205_html_102b196e.gif",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        },
+        {
+          "url": "https://www.thepunditsofficial.in/admin/uploads/docx/1775225228Rsng%20Paid%20-%2016_html_b011b4f.png",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        },
+        {
+          "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69877055474973.44332367.gif",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        },
+        {
+          "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988065b349476.11203615.gif",
+          "error": "HTTP 404: Not Found",
+          "status": 404
+        }
+      ]
+    }
+  },
+  "raw_results": [
+    {
+      "host": "englishmadhyam.info",
+      "url": "https://englishmadhyam.info/public/exam-panel/img/check.png",
+      "status": 404,
+      "method": "GET",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "englishmadhyam.info",
+      "url": "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+      "status": 404,
+      "method": "GET",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/1102025_06_23_22_11_42.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 3304,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/1142025_06_23_22_16_01.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 9851,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/12025_06_21_11_49_42.2",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "",
+      "size_bytes": 4212,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/242025_06_20_12_25_05.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 30032,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/32025_06_21_11_53_34.3",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "",
+      "size_bytes": 16845,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/C102025_06_24_20_54_07.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 19898,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/Screenshot 2025-05-28 at 52025_05_28_17_47_46.47",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2025-05-28 at 52025_05_28_17_47_46.47' (found at least ' ')"
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/a112025_06_25_21_55_04.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 25698,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/a32025_06_25_21_44_17.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 7117,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/a62025_06_26_21_42_54.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 9759,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/a92025_06_26_21_49_32.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 19490,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/b12025_06_27_21_34_23.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 4771,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/b82025_06_27_21_46_40.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 16432,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/c82025_06_24_20_49_10.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 24238,
+      "error": null
+    },
+    {
+      "host": "hranker.com",
+      "url": "https://hranker.com/admin/assets/uploads/ckeditor/double digit52025_05_28_14_33_27.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/double digit52025_05_28_14_33_27.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/1.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/BTCj31770366403586.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/BTCj31770366403610.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/IMG_20260405_231043.jpg",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Picture 10 2.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Picture 10 2.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Picture 12 4.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Picture 12 4.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Picture 6 6.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Picture 6 6.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Picture2.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Screenshot 2026-01-23 at 11.53.55\u202fPM.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2026-01-23 at 11.53.55\\u202fPM.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Screenshot 2026-04-04 090643.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2026-04-04 090643.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Screenshot 2026-04-10 102954.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2026-04-10 102954.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Screenshot 2026-04-10 104014.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2026-04-10 104014.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Screenshot 2026-04-22 102139.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Screenshot 2026-04-22 102139.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Sumit_S14.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Sumit_S21.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Sumit_S4.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Urgent Diagram_06-03-2026-D10.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Urgent Diagram_06-03-2026-D10.png' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Urgent Diagram_21-01-2026-D16.PNG",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Urgent Diagram_21-01-2026-D16.PNG' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/Urgent Diagrm_03-04-2026-D10.PNG",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/admin/assets/uploads/ckeditor/Urgent Diagrm_03-04-2026-D10.PNG' (found at least ' ')"
+    },
+    {
+      "host": "thepunditstesting.hranker.com",
+      "url": "https://thepunditstesting.hranker.com/admin/assets/uploads/ckeditor/q_698815b10232c2.16006939.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'thepunditstesting.hranker.com'. (_ssl.c:1032)>"
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p13184/image002.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 9752,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26923/image013.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1091,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26923/image032.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 638,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26923/image051.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1452,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26968/image001.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 7932,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26968/image020.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 5870,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26968/image039.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 4226,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26968/image058.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 5297,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26969/image011.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 4896,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26969/image030.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 4607,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p26969/image049.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 4861,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27130/image007.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 4504,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27130/image026.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 803,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27130/image046.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 11314,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27131/image018.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 5320,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27131/image037.gif",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/gif",
+      "size_bytes": 12483,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27131/image056.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 3403,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27144/image015.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 4031,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27144/image034.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1648,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27144/image053.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 5830,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27145/image014.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 2396,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27145/image033.gif",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/gif",
+      "size_bytes": 10355,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27165/image005.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 2049,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27165/image024.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 4453,
+      "error": null
+    },
+    {
+      "host": "s1.practicemock.com",
+      "url": "https://s1.practicemock.com/exams/tests/pmimg/p27165/image043.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 8512,
+      "error": null
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/0041d046-8bf1-495d-b46e-4c0e82024153.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/b0ce748e-8fce-45eb-adab-945791baeff9.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/110396_1745511855207.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/130618_1724489368163.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/153487_1724680319738.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/174034_1722796867037.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/193014_1747677314460.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/21301_1745609265814.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/233186_1719411856550.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/254884_1745351886432.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/276442_1746243064080.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/296383_1747677316434.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/318073_1743887115831.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/339435_1746026795477.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/360960_1741708050927.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/380329_1741204244626.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/401087_1745351879278.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/419150_1720468536257.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/439274_1724426745793.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/460887_1748882310476.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/483966_1722527807869.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/506120_1746025215073.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/525830_1717448057144.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/545662_1745151986050.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/568546_1740682116437.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/589122_1746025214023.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/609451_1743968243705.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/6277_1721218103451.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/647596_1745952931383.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/665278_1723932322804.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/686269_1745609129512.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/706769_1724348507817.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/728629_1745351879324.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/75078_1745351886737.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/772053_1747556234968.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/794182_1742712458424.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/81418_1744314040019.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/835404_1723135058842.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/85461_1740682115610.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/874892_1747557158057.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/895147_1747241331016.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/91528_1742836337233.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/935897_1745511853304.gif",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/957087_1744486228459.png",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "cms-cdn.classplus.co",
+      "url": "https://cms-cdn.classplus.co/parserImages/production/979316_1744616011940.jpg",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution//static/images/simg/Logical Venn Diagram/./UntiOE24.JPG",
+      "status": null,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HEAD Exception: URL can't contain control characters. '/exams/solution//static/images/simg/Logical Venn Diagram/./UntiOE24.JPG' (found at least ' ')"
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/other/er240801st1m43005.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 16423,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p11637/image002.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 962,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p13744/image137.gif",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/gif",
+      "size_bytes": 672,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p15470/image101.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1817,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p17034/image027.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1159,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p18438/image051.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 17820,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p19217/image010.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 2048,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p19316/image085.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 9475,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p19504/image001.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 7557,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p19838/image019.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 9819,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p19991/image072.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 2149,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p20119/image001.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 7112,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p20440/image015.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 6739,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p20715/image014.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 795,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p20887/image032.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 488,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p21005/image051.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1938,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p21086/image028.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 550,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p21383/image038.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 9266,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p21889/image036.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1258,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p22215/image070.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 5481,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p22563/image012.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 3406,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p22941/image005.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 6715,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p23206/image030.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 3634,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p23333/image064.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1706,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p23660/image008.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 592,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p24212/image019.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 4921,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p24464/image036.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 2929,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p24618/image002.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 9239,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p24985/image008.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 6587,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p25685/image037.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 551,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p26066/image006.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 15138,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p26626/image011.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 470,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p26946/image016.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 2663,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p27059/image030.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 639,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p27168/image026.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 10149,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p27412/image022.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 12649,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p28221/image049.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1323,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p28899/image034.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 1836,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p30091/image007.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1701,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p30343/image010.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 11547,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p3757/image034.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 8111,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p7083/image041.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 899,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/p8615/image009.jpg",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/jpeg",
+      "size_bytes": 9483,
+      "error": null
+    },
+    {
+      "host": "u1.oliveboard.in",
+      "url": "https://u1.oliveboard.in/exams/solution/oliveimg/stubeimg/SSCT-MML-001942.png",
+      "status": 200,
+      "method": "HEAD",
+      "content_type": "image/png",
+      "size_bytes": 1165,
+      "error": null
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/assets/uploads/ckeditor/2yEg61772691469384.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/docx/1773398490ProMocks%20Series%20-%20Eduquity%20Quiz%205_html_102b196e.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/docx/1775225228Rsng%20Paid%20-%2016_html_b011b4f.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69877055474973.44332367.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988065b349476.11203615.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880693c29b31.55819606.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988075b734ab6.98989987.jpg",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988088da7be79.33821121.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880917dca492.94599132.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698809f7b4af25.67493938.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880a2355f667.54891737.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880b0dca8842.38612316.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880b44e9ad18.33617020.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880b785a10b0.15445436.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880c0b18e985.84458825.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880cd576fe18.35264483.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880d07bcbfd7.21564910.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880dec1d0232.74449138.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880e2476c6f7.14390372.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69880f087668d5.74365860.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698811d81de482.31525084.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698812d7ecb676.02704628.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69881304636e16.88244511.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988132c7ce790.18756391.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988134eb8e840.20624845.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698813710c0959.19153015.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988139521edd4.62359354.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988144ca8f9c6.59262023.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988146a40db01.18502017.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988148a30f842.73333224.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69881511a92b83.97974267.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698815bc839c04.72938110.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69881631cdec69.85187507.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698816d8298841.58791654.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698816f1a15945.25361604.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69881711c38dc7.96876658.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698817328674f8.49820937.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988175545e8f5.14714880.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6988177e4dc8c1.79517805.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_698817a2bf30e7.74491282.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6989b454d3bc45.22085819.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6989b78cf05d55.26117115.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6996cfac92f1d4.64564917.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_6997043979c704.86640650.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69970471c68df2.77198141.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_699704f47c7bb0.69352657.png",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69970521a3c3b7.64985310.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    },
+    {
+      "host": "www.thepunditsofficial.in",
+      "url": "https://www.thepunditsofficial.in/admin/uploads/questions/q_69970550d944b2.61354842.gif",
+      "status": 404,
+      "method": "HEAD",
+      "content_type": null,
+      "size_bytes": null,
+      "error": "HTTP 404: Not Found"
+    }
+  ]
+}

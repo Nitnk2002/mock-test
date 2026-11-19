@@ -1,0 +1,433 @@
+{
+  "total_affected_tests": 376,
+  "total_affected_questions": 9948,
+  "stem_broken_count": 66,
+  "options_broken_count": 6865,
+  "solution_broken_count": 3437,
+  "tests_above_30_pct": 313,
+  "tests_above_60_pct": 274,
+  "top_20_tests": [
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "title": "EM CGL T-1 (1)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_149_EM_CGL_T-1__2",
+      "title": "EM CGL T-1 (2)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_150_EM_CGL_T-1__3",
+      "title": "EM CGL T-1 (3)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_151_EM_CGL_T-1__4",
+      "title": "EM CGL T-1 (4)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_152_EM_CGL_T-1__5",
+      "title": "EM CGL T-1 (5)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_153_EM_CGL_T-1__6",
+      "title": "EM CGL T-1 (6)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_155_EM_CGL_T-1__7",
+      "title": "EM CGL T-1 (7)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_157_EM_CGL_T-1__8",
+      "title": "EM CGL T-1 (8)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_158_EM_CGL_T-1__9",
+      "title": "EM CGL T-1 (9)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_159_EM_CGL_T-1__10",
+      "title": "EM CGL T-1 (10)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_160_EM_CGL_T-1__11",
+      "title": "EM CGL T-1 (11)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_161_EM_CGL_T-1__12",
+      "title": "EM CGL T-1 (12)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_162_EM_CGL_T-1__13",
+      "title": "EM CGL T-1 (13)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_163_EM_CGL_T-1__14",
+      "title": "EM CGL T-1 (14)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_164_EM_CGL_T-1__15",
+      "title": "EM CGL T-1 (15)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_165_EM_CGL_T-1__28",
+      "title": "EM CGL T-1 (28)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_166_EM_CGL_T-1__29",
+      "title": "EM CGL T-1 (29)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_167_EM_CGL_T-1__30",
+      "title": "EM CGL T-1 (30)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_168_EM_CGL_T-1__16",
+      "title": "EM CGL T-1 (16)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    },
+    {
+      "test_id": "OLIVEBOARD_169_EM_CGL_T-1__31",
+      "title": "EM CGL T-1 (31)",
+      "dead_questions": 25,
+      "total_questions": 25,
+      "pct": 100.0
+    }
+  ],
+  "examples": [
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 1,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png"
+      ],
+      "visible_stem": "select the best express synonym of the highlighted phrasal verb She didn't want "
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 2,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png"
+      ],
+      "visible_stem": "Select the most appropriate ANTONYM of the underlined word in the given sentence"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 3,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the most appropriate option to substitute the underlined segment in the g"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 4,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the option that can be used as a one-word substitute for the given group "
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 5,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the most appropriate option to substitute the underlined segment in the g"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 6,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the option that can be used as a one-word substitute for the given group "
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 7,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the best express synonym of the highlighted word The new novel was an ent"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 8,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the sentences that contains no spelling errors."
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 9,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "select the best express synonym of the highlighted phrase Contrary to popular be"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 10,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png"
+      ],
+      "visible_stem": "The following sentence has been divided into four parts. One of them contains an"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 11,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the most appropriate synonym of the word given in brackets to fill in the"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 12,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the correct spelling of the underlined word in the following sentence. Th"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 13,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the best express synonym of the highlighted word The garden was awash wit"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 14,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the correct homonym from the given options to fill in the blank. The wind"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 15,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the most appropriate option that can substitute the underlined segment in"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 16,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png"
+      ],
+      "visible_stem": "Select the most appropriate option that can substitute the underlined segment in"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 17,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png"
+      ],
+      "visible_stem": "Select the most appropriate ANTONYM of the word given in brackets to fill in the"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 18,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Select the grammatically correct statement from among the given options. A) It i"
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 19,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/check.png"
+      ],
+      "visible_stem": "Select the option that expresses the given sentence in active voice. Four grams "
+    },
+    {
+      "test_id": "OLIVEBOARD_148_EM_CGL_T-1__1",
+      "q_idx": 20,
+      "title": "EM CGL T-1 (1)",
+      "is_stem_broken": false,
+      "has_dead_options": true,
+      "has_dead_solution": false,
+      "dead_urls": [
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png",
+        "https://englishmadhyam.info/public/exam-panel/img/reload.png"
+      ],
+      "visible_stem": "Arrange the following sentences to form a coherent paragraph. P. The court said "
+    }
+  ]
+}

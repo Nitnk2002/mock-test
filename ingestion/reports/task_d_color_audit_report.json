@@ -1,0 +1,66 @@
+{
+  "total_matching_questions": 26218,
+  "dropped_color_questions_count": 17,
+  "examples": [
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_113_343dp_hn_mocks_wallah",
+      "q_idx": 81,
+      "compiled_stem": " <p><span style=\"font-family: Cambria,serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the und",
+      "raw_chunk": "       </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: Cambria,serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_11_cj496_hn_mocks_wallah",
+      "q_idx": 80,
+      "compiled_stem": " <p><span style=\"font-family: 'Times New Roman',serif;\"><span style=\"font-size: 19px;\">Select the option that will impro",
+      "raw_chunk": "iv>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: 'Times New Roman',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_13_ceana_hn_mocks_wallah",
+      "q_idx": 81,
+      "compiled_stem": " <p><span style=\"font-size: 19px;\">Select the option that will improve the underlined part of the given sentence. In cas",
+      "raw_chunk": "s=\"q-marks\">+2s, -0.5s</div>\n                    </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_15_hbs9x_hn_mocks_wallah",
+      "q_idx": 81,
+      "compiled_stem": " <p><span style=\"font-size: 19px;\"><span style=\"font-family: var(--font-family);\">Select the option that will improve th",
+      "raw_chunk": "s=\"q-marks\">+2s, -0.5s</div>\n                    </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_17_stei3_hn_mocks_wallah",
+      "q_idx": 94,
+      "compiled_stem": " <p><span style=\"font-family: 'Nirmala UI',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve th",
+      "raw_chunk": "  </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: 'Nirmala UI',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_19_tn4ui_hn_mocks_wallah",
+      "q_idx": 80,
+      "compiled_stem": " <p><span style=\"font-size: 19px;\">Select the option that will improve the underlined part of the given sentence. In cas",
+      "raw_chunk": "s=\"q-marks\">+2s, -0.5s</div>\n                    </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_21_ase8i_hn_mocks_wallah",
+      "q_idx": 80,
+      "compiled_stem": " <p><span style=\"font-family: 'Nirmala UI',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve th",
+      "raw_chunk": "  </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: 'Nirmala UI',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_23_zg88a_hn_mocks_wallah",
+      "q_idx": 89,
+      "compiled_stem": " <p><span style=\"font-family: 'Nirmala UI',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve th",
+      "raw_chunk": "  </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: 'Nirmala UI',serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_25_13glp_hn_mocks_wallah",
+      "q_idx": 80,
+      "compiled_stem": " <p><span style=\"font-family: Cambria,serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the und",
+      "raw_chunk": "       </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: Cambria,serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    },
+    {
+      "test_id": "PUNDIT_S_PAID_MOCKS_27_ndwxz_hn_mocks_wallah",
+      "q_idx": 80,
+      "compiled_stem": " <p><span style=\"font-family: Cambria,serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the und",
+      "raw_chunk": "       </div>\n                    <div class=\"q-body\">\n                        \n                        <div class=\"q-text\"><p><span style=\"font-family: Cambria,serif;\"><span style=\"font-size: 19px;\">Select the option that will improve the underlined"
+    }
+  ]
+}

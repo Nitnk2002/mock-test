@@ -22,6 +22,7 @@ server/data/*.bak
 # Ingestion, Payloads & Raw Data
 public/data/
 *.json.gz
+*.zip
 audit_report.json
 audit_summary.txt
 parse_failures_full.json

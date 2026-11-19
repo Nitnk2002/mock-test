@@ -27,6 +27,8 @@ import argparse
 from pathlib import Path
 from collections import Counter, defaultdict
 from urllib.parse import urlparse
+from html.parser import HTMLParser
+import io
 
 _FILE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = _FILE_DIR.parent if _FILE_DIR.name == "ingestion" else _FILE_DIR
@@ -49,14 +51,130 @@ CSS_URL_RE = re.compile(r'url\(["\']?([^"\')]+)["\']?\)', re.I)
 
 # --- Text Sanitization & Title Helpers ---
 
+TAG_RE = re.compile(r'<(?:[a-zA-Z][a-zA-Z0-9]*(?:\s+[^<>]*)?|/[a-zA-Z][a-zA-Z0-9]*\s*)>')
+
+EM_CHROME_RE = re.compile(
+    r'<p[^>]*style=[\'"]display:\s*none[\'"][^>]*>\s*<img[^>]+englishmadhyam\.info/public/exam-panel/img/(?:reload|check)\.png[^>]*>\s*</p>'
+    r'|<img[^>]+englishmadhyam\.info/public/exam-panel/img/(?:reload|check)\.png[^>]*>',
+    re.I
+)
+
+STYLE_DANGEROUS_RE = re.compile(r'(?:url\(|expression\(|behavior\(|javascript:)', re.I)
+IMG_SRC_VALID_RE = re.compile(r'^(?:https://|/api/media/|data:image/(?:png|jpeg|gif|webp))', re.I)
+
+def escape_stray_lt(html_str):
+    parts = []
+    last_end = 0
+    for m in TAG_RE.finditer(html_str):
+        parts.append(html_str[last_end:m.start()].replace('<', '&lt;'))
+        parts.append(m.group(0))
+        last_end = m.end()
+    parts.append(html_str[last_end:].replace('<', '&lt;'))
+    return ''.join(parts)
+
+class DOMSanitizer(HTMLParser):
+    ALLOWED_TAGS = {
+        'p', 'span', 'div', 'b', 'strong', 'i', 'em', 'u', 'sub', 'sup', 'br',
+        'table', 'thead', 'tbody', 'tr', 'td', 'th', 'ul', 'ol', 'li', 'img',
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'
+    }
+    DROP_TAGS = {'script', 'iframe', 'style'}
+    VOID_TAGS = {'br', 'img'}
+    
+    TABLE_TAGS = {'table', 'thead', 'tbody', 'tr', 'td', 'th'}
+    TABLE_ATTRS = {'colspan', 'rowspan', 'align', 'valign', 'width', 'height', 'border'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.output = io.StringIO()
+        self.drop_stack = 0
+
+    def handle_starttag(self, tag, attrs):
+        tag_lower = tag.lower()
+        if tag_lower in self.DROP_TAGS:
+            self.drop_stack += 1
+            return
+        if self.drop_stack > 0:
+            return
+
+        if tag_lower not in self.ALLOWED_TAGS:
+            return
+
+        clean_attrs = []
+        for name, val in attrs:
+            name_lower = name.lower()
+            if name_lower.startswith('on'):
+                continue
+            
+            # style
+            if name_lower == 'style':
+                if val and not STYLE_DANGEROUS_RE.search(val):
+                    clean_attrs.append(f'{name}="{val}"')
+                continue
+                
+            # class
+            if name_lower == 'class':
+                if val:
+                    clean_attrs.append(f'{name}="{val}"')
+                continue
+                
+            # table attributes
+            if tag_lower in self.TABLE_TAGS and name_lower in self.TABLE_ATTRS:
+                if val is not None:
+                    clean_attrs.append(f'{name}="{val}"')
+                else:
+                    clean_attrs.append(name)
+                continue
+                
+            # img attributes
+            if tag_lower == 'img':
+                if name_lower in ('width', 'height', 'align', 'alt'):
+                    if val is not None:
+                        clean_attrs.append(f'{name}="{val}"')
+                    continue
+                if name_lower == 'src':
+                    if val and IMG_SRC_VALID_RE.match(val.strip()):
+                        clean_attrs.append(f'{name}="{val}"')
+                    continue
+
+        attr_str = (' ' + ' '.join(clean_attrs)) if clean_attrs else ''
+        if tag_lower in self.VOID_TAGS:
+            self.output.write(f'<{tag_lower}{attr_str}/>' if tag_lower == 'img' else f'<{tag_lower}{attr_str}>')
+        else:
+            self.output.write(f'<{tag_lower}{attr_str}>')
+
+    def handle_endtag(self, tag):
+        tag_lower = tag.lower()
+        if tag_lower in self.DROP_TAGS:
+            if self.drop_stack > 0:
+                self.drop_stack -= 1
+            return
+        if self.drop_stack > 0:
+            return
+        if tag_lower not in self.ALLOWED_TAGS or tag_lower in self.VOID_TAGS:
+            return
+        self.output.write(f'</{tag_lower}>')
+
+    def handle_data(self, data):
+        if self.drop_stack == 0:
+            self.output.write(data)
+
+    def handle_entityref(self, name):
+        if self.drop_stack == 0:
+            self.output.write(f'&{name};')
+
+    def handle_charref(self, name):
+        if self.drop_stack == 0:
+            self.output.write(f'&#{name};')
+
 def sanitize_html(html_str):
     if not html_str:
         return ""
-    text = str(html_str)
-    text = re.sub(r'<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>', '', text, flags=re.I)
-    text = re.sub(r'<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>', '', text, flags=re.I)
-    text = re.sub(r'\s+on[a-zA-Z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)', '', text, flags=re.I)
-    return text.strip()
+    cleaned = EM_CHROME_RE.sub('', str(html_str))
+    safe_input = escape_stray_lt(cleaned)
+    parser = DOMSanitizer()
+    parser.feed(safe_input)
+    return parser.output.getvalue().strip()
 
 def clean_title(filename):
     t = filename
@@ -566,7 +684,11 @@ def classify_test(filename, folder, cluster, questions, orig_sections_list=None)
 
     # 4. Else "Mixed Subjects"
     if not assigned_subject:
-        assigned_subject = "Mixed Subjects"
+        if fn_clean.startswith("English Madhyam") or fn_clean.startswith("EM ") or "em cgl" in fn_lower:
+            assigned_subject = "English"
+            assigned_topic = "English Practice Drill"
+        else:
+            assigned_subject = "Mixed Subjects"
 
     # Topic derivation
     assigned_topic = None
@@ -1076,7 +1198,7 @@ def parse_t4(raw_html, meta):
             "options": options,
             "correct_option_id": ca,
             "subject": "English",
-            "subject_source": "original",
+            "subject_source": "title",
             "answer_source": "embedded",
             "solution": sanitize_html(html.unescape(q.get("solution", "")))
         })
@@ -1367,6 +1489,7 @@ def main():
         cluster = file_info.get("template_cluster", "T?")
         folder = file_info.get("folder", "")
         filename = file_info.get("filename", full_path.name)
+        fn_clean = clean_title(filename)
 
         parser_fn = PARSERS.get(cluster)
         if not parser_fn:
@@ -1396,6 +1519,12 @@ def main():
 
             # Classify with parsed questions and per-question subject tags
             cls_info = classify_test(filename, folder, cluster, test_content["questions"], test_content.get("sections"))
+            if fn_clean.startswith("English Madhyam") or fn_clean.startswith("EM ") or "em cgl" in filename.lower():
+                cls_info["subject"] = "English"
+                for q in test_content["questions"]:
+                    q["subject"] = "English"
+                    q["subject_source"] = "title"
+
             classification_rows.append([
                 rel_path, cls_info["category"], cls_info["test_type"], cls_info["subject"], cls_info["topic"], cls_info["lang"]
             ])
@@ -1471,7 +1600,15 @@ def main():
                 total_marks = merit_marks
                 total_marks_display = f"{total_marks}"
 
-            # Update per-question marks and negative marks
+            # Update per-question marks and check for dead media
+            DEAD_HOSTS_SET = {'www.thepunditsofficial.in', 'thepunditstesting.hranker.com'}
+            def check_dead_img(obj):
+                if not obj:
+                    return False
+                s = json.dumps(obj) if not isinstance(obj, str) else obj
+                return any(dh in s for dh in DEAD_HOSTS_SET)
+
+            media_missing_count = 0
             for j, q in enumerate(test_content["questions"]):
                 if is_cgl_tier2_150 and j >= 130:
                     q["marks"] = 3.0
@@ -1481,6 +1618,36 @@ def main():
                     q["marks"] = pos_mark
                     q["negative_marks"] = neg_mark
                     q["qualifying"] = False
+
+                # Treat ANY dead image in stem or options as unanswerable
+                stem_dead = check_dead_img(q.get("question"))
+                opts_dead = any(check_dead_img(opt) for opt in q.get("options", []))
+                if stem_dead or opts_dead:
+                    q["media_missing"] = 1
+                    media_missing_count += 1
+                else:
+                    q["media_missing"] = 0
+
+                # Solution check: show placeholder for dead images in solution
+                sol = q.get("solution") or ""
+                if sol and check_dead_img(sol):
+                    for dh in DEAD_HOSTS_SET:
+                        sol = re.sub(
+                            rf'<img[^>]+{re.escape(dh)}[^\s"\'>]+[^>]*>',
+                            '<div class="media-placeholder">Image unavailable from original source</div>',
+                            sol,
+                            flags=re.I
+                        )
+                    q["solution"] = sol
+
+            playable_questions = q_cnt - media_missing_count
+            playable_marks = round(sum(q["marks"] for q in test_content["questions"] if not q.get("media_missing")), 2)
+            if dur_source == 'estimated' and q_cnt > 0:
+                playable_duration = int(round(final_dur * (playable_questions / q_cnt)))
+            else:
+                playable_duration = final_dur
+            is_hidden = 1 if (q_cnt > 0 and (media_missing_count / q_cnt) > 0.50) else 0
+            has_missing_badge = 1 if (q_cnt > 0 and (media_missing_count / q_cnt) > 0.10) else 0
 
             # Sections derivation in order:
             # (a) Original definitions
@@ -1666,6 +1833,12 @@ def main():
                 "languages": test_languages,
                 "cluster": cluster,
                 "q_count": q_cnt,
+                "playable_questions": playable_questions,
+                "playable_marks": playable_marks,
+                "playable_duration": playable_duration,
+                "media_missing_count": media_missing_count,
+                "is_hidden": is_hidden,
+                "has_missing_badge": has_missing_badge,
                 "keyed_count": keyed_count,
                 "unscored_count": unscored_count,
                 "has_partial_key": has_partial_key,
@@ -1686,7 +1859,7 @@ def main():
             })
 
             if i % 100 == 0 or i == len(target_files):
-                print(f"  Processed {i}/{len(target_files)} tests...")
+                print(f"  Processed {i}/{len(target_files)} tests...", flush=True)
 
         except Exception as e:
             parse_failures.append([rel_path, cluster, f"Exception: {str(e)}"])

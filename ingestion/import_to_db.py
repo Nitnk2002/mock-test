@@ -109,12 +109,13 @@ def main():
     INSERT INTO tests (
         id, version, title, source_folder, category, test_type, subject, topic,
         exam, tier, series, mock_number, language, languages, template_cluster,
-        total_questions, keyed_questions, unscored_count, has_partial_key,
+        total_questions, playable_questions, playable_marks, is_hidden,
+        keyed_questions, unscored_count, has_partial_key,
         total_marks, qualifying_marks, marks_per_question, negative_marks_per_question,
         marks_source, marks_estimated, duration_seconds, original_duration_seconds,
         duration_source, has_external_images, has_mathjax, has_sections,
         sections_source, sections_unknown, is_current, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
 
     section_stmt = """
@@ -128,9 +129,9 @@ def main():
     INSERT INTO questions (
         test_id, test_version, question_index, question_id_original, section_name,
         marks, negative_marks, is_qualifying, question_en, question_hi,
-        options_json, correct_option_id, answer_source, no_key,
+        options_json, correct_option_id, answer_source, no_key, media_missing,
         solution_html, subject, subject_source, topic
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
 
     print("Importing tests, sections, and questions into SQLite...")
@@ -171,6 +172,9 @@ def main():
             languages_json,
             entry.get("cluster", ""),
             entry.get("q_count", len(test_data.get("questions", []))),
+            entry.get("playable_questions", len(test_data.get("questions", []))),
+            entry.get("playable_marks", entry.get("marks", 0.0)),
+            1 if entry.get("is_hidden") else 0,
             entry.get("keyed_count", 0),
             entry.get("unscored_count", 0),
             1 if entry.get("has_partial_key") else 0,
@@ -242,6 +246,7 @@ def main():
                 q.get("correct_option_id"),
                 q.get("answer_source", ""),
                 is_no_key,
+                1 if q.get("media_missing") else 0,
                 str(q.get("solution") or ""),
                 subj,
                 q.get("subject_source", ""),

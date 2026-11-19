@@ -1,0 +1,19 @@
+{
+  "total_tests": 2099,
+  "changed_fields_by_template": {
+    "T1": 1739,
+    "T5": 327,
+    "T2": 37620,
+    "T4": 35,
+    "T3": 91282
+  },
+  "total_fields_by_template": {
+    "T1": 490602,
+    "T5": 56100,
+    "T2": 271174,
+    "T4": 69416,
+    "T3": 175034
+  },
+  "raw_on_outside_tags_count": 0,
+  "raw_on_examples": []
+}

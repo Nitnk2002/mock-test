@@ -1,0 +1,194 @@
+{
+  "control_passed": true,
+  "total_raw_matches_count": 31,
+  "survived_count": 31,
+  "dropped_count": 0,
+  "matches": [
+    {
+      "file": "OLIVEBOARD\\122_OLIVEBOARD CGL 2025 T-2 MOCK -12.html",
+      "test_id": "OLIVEBOARD_122_OLIVEBOARD_CGL_2025_T-2_MOCK_-12",
+      "snippet": "a certain code, ONE = 1050 and FOUR= 34020 , t",
+      "matched_str": "ONE ="
+    },
+    {
+      "file": "OLIVEBOARD\\122_OLIVEBOARD CGL 2025 T-2 MOCK -12.html",
+      "test_id": "OLIVEBOARD_122_OLIVEBOARD_CGL_2025_T-2_MOCK_-12",
+      "snippet": ";&#2375;&#2306; ONE = 1050 &#2324;&#2352; FOUR",
+      "matched_str": "ONE ="
+    },
+    {
+      "file": "OLIVEBOARD\\1232__the_solvers_SSC_CGL_TIER_I_20_Sep_2025_Shift_1_161_20260524_073037.html",
+      "test_id": "OLIVEBOARD_1232__the_solvers_SSC_CGL_TIER_I_20_Sep_2025_Shift_1_161_20260524_073037",
+      "snippet": "Distance onward = 5 km",
+      "matched_str": "onward ="
+    },
+    {
+      "file": "OLIVEBOARD\\1232__the_solvers_SSC_CGL_TIER_I_20_Sep_2025_Shift_1_161_20260524_073037.html",
+      "test_id": "OLIVEBOARD_1232__the_solvers_SSC_CGL_TIER_I_20_Sep_2025_Shift_1_161_20260524_073037",
+      "snippet": "Time onward = 1 hour",
+      "matched_str": "onward ="
+    },
+    {
+      "file": "OLIVEBOARD\\1259__the_solvers_CGL_PYP_10_Sept_2024_Shift_3_106_20260524_073227_130254.html",
+      "test_id": "OLIVEBOARD_1259__the_solvers_CGL_PYP_10_Sept_2024_Shift_3_106_20260524_073227_130254",
+      "snippet": "And for another one=8/12",
+      "matched_str": "one="
+    },
+    {
+      "file": "OLIVEBOARD\\1286__the_solvers_CGL_PYP_25_Sept_2024_Shift_3_133_20260524_073414_737776.html",
+      "test_id": "OLIVEBOARD_1286__the_solvers_CGL_PYP_25_Sept_2024_Shift_3_133_20260524_073414_737776",
+      "snippet": "es to study Bio only = 20",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\1328__the_solvers_COMBINED_GRADUATE_LEVEL_2019_PYP_9_MARCH_2020_Shift.html",
+      "test_id": "OLIVEBOARD_1328__the_solvers_COMBINED_GRADUATE_LEVEL_2019_PYP_9_MARCH_2020_Shift",
+      "snippet": "or in Extempore only = 22",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\1328__the_solvers_COMBINED_GRADUATE_LEVEL_2019_PYP_9_MARCH_2020_Shift.html",
+      "test_id": "OLIVEBOARD_1328__the_solvers_COMBINED_GRADUATE_LEVEL_2019_PYP_9_MARCH_2020_Shift",
+      "snippet": "wo competitions only = 14",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\1328__the_solvers_COMBINED_GRADUATE_LEVEL_2019_PYP_9_MARCH_2020_Shift.html",
+      "test_id": "OLIVEBOARD_1328__the_solvers_COMBINED_GRADUATE_LEVEL_2019_PYP_9_MARCH_2020_Shift",
+      "snippet": "pated in Debate only = 60  -  22  -  4  -  14 =",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524.html",
+      "test_id": "OLIVEBOARD_1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524",
+      "snippet": "Exactly one = (Biology only) + (Chemis",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524.html",
+      "test_id": "OLIVEBOARD_1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524",
+      "snippet": "Biology only = 65 &#8722; 24 = 41.",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524.html",
+      "test_id": "OLIVEBOARD_1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524",
+      "snippet": "Chemistry only = 52 &#8722; 24 = 28.",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524.html",
+      "test_id": "OLIVEBOARD_1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524",
+      "snippet": "Exactly one = 41 + 28 = 69.",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524.html",
+      "test_id": "OLIVEBOARD_1348__the_solvers_SSC_Stenographer_With_Sectional_Timing_2026_8_8_20260524",
+      "snippet": "Exactly one = n(Bio) + n(Chem) &#8722;",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\145_OLIVEBOARD CGL 2025 T-2 MOCK -30.html",
+      "test_id": "OLIVEBOARD_145_OLIVEBOARD_CGL_2025_T-2_MOCK_-30",
+      "snippet": "Only one = n(Math) + n(Phys) &#8722",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\145_OLIVEBOARD CGL 2025 T-2 MOCK -30.html",
+      "test_id": "OLIVEBOARD_145_OLIVEBOARD_CGL_2025_T-2_MOCK_-30",
+      "snippet": "Only one = 135 + 110 &#8722; 180 =",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269.html",
+      "test_id": "OLIVEBOARD_426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269",
+      "snippet": "Exactly one = (Biology only) + (Chemis",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269.html",
+      "test_id": "OLIVEBOARD_426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269",
+      "snippet": "Biology only = 65 &#8722; 24 = 41.",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269.html",
+      "test_id": "OLIVEBOARD_426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269",
+      "snippet": "Chemistry only = 52 &#8722; 24 = 28.",
+      "matched_str": "only ="
+    },
+    {
+      "file": "OLIVEBOARD\\426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269.html",
+      "test_id": "OLIVEBOARD_426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269",
+      "snippet": "Exactly one = 41 + 28 = 69.",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269.html",
+      "test_id": "OLIVEBOARD_426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269",
+      "snippet": "Exactly one = n(Bio) + n(Chem) &#8722;",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\435__mocks_wallah_cgl1_2.html",
+      "test_id": "OLIVEBOARD_435__mocks_wallah_cgl1_2",
+      "snippet": "&#8736; ONK = &#8736; OKM = 90&deg;",
+      "matched_str": "ONK ="
+    },
+    {
+      "file": "OLIVEBOARD\\466__SSC_CGL_MOCKS_2025_SSC CGL57.html",
+      "test_id": "OLIVEBOARD_466__SSC_CGL_MOCKS_2025_SSC_CGL57",
+      "snippet": "Exactly one = sum singles &#8722; 2(su",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\466__SSC_CGL_MOCKS_2025_SSC CGL57.html",
+      "test_id": "OLIVEBOARD_466__SSC_CGL_MOCKS_2025_SSC_CGL57",
+      "snippet": "Exactly one = (110 + 120 + 90) &#8722;",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\616__SSC_CGL_MOCKS_2025_SSC SUPER PRACTICE_40204.html",
+      "test_id": "OLIVEBOARD_616__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_40204",
+      "snippet": "refore, &#8736; ONM = &#8736; PMN = 80&deg;",
+      "matched_str": "ONM ="
+    },
+    {
+      "file": "OLIVEBOARD\\662__SSC_CGL_MOCKS_2025_SSC SUPER PRACTICE_42112.html",
+      "test_id": "OLIVEBOARD_662__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_42112",
+      "snippet": "led in at least one = Coding + Design  -  Both",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\662__SSC_CGL_MOCKS_2025_SSC SUPER PRACTICE_42112.html",
+      "test_id": "OLIVEBOARD_662__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_42112",
+      "snippet": "al  -  At least one = 250  -  170 = 80",
+      "matched_str": "one ="
+    },
+    {
+      "file": "OLIVEBOARD\\860__SSC_CGL_MOCKS_2025_SSC SUPER PRACTICE_43567.html",
+      "test_id": "OLIVEBOARD_860__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_43567",
+      "snippet": "o=go, check=ch, online=on.",
+      "matched_str": "online="
+    },
+    {
+      "file": "PUNDIT'S PAID MOCKS\\314__the_solvers_ProMocks PAID 12 by THE PUNDITS Pre 2026_78417.html",
+      "test_id": "PUNDIT_S_PAID_MOCKS_314__the_solvers_ProMocks_PAID_12_by_THE_PUNDITS_Pre_2026_78417",
+      "snippet": "me\\t\\t\\tto meet once = Track length / Relative",
+      "matched_str": "once ="
+    },
+    {
+      "file": "PUNDIT'S PAID MOCKS\\584__the_solvers_ProMocks Pipe Cistern - Quiz 2_77175.html",
+      "test_id": "PUNDIT_S_PAID_MOCKS_584__the_solvers_ProMocks_Pipe_Cistern_-_Quiz_2_77175",
+      "snippet": "ency of leakage only =7 - 224/39&nbsp;",
+      "matched_str": "only ="
+    },
+    {
+      "file": "PUNDIT'S PAID MOCKS\\622__the_solvers_ProMocks Average - Quiz 2_77163.html",
+      "test_id": "PUNDIT_S_PAID_MOCKS_622__the_solvers_ProMocks_Average_-_Quiz_2_77163",
+      "snippet": "The\\nyounger one =",
+      "matched_str": "one ="
+    }
+  ]
+}
