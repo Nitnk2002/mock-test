@@ -323,9 +323,10 @@ router.get('/export/attempts.csv', (req, res) => {
     lines.push(row.join(','));
   }
 
+  const UTF8_BOM = '\uFEFF';
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="attempts.csv"');
-  res.send(lines.join('\r\n'));
+  res.send(UTF8_BOM + lines.join('\r\n'));
 });
 
 /**
@@ -368,9 +369,10 @@ router.get('/export/responses.csv', (req, res) => {
     lines.push(row.join(','));
   }
 
+  const UTF8_BOM = '\uFEFF';
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="responses.csv"');
-  res.send(lines.join('\r\n'));
+  res.send(UTF8_BOM + lines.join('\r\n'));
 });
 
 module.exports = router;

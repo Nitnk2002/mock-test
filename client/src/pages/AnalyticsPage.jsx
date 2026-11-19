@@ -173,10 +173,14 @@ export default function AnalyticsPage({ onBackToLibrary }) {
               </div>
               <div>
                 <div style={styles.kpiValue}>
-                  {meVsGroupData?.percentileRank !== undefined ? `${meVsGroupData.percentileRank}%` : 'N/A'}
+                  {typeof meVsGroupData?.percentileRank === 'number' ? `${meVsGroupData.percentileRank}%` : 'Not enough data'}
                 </div>
                 <div style={styles.kpiLabel}>Group Percentile</div>
-                <div style={styles.kpiSub}>Across {meVsGroupData?.totalCandidates || 1} peer candidates</div>
+                <div style={styles.kpiSub}>
+                  {meVsGroupData?.totalCandidates >= 3
+                    ? `Across ${meVsGroupData.totalCandidates} peer candidates`
+                    : 'Requires \u2265 3 active peer candidates'}
+                </div>
               </div>
             </div>
           </div>
@@ -536,7 +540,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                 </div>
                 <div style={styles.percentilePill}>
                   <i className="fa-solid fa-ranking-star" style={{ marginRight: '6px' }}></i>
-                  Your Percentile: <strong>{meVsGroupData.percentileRank}%</strong>
+                  Your Percentile: <strong>{typeof meVsGroupData.percentileRank === 'number' ? `${meVsGroupData.percentileRank}%` : 'Not enough data (<3 peers)'}</strong>
                 </div>
               </div>
 
@@ -627,11 +631,11 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {leaderboardData.map((cand) => {
+                    {leaderboardData.map((cand, idx) => {
                       const isTop3 = cand.rank <= 3;
                       const badgeColor = cand.rank === 1 ? '#fbbf24' : cand.rank === 2 ? '#9ca3af' : cand.rank === 3 ? '#d97706' : '#e5e7eb';
                       return (
-                        <tr key={cand.userId} style={styles.tr}>
+                        <tr key={`${cand.displayName}_${idx}`} style={styles.tr}>
                           <td style={styles.tdCenter}>
                             <span style={{
                               display: 'inline-flex',
@@ -649,7 +653,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                             </span>
                           </td>
                           <td style={styles.tdBold}>
-                            {cand.displayName}
+                            {cand.displayName} {cand.isMe && <span style={{ color: '#2563eb', fontSize: '11px' }}>(You)</span>}
                           </td>
                           <td style={styles.tdCenter}>{cand.testsCompleted}</td>
                           <td style={styles.tdCenter}>
@@ -714,12 +718,14 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {mockLeaderboard.map((m) => (
-                      <tr key={m.user_id} style={styles.tr}>
+                    {mockLeaderboard.map((m, idx) => (
+                      <tr key={`${m.displayName}_${idx}`} style={styles.tr}>
                         <td style={styles.tdCenter}>
                           <strong>#{m.rank}</strong>
                         </td>
-                        <td style={styles.tdBold}>{m.display_name}</td>
+                        <td style={styles.tdBold}>
+                          {m.displayName} {m.isMe && <span style={{ color: '#2563eb', fontSize: '11px' }}>(You)</span>}
+                        </td>
                         <td style={styles.tdCenter}>{m.total_score} / {m.max_possible_score}</td>
                         <td style={styles.tdCenter}>
                           <span style={{ fontWeight: 'bold', color: '#2563eb' }}>{m.percentage}%</span>

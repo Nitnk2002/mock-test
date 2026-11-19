@@ -37,12 +37,47 @@ app.use('/vendor', express.static(path.join(__dirname, '..', 'public', 'vendor')
   immutable: true,
 }));
 
-// Health check endpoint (public, unauthenticated, leaks no private info)
+// Health check endpoints (public, unauthenticated, leaks zero private info)
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
   });
+});
+
+app.get('/healthz', (req, res) => {
+  try {
+    const userCheck = usersDb.prepare('SELECT 1 as ok').get()?.ok === 1;
+    const cDb = getContentDb();
+    const contentCheck = cDb ? (cDb.prepare('SELECT 1 as ok').get()?.ok === 1) : false;
+
+    if (!userCheck) {
+      return res.status(503).json({ status: 'degraded', usersDb: 'down' });
+    }
+
+    res.json({
+      status: 'ok',
+      usersDb: 'ok',
+      contentDb: contentCheck ? 'ok' : 'unmounted',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(503).json({ status: 'error', error: 'Database check failed' });
+  }
+});
+
+// Robots.txt - Disallow all crawling
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  res.sendFile(path.join(__dirname, '..', 'public', 'robots.txt'));
+});
+
+// Disable caching for all API endpoints
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
 });
 
 // API Routes
@@ -57,11 +92,24 @@ app.use('/api/analytics', analyticsRoutes);
 // Serve client build in production
 if (config.NODE_ENV === 'production') {
   const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
-  app.use(express.static(clientDist));
+  // Long-term immutable caching for hashed client bundles
+  app.use('/assets', express.static(path.join(clientDist, 'assets'), {
+    maxAge: '1y',
+    immutable: true,
+  }));
+  // Normal static with no-cache on HTML entry point
+  app.use(express.static(clientDist, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      }
+    },
+  }));
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/') || req.path.startsWith('/vendor/')) {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/vendor/') || req.path.startsWith('/healthz')) {
       return next();
     }
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }

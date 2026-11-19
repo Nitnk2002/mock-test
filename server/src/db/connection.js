@@ -61,8 +61,59 @@ function getContentDb() {
   return contentDb;
 }
 
+// One-time backfill of section_name, subject, and topic for older attempts
+function backfillAttemptMetadata() {
+  try {
+    const unpopulated = usersDb.prepare(`
+      SELECT DISTINCT a.id as attempt_id, a.test_id
+      FROM attempt_responses ar
+      JOIN attempts a ON ar.attempt_id = a.id
+      WHERE (ar.section_name IS NULL OR ar.subject IS NULL OR ar.topic IS NULL)
+        AND a.status IN ('submitted', 'auto_submitted')
+    `).all();
+
+    if (unpopulated.length === 0) return;
+
+    const cDb = getContentDb();
+    if (!cDb) return;
+
+    const updateStmt = usersDb.prepare(`
+      UPDATE attempt_responses
+      SET section_name = ?, subject = ?, topic = ?
+      WHERE attempt_id = ? AND question_index = ?
+    `);
+
+    const runBackfill = usersDb.transaction(() => {
+      for (const att of unpopulated) {
+        const qRows = cDb.prepare(`
+          SELECT question_index, section_name, subject, topic
+          FROM questions
+          WHERE test_id = ?
+        `).all(att.test_id);
+
+        for (const q of qRows) {
+          updateStmt.run(
+            q.section_name || 'General',
+            q.subject || 'Uncategorized',
+            q.topic || 'General',
+            att.attempt_id,
+            q.question_index
+          );
+        }
+      }
+    });
+
+    runBackfill();
+  } catch (e) {
+    // Non-fatal during early migration runs
+  }
+}
+
+backfillAttemptMetadata();
+
 module.exports = {
   usersDb,
   appDb: usersDb, // Alias for backward compatibility
   getContentDb,
+  backfillAttemptMetadata,
 };

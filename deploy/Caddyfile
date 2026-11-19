@@ -1,0 +1,42 @@
+# Caddyfile for SSC Mock-Test Platform
+# Replace "mocktest.example.com" or "your-subdomain.duckdns.org" with your actual domain.
+# Place this file at /etc/caddy/Caddyfile on Ubuntu.
+
+{
+    # Admin API listening on localhost
+    admin off
+    # Global logging
+    log {
+        output file /var/log/caddy/access.log {
+            roll_size 20mb
+            roll_keep 5
+        }
+    }
+}
+
+mocktest.example.com {
+    # Encode with gzip and zstd for lightning-fast asset transfer
+    encode zstd gzip
+
+    # Reverse proxy to the local Node.js application process
+    reverse_proxy 127.0.0.1:3000 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # Strict Security Headers
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        X-Robots-Tag "noindex, nofollow"
+        -Server
+    }
+
+    # Block access to hidden dotfiles (.env, .git)
+    @blocked path */.*
+    respond @blocked 404
+}

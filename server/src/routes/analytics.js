@@ -295,13 +295,13 @@ router.get('/leaderboard', (req, res) => {
       const avgAccuracy = u.testsCompleted > 0 ? Number((u.totalAccuracy / u.testsCompleted).toFixed(1)) : 0;
 
       candidateList.push({
-        userId: u.userId,
-        displayName: profileMap.get(u.userId) || `Candidate ${u.userId}`,
+        displayName: profileMap.get(u.userId) || `Candidate ${candidateList.length + 1}`,
         testsCompleted: u.testsCompleted,
         avgPercentage,
         avgAccuracy,
         totalScore: Number(u.totalScore.toFixed(2)),
         totalTimeSeconds: u.totalTimeSeconds,
+        isMe: u.userId === req.user.id,
       });
     }
 
@@ -376,7 +376,17 @@ router.get('/leaderboard/:testId', (req, res) => {
       curr.percentage = curr.max_possible_score > 0 ? Number(((curr.total_score / curr.max_possible_score) * 100).toFixed(1)) : 0;
     }
 
-    return rows;
+    // Strip private internal user_ids
+    return rows.map((r) => ({
+      rank: r.rank,
+      displayName: r.display_name,
+      total_score: r.total_score,
+      max_possible_score: r.max_possible_score,
+      percentage: r.percentage,
+      accuracy_pct: r.accuracy_pct,
+      time_taken_seconds: r.time_taken_seconds,
+      isMe: r.user_id === req.user.id,
+    }));
   });
 
   res.json({ testId, leaderboard: list });

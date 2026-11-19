@@ -71,12 +71,16 @@ function computeStreaks(userAttempts) {
 }
 
 /**
- * Mid-rank Percentile Formula
- * percentile = N > 1 ? ((strictlyBelow + 0.5 * ties) / N) * 100 : 100.0
+ * Mid-rank Percentile Formula:
+ *   percentile = ((strictlyBelow + 0.5 * ties) / N) * 100
+ *
+ * If N < 3 active peers, returns null (indicating "not enough data" for statistical validity).
+ * For N >= 3, calculates standard competition mid-rank percentile rounded to 1 decimal place.
  */
 function computePercentile(scoreList, myScore) {
+  if (!Array.isArray(scoreList)) return null;
   const N = scoreList.length;
-  if (N <= 1) return 100.0;
+  if (N < 3) return null; // "not enough data" when fewer than 3 active peers
 
   const strictlyBelow = scoreList.filter((s) => s < myScore).length;
   const ties = scoreList.filter((s) => s === myScore).length;

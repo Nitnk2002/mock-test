@@ -135,18 +135,19 @@ test.after(async () => {
   }
 });
 
-test('1. Unit: Mid-rank percentile formula with 1, 2, and 7 users', async () => {
-  // Single user: always 100.0%
-  assert.strictEqual(computePercentile([80], 80), 100.0);
+test('1. Unit: Mid-rank percentile formula with 1, 2, 3, and 7 users and ties', async () => {
+  // If N < 3 active peers, returns null ("not enough data")
+  assert.strictEqual(computePercentile([80], 80), null, 'N=1 must return null (not enough data)');
+  assert.strictEqual(computePercentile([60, 90], 60), null, 'N=2 must return null (not enough data)');
+  assert.strictEqual(computePercentile([80, 80], 80), null, 'N=2 must return null (not enough data)');
 
-  // 2 users: scores [60, 90]
-  // Candidate with 60: strictlyBelow=0, ties=1 => (0 + 0.5) / 2 = 25.0%
-  // Candidate with 90: strictlyBelow=1, ties=1 => (1 + 0.5) / 2 = 75.0%
-  assert.strictEqual(computePercentile([60, 90], 60), 25.0);
-  assert.strictEqual(computePercentile([60, 90], 90), 75.0);
-
-  // 2 users with identical score: [80, 80] => strictlyBelow=0, ties=2 => (0 + 1) / 2 = 50.0%
-  assert.strictEqual(computePercentile([80, 80], 80), 50.0);
+  // N = 3 users: scores [50, 70, 90]
+  // Candidate with 50: strictlyBelow=0, ties=1 => 0.5 / 3 = 16.66% => 16.7%
+  assert.strictEqual(computePercentile([50, 70, 90], 50), 16.7);
+  // Candidate with 70: strictlyBelow=1, ties=1 => 1.5 / 3 = 50.0%
+  assert.strictEqual(computePercentile([50, 70, 90], 70), 50.0);
+  // Candidate with 90: strictlyBelow=2, ties=1 => 2.5 / 3 = 83.33% => 83.3%
+  assert.strictEqual(computePercentile([50, 70, 90], 90), 83.3);
 
   // 7 users cohort: [40, 50, 60, 70, 70, 80, 90]
   // Candidate with 70: strictlyBelow=3 (40,50,60), ties=2 => (3 + 1.0) / 7 = 4 / 7 = 57.14...% => 57.1%
@@ -315,26 +316,74 @@ test('5. End-to-End: Seed crafted attempts and verify analytics, leaderboard, an
   // Student 2 retakes MOCK_A and gets a LOWER score (50/100)
   insertAttempt.run(student2Id, 'MOCK_A', dateStr, dateStr, 50, 100, 25, 25, 0, 50, 0, 50.0, 900, dateStr, dateStr);
   const resBoardAfterLower = await makeRequest('/api/analytics/leaderboard?min_tests=3', { cookie: student1Cookie });
-  const cand2Lower = resBoardAfterLower.data.leaderboard.find((c) => c.userId === student2Id);
+  const cand2Lower = resBoardAfterLower.data.leaderboard.find((c) => c.displayName === 'Student Two');
   assert.strictEqual(cand2Lower.avgPercentage, 80.0, 'Retake with lower score should NOT change best attempt avg %');
 
   // Student 2 retakes MOCK_A and gets a HIGHER score (95/100, 1000s)
   insertAttempt.run(student2Id, 'MOCK_A', dateStr, dateStr, 95, 100, 48, 2, 0, 95, 0, 95.0, 1000, dateStr, dateStr);
   const resBoardAfterHigher = await makeRequest('/api/analytics/leaderboard?min_tests=3', { cookie: student1Cookie });
-  const cand2Higher = resBoardAfterHigher.data.leaderboard.find((c) => c.userId === student2Id);
+  const cand2Higher = resBoardAfterHigher.data.leaderboard.find((c) => c.displayName === 'Student Two');
   // New best: (95 + 90 + 80) / 300 = 265 / 300 = 88.33%
   assert.strictEqual(cand2Higher.avgPercentage, 88.33, 'Higher retake should replace previous best attempt');
   assert.strictEqual(cand2Higher.rank, 1, 'Student Two should now be rank 1');
 
-  // Verification 4: Per-Mock Leaderboard for MOCK_A
+  // Verification 4: ZERO private identity leakage (no userId, user_id, username, email)
+  for (const entry of resBoardAfterHigher.data.leaderboard) {
+    assert.strictEqual(entry.userId, undefined, 'Leaderboard must not contain userId');
+    assert.strictEqual(entry.user_id, undefined, 'Leaderboard must not contain user_id');
+    assert.strictEqual(entry.username, undefined, 'Leaderboard must not contain username');
+    assert.strictEqual(entry.email, undefined, 'Leaderboard must not contain email');
+    assert.strictEqual(typeof entry.displayName, 'string');
+    assert.strictEqual(typeof entry.isMe, 'boolean');
+  }
+
+  // Verification 5: Per-Mock Leaderboard for MOCK_A
   const resMockBoard = await makeRequest('/api/analytics/leaderboard/MOCK_A', { cookie: student1Cookie });
   assert.strictEqual(resMockBoard.status, 200);
   assert.strictEqual(resMockBoard.data.leaderboard.length, 2);
-  assert.strictEqual(resMockBoard.data.leaderboard[0].display_name, 'Student Two');
+  assert.strictEqual(resMockBoard.data.leaderboard[0].displayName, 'Student Two');
   assert.strictEqual(resMockBoard.data.leaderboard[0].total_score, 95);
+  for (const m of resMockBoard.data.leaderboard) {
+    assert.strictEqual(m.user_id, undefined, 'Per-mock leaderboard must not leak user_id');
+    assert.strictEqual(m.userId, undefined, 'Per-mock leaderboard must not leak userId');
+    assert.strictEqual(typeof m.isMe, 'boolean');
+  }
 });
 
-test('6. Admin Intelligence & CSV Export Verification', async () => {
+test('6. Admin Intelligence & CSV Export Verification (UTF-8 BOM & Hindi Support)', async () => {
+  // Insert a student with Hindi display name and special formula characters to verify escaping
+  const hash = await hashPassword('HindiStudentPass@123');
+  const now = new Date().toISOString();
+  const uHindi = usersDb.prepare(`
+    INSERT INTO users (username, password_hash, display_name, role, must_change_password, is_active, failed_login_count, created_at, updated_at)
+    VALUES ('hindi_user', ?, 'राहुल शर्मा', 'member', 0, 1, 0, ?, ?)
+  `).run(hash, now, now);
+
+  const attHindi = usersDb.prepare(`
+    INSERT INTO attempts (
+      user_id, test_id, test_version, mode, time_option, started_at, submitted_at,
+      question_set_json, status, current_question_idx,
+      total_score, max_possible_score, correct_count, incorrect_count, unattempted_count,
+      positive_marks, negative_marks_total, accuracy_pct, time_taken_seconds, last_autosave_at, created_at
+    ) VALUES (
+      ?, 'HINDI_MOCK_1', 1, 'full', 'standard', ?, ?,
+      '[]', 'submitted', 1,
+      120, 200, 60, 20, 20,
+      120, 0, 75.0, 3200, ?, ?
+    )
+  `).run(uHindi.lastInsertRowid, now, now, now, now);
+
+  // Insert response with formula injection attempt
+  usersDb.prepare(`
+    INSERT INTO attempt_responses (
+      attempt_id, question_index, section_name, subject, topic,
+      chosen_option, is_correct, status, time_spent_seconds, visit_count
+    ) VALUES (
+      ?, 1, 'General Intelligence', 'Reasoning', ?,
+      1, 1, 'answered', 45, 1
+    )
+  `).run(attHindi.lastInsertRowid, "=cmd|' /C calc'!A0");
+
   // Test Admin Dashboard
   const resDash = await makeRequest('/api/admin/dashboard', { cookie: adminCookie });
   assert.strictEqual(resDash.status, 200);
@@ -347,7 +396,8 @@ test('6. Admin Intelligence & CSV Export Verification', async () => {
   const resCsvAttempts = await makeRequest('/api/admin/export/attempts.csv', { cookie: adminCookie });
   assert.strictEqual(resCsvAttempts.status, 200);
   assert.strictEqual(resCsvAttempts.headers['content-type'], 'text/csv; charset=utf-8');
-  assert.strictEqual(resCsvAttempts.data.includes('attempt_id,user_id,display_name,test_id'), true);
+  assert.strictEqual(resCsvAttempts.data.startsWith('\uFEFF'), true, 'CSV must start with UTF-8 BOM');
+  assert.strictEqual(resCsvAttempts.data.includes('राहुल शर्मा'), true, 'CSV must preserve Hindi Unicode names');
   assert.strictEqual(resCsvAttempts.data.includes('password'), false, 'CSV must not contain passwords');
   assert.strictEqual(resCsvAttempts.data.includes('hash'), false, 'CSV must not contain password hashes');
 
@@ -355,12 +405,14 @@ test('6. Admin Intelligence & CSV Export Verification', async () => {
   const resCsvResponses = await makeRequest('/api/admin/export/responses.csv', { cookie: adminCookie });
   assert.strictEqual(resCsvResponses.status, 200);
   assert.strictEqual(resCsvResponses.headers['content-type'], 'text/csv; charset=utf-8');
-  assert.strictEqual(resCsvResponses.data.includes('attempt_id,user_id,display_name,test_id,question_index'), true);
+  assert.strictEqual(resCsvResponses.data.startsWith('\uFEFF'), true, 'Responses CSV must start with UTF-8 BOM');
+  assert.strictEqual(resCsvResponses.data.includes('राहुल शर्मा'), true, 'Responses CSV must preserve Hindi Unicode names');
+  assert.strictEqual(resCsvResponses.data.includes("'=cmd|"), true, 'CSV injection formula must be safely prefixed with single quote');
   assert.strictEqual(resCsvResponses.data.includes('password'), false, 'CSV must not contain credentials');
 });
 
-test('7. Performance Benchmark: Analytics queries complete in < 200ms on 7 users x 200 attempts', async () => {
-  // Seed 5 additional users to simulate a 7-candidate cohort
+test('7. Performance Benchmark: 7 users x 200 attempts x 100 responses (20,000 response rows)', async () => {
+  // Seed 5 additional users to simulate a full 7-candidate cohort
   const hash = await hashPassword('CohortPass@123');
   const now = new Date().toISOString();
   const insertUser = usersDb.prepare(`
@@ -374,7 +426,7 @@ test('7. Performance Benchmark: Analytics queries complete in < 200ms on 7 users
     cohortIds.push(u.lastInsertRowid);
   }
 
-  // Insert 200 total attempts across cohort
+  // Insert 200 total attempts and 100 response rows per attempt = 20,000 response rows
   const insertAttemptBench = usersDb.prepare(`
     INSERT INTO attempts (
       user_id, test_id, test_version, mode, time_option, started_at, submitted_at,
@@ -389,40 +441,75 @@ test('7. Performance Benchmark: Analytics queries complete in < 200ms on 7 users
     )
   `);
 
+  const insertRespBench = usersDb.prepare(`
+    INSERT INTO attempt_responses (
+      attempt_id, question_index, section_name, subject, topic,
+      chosen_option, is_correct, status, time_spent_seconds, visit_count
+    ) VALUES (
+      ?, ?, ?, ?, ?,
+      ?, ?, 'answered', ?, 1
+    )
+  `);
+
+  const subjects = ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English Comprehension'];
+  const topics = ['Analogy', 'History', 'Arithmetic', 'Vocabulary', 'Algebra', 'Current Affairs'];
+
   const insertTx = usersDb.transaction(() => {
     for (let a = 0; a < 200; a++) {
       const uId = cohortIds[a % cohortIds.length];
       const tId = `BENCH_TEST_${a % 25}`;
       const score = 100 + (a % 80);
       const timeSec = 1800 + (a * 10);
-      insertAttemptBench.run(uId, tId, now, now, score, timeSec, now, now);
+      const attInfo = insertAttemptBench.run(uId, tId, now, now, score, timeSec, now, now);
+      const attId = attInfo.lastInsertRowid;
+
+      // 100 questions per attempt
+      for (let q = 0; q < 100; q++) {
+        const subj = subjects[q % subjects.length];
+        const top = topics[q % topics.length];
+        const isCorrect = (q % 3 === 0) ? 1 : 0;
+        const opt = (q % 4) + 1;
+        insertRespBench.run(attId, q, `Section ${Math.floor(q / 25) + 1}`, subj, top, opt, isCorrect, 35);
+      }
     }
   });
   insertTx();
 
-  // Benchmark /api/analytics/leaderboard
+  // Verify total populated responses in users.db
+  const totalResponsesInDb = usersDb.prepare('SELECT count(*) as c FROM attempt_responses').get().c;
+  assert.ok(totalResponsesInDb >= 20000, `Expected >= 20,000 response rows, found ${totalResponsesInDb}`);
+
+  // Benchmark 1: Group Leaderboard
   const startLeaderboard = performance.now();
   const resBoard = await makeRequest('/api/analytics/leaderboard?min_tests=1', { cookie: student1Cookie });
   const durationLeaderboard = performance.now() - startLeaderboard;
   assert.strictEqual(resBoard.status, 200);
   assert.ok(durationLeaderboard < 200, `Leaderboard query took ${durationLeaderboard.toFixed(2)}ms, expected < 200ms`);
 
-  // Benchmark /api/analytics/me-vs-group
+  // Benchmark 2: Me vs Group Benchmarks
   const startCompare = performance.now();
   const resCompare = await makeRequest('/api/analytics/me-vs-group', { cookie: student1Cookie });
   const durationCompare = performance.now() - startCompare;
   assert.strictEqual(resCompare.status, 200);
   assert.ok(durationCompare < 200, `Me-vs-Group query took ${durationCompare.toFixed(2)}ms, expected < 200ms`);
 
-  // Benchmark /api/admin/dashboard
+  // Benchmark 3: Student Personal Analytics Dashboard
+  const startStudentMe = performance.now();
+  const resStudentMe = await makeRequest('/api/analytics/me', { cookie: student1Cookie });
+  const durationStudentMe = performance.now() - startStudentMe;
+  assert.strictEqual(resStudentMe.status, 200);
+  assert.ok(durationStudentMe < 200, `Student Dashboard query took ${durationStudentMe.toFixed(2)}ms, expected < 200ms`);
+
+  // Benchmark 4: Admin Intelligence Dashboard
   const startAdmin = performance.now();
   const resAdmin = await makeRequest('/api/admin/dashboard', { cookie: adminCookie });
   const durationAdmin = performance.now() - startAdmin;
   assert.strictEqual(resAdmin.status, 200);
   assert.ok(durationAdmin < 200, `Admin dashboard query took ${durationAdmin.toFixed(2)}ms, expected < 200ms`);
 
-  console.log(`\n  ⚡ Performance Benchmark Results:`);
-  console.log(`     - Leaderboard (7 users x 200 attempts): ${durationLeaderboard.toFixed(2)} ms`);
-  console.log(`     - Me vs Group: ${durationCompare.toFixed(2)} ms`);
-  console.log(`     - Admin Intelligence Dashboard: ${durationAdmin.toFixed(2)} ms\n`);
+  console.log(`\n  ⚡ Realistic Performance Benchmark (7 Users x 200 Attempts x 100 Responses = ${totalResponsesInDb} rows):`);
+  console.log(`     - Group Leaderboard:             ${durationLeaderboard.toFixed(2)} ms`);
+  console.log(`     - Me vs Group Benchmarks:        ${durationCompare.toFixed(2)} ms`);
+  console.log(`     - Student Dashboard (/me):       ${durationStudentMe.toFixed(2)} ms`);
+  console.log(`     - Admin Intelligence Dashboard:  ${durationAdmin.toFixed(2)} ms\n`);
 });
