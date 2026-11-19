@@ -71,7 +71,7 @@ function scoreAttempt(attemptId, submittedStatus = 'submitted') {
 
   const updateResponseStmt = usersDb.prepare(`
     UPDATE attempt_responses
-    SET is_correct = ?, section_name = ?, subject = ?
+    SET is_correct = ?, section_name = ?, subject = ?, topic = ?
     WHERE attempt_id = ? AND question_index = ?
   `);
 
@@ -144,10 +144,11 @@ function scoreAttempt(attemptId, submittedStatus = 'submitted') {
 
       secStats.score += qScore;
 
-      // Subject copy rule: Copy subject ONLY if subject_source in ('original', 'title')
-      const effectiveSubject = ['original', 'title'].includes(q.subject_source) ? q.subject : null;
+      // Subject & Topic copy rule: Store subject and topic directly in users.db for zero-join analytics
+      const effectiveSubject = ['original', 'title'].includes(q.subject_source) ? (q.subject || 'Uncategorized') : 'Uncategorized';
+      const effectiveTopic = q.topic || 'General';
 
-      updateResponseStmt.run(isCorrect, secName, effectiveSubject, attemptId, q.question_index);
+      updateResponseStmt.run(isCorrect, secName, effectiveSubject, effectiveTopic, attemptId, q.question_index);
     }
   });
 

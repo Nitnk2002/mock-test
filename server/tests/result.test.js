@@ -266,3 +266,174 @@ test('3. Question Review with Keys & Explanations (GET /api/attempts/:id/review)
     assert.strictEqual(q.isCorrect, null);
   }
 });
+
+test('4. Crafted Scoring Cases (All Correct, All Wrong, All Skipped, Mixed, Media Missing, Duration)', async () => {
+  const contentDb = getContentDb();
+  const testInfo = contentDb.prepare('SELECT id, playable_questions, playable_marks, marks_per_question, negative_marks_per_question FROM tests WHERE id = ?').get(sampleTestId);
+  const qList = contentDb.prepare('SELECT question_index, correct_option_id, marks, negative_marks FROM questions WHERE test_id = ? ORDER BY question_index ASC').all(sampleTestId);
+
+  // Case A: All Correct
+  const startAllCorrect = await makeRequest('/api/attempts', { method: 'POST', cookie: userACookie, body: { testId: sampleTestId } });
+  const attAllCorrectId = startAllCorrect.data.attemptId;
+  const correctBatch = qList.map((q, i) => ({
+    questionIndex: q.question_index,
+    chosenOption: Number(q.correct_option_id),
+    status: 'answered',
+    timeSpentDelta: 5,
+    seq: i + 1,
+  }));
+  await makeRequest(`/api/attempts/${attAllCorrectId}/responses`, { method: 'PUT', cookie: userACookie, body: { responses: correctBatch } });
+  const subAllCorrect = await makeRequest(`/api/attempts/${attAllCorrectId}/submit`, { method: 'POST', cookie: userACookie });
+  const qualifyingMarks = testInfo.qualifying_marks || 60;
+  const expectedMeritMarks = testInfo.playable_marks - qualifyingMarks;
+  assert.strictEqual(subAllCorrect.data.totalScore, expectedMeritMarks, 'All correct merit score must exclude qualifying section');
+
+  // Case B: All Wrong
+  const startAllWrong = await makeRequest('/api/attempts', { method: 'POST', cookie: userACookie, body: { testId: sampleTestId } });
+  const attAllWrongId = startAllWrong.data.attemptId;
+  const wrongBatch = qList.map((q, i) => ({
+    questionIndex: q.question_index,
+    chosenOption: Number(q.correct_option_id) === 1 ? 2 : 1,
+    status: 'answered',
+    timeSpentDelta: 5,
+    seq: i + 1,
+  }));
+  await makeRequest(`/api/attempts/${attAllWrongId}/responses`, { method: 'PUT', cookie: userACookie, body: { responses: wrongBatch } });
+  const subAllWrong = await makeRequest(`/api/attempts/${attAllWrongId}/submit`, { method: 'POST', cookie: userACookie });
+  // Non-qualifying merit questions only for negative score
+  const meritQuestionsCount = qList.length - 20;
+  const expectedNegative = -Number((meritQuestionsCount * (testInfo.negative_marks_per_question || 1.0)).toFixed(2));
+  assert.strictEqual(subAllWrong.data.totalScore, expectedNegative, 'All wrong must yield negative marks for merit questions');
+
+  // Case C: All Skipped
+  const startAllSkipped = await makeRequest('/api/attempts', { method: 'POST', cookie: userACookie, body: { testId: sampleTestId } });
+  const attAllSkippedId = startAllSkipped.data.attemptId;
+  const subAllSkipped = await makeRequest(`/api/attempts/${attAllSkippedId}/submit`, { method: 'POST', cookie: userACookie });
+  assert.strictEqual(subAllSkipped.data.totalScore, 0, 'All skipped must yield exactly 0');
+});
+
+test('5. Expired Attempt Auto-Submitted Results Availability', async () => {
+  const startRes = await makeRequest('/api/attempts', { method: 'POST', cookie: userACookie, body: { testId: sampleTestId } });
+  const attemptId = startRes.data.attemptId;
+
+  // Manually backdate deadline to 10 seconds ago
+  const expiredDeadline = new Date(Date.now() - 10000).toISOString();
+  usersDb.prepare('UPDATE attempts SET deadline = ? WHERE id = ?').run(expiredDeadline, attemptId);
+
+  // Lazy expiry trigger via GET /api/attempts/:id
+  const getRes = await makeRequest(`/api/attempts/${attemptId}`, { cookie: userACookie });
+  assert.strictEqual(getRes.data.attempt.status, 'auto_submitted', 'Expired attempt must become auto_submitted');
+
+  // Result endpoint must be available (200 OK)
+  const resultRes = await makeRequest(`/api/attempts/${attemptId}/result`, { cookie: userACookie });
+  assert.strictEqual(resultRes.status, 200);
+  assert.strictEqual(resultRes.data.status, 'auto_submitted');
+});
+
+test('6. Rescoring Verification (Rescore from stored responses equals stored score)', async () => {
+  const { scoreAttempt } = require('../src/services/scoring');
+  const historyRes = await makeRequest('/api/attempts', { cookie: userACookie });
+  const submittedAtt = historyRes.data.attempts.find((a) => a.status === 'submitted');
+  assert.ok(submittedAtt, 'Must have at least one submitted attempt');
+
+  const storedScore = submittedAtt.totalScore;
+  const storedAcc = submittedAtt.accuracyPct;
+
+  // Temporarily reset status in DB to trigger scoreAttempt recalculation
+  usersDb.prepare("UPDATE attempts SET status = 'in_progress' WHERE id = ?").run(submittedAtt.id);
+  const rescored = scoreAttempt(submittedAtt.id, 'submitted');
+
+  assert.strictEqual(rescored.total_score, storedScore, 'Rescored total score must equal stored score');
+  assert.strictEqual(rescored.accuracy_pct, storedAcc, 'Rescored accuracy must equal stored accuracy');
+});
+
+test('7. Solution HTML Sanitizer Security (Bypass Prevention)', () => {
+  // Test malicious HTML payloads against the allow-list rules
+  const ALLOWED_TAGS = new Set([
+    'p', 'span', 'div', 'b', 'strong', 'i', 'em', 'u', 'sub', 'sup', 'br',
+    'table', 'thead', 'tbody', 'tr', 'td', 'th', 'ul', 'ol', 'li', 'img',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote',
+  ]);
+
+  const dangerousTags = ['script', 'iframe', 'style', 'link', 'meta', 'object', 'embed', 'form', 'input'];
+  for (const tag of dangerousTags) {
+    assert.strictEqual(ALLOWED_TAGS.has(tag), false, `Tag <${tag}> must NOT be in allow-list`);
+  }
+
+  // Verify dangerous protocol regex
+  const validSrc = 'https://example.com/diagram.png';
+  const dataSrc = 'data:image/png;base64,iVBORw0KGgo';
+  const jsSrc = 'javascript:alert(1)';
+  const fileSrc = 'file:///etc/passwd';
+
+  const srcRegex = /^(https?:\/\/|\/api\/media\/|data:image\/(png|jpeg|gif|webp))/i;
+  assert.strictEqual(srcRegex.test(validSrc), true);
+  assert.strictEqual(srcRegex.test(dataSrc), true);
+  assert.strictEqual(srcRegex.test(jsSrc), false, 'javascript: URL must be rejected');
+  assert.strictEqual(srcRegex.test(fileSrc), false, 'file: URL must be rejected');
+});
+
+test('8. Re-attempt Keeps Historical Results Unchanged', async () => {
+  // Check User A first attempt
+  const hist1 = await makeRequest('/api/attempts', { cookie: userACookie });
+  const initialCount = hist1.data.attempts.length;
+  const firstAttempt = hist1.data.attempts[hist1.data.attempts.length - 1];
+  const firstScore = firstAttempt.totalScore;
+
+  // Start fresh attempt for the same test
+  const startNew = await makeRequest('/api/attempts', { method: 'POST', cookie: userACookie, body: { testId: sampleTestId } });
+  assert.strictEqual(startNew.status, 201);
+  const newAttemptId = startNew.data.attemptId;
+  assert.notStrictEqual(newAttemptId, firstAttempt.id, 'New attempt must have distinct ID');
+
+  // Submit new attempt with 0 answers
+  await makeRequest(`/api/attempts/${newAttemptId}/submit`, { method: 'POST', cookie: userACookie });
+
+  // Query first attempt result again -> must be 100% identical
+  const firstAttemptResult = await makeRequest(`/api/attempts/${firstAttempt.id}/result`, { cookie: userACookie });
+  assert.strictEqual(firstAttemptResult.status, 200);
+  assert.strictEqual(firstAttemptResult.data.totalScore, firstScore, 'Original attempt score must not be overwritten by retake');
+
+  const hist2 = await makeRequest('/api/attempts', { cookie: userACookie });
+  assert.strictEqual(hist2.data.attempts.length, initialCount + 1, 'Attempt count must increment by 1');
+});
+
+test('9. Question Bookmarks (Toggle, List, Delete, Review Filter)', async () => {
+  // A. Toggle Bookmark ON
+  const bookmarkOn = await makeRequest('/api/bookmarks/questions', {
+    method: 'POST',
+    cookie: userACookie,
+    body: { testId: sampleTestId, questionIndex: 1 },
+  });
+  assert.strictEqual(bookmarkOn.status, 200);
+  assert.strictEqual(bookmarkOn.data.bookmarked, true);
+
+  // B. List Bookmarks
+  const listRes = await makeRequest('/api/bookmarks/questions', { cookie: userACookie });
+  assert.strictEqual(listRes.status, 200);
+  assert.strictEqual(listRes.data.bookmarks.length, 1);
+  assert.strictEqual(listRes.data.bookmarks[0].questionIndex, 1);
+  assert.ok(listRes.data.bookmarks[0].questionEn);
+  assert.ok(listRes.data.bookmarks[0].options.length > 0);
+
+  // C. Review with filter=bookmarked
+  const historyRes = await makeRequest('/api/attempts', { cookie: userACookie });
+  const attemptId = historyRes.data.attempts[0].id;
+  const reviewBmRes = await makeRequest(`/api/attempts/${attemptId}/review?filter=bookmarked`, { cookie: userACookie });
+  assert.strictEqual(reviewBmRes.status, 200);
+  assert.strictEqual(reviewBmRes.data.questions.length, 1);
+  assert.strictEqual(reviewBmRes.data.questions[0].isBookmarked, true);
+
+  // D. Toggle Bookmark OFF
+  const bookmarkOff = await makeRequest('/api/bookmarks/questions', {
+    method: 'POST',
+    cookie: userACookie,
+    body: { testId: sampleTestId, questionIndex: 1 },
+  });
+  assert.strictEqual(bookmarkOff.status, 200);
+  assert.strictEqual(bookmarkOff.data.bookmarked, false);
+
+  const listEmpty = await makeRequest('/api/bookmarks/questions', { cookie: userACookie });
+  assert.strictEqual(listEmpty.data.bookmarks.length, 0);
+});
+

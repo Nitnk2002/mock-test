@@ -71,10 +71,58 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
     return () => { isMounted = false; };
   }, [attemptId, activeTab, reviewFilter, selectedSection, reviewPage]);
 
+  // Handle bookmark toggle inside Review
+  const handleToggleBookmark = async (testId, questionIndex) => {
+    try {
+      const res = await fetch('/api/bookmarks/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ testId, questionIndex }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        // Update local state in reviewData
+        setReviewData((prev) => {
+          if (!prev) return prev;
+          const updatedQs = prev.questions.map((q) => {
+            if (q.index === questionIndex) {
+              return { ...q, isBookmarked: data.bookmarked };
+            }
+            return q;
+          });
+          const updatedPalette = prev.palette ? prev.palette.map((p) => {
+            if (p.index === questionIndex) {
+              return { ...p, isBookmarked: data.bookmarked };
+            }
+            return p;
+          }) : [];
+          const bookmarkedCount = updatedPalette.filter((p) => p.isBookmarked).length;
+          return {
+            ...prev,
+            questions: updatedQs,
+            palette: updatedPalette,
+            summary: { ...prev.summary, bookmarked: bookmarkedCount },
+          };
+        });
+      }
+    } catch (err) {
+      console.warn('Bookmark toggle error:', err);
+    }
+  };
+
+  const handleJumpToQuestion = (targetIndex) => {
+    if (reviewFilter !== 'all') {
+      setReviewFilter('all');
+    }
+    const questionsPerPage = 10;
+    const targetPage = Math.ceil(targetIndex / questionsPerPage);
+    setReviewPage(targetPage);
+  };
+
   // Typeset MathJax whenever review data changes
   useEffect(() => {
     if (activeTab === 'review' && window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise().catch((err) => console.debug('MathJax error:', err));
+      window.MathJax.typesetPromise().catch(() => {});
     }
   }, [activeTab, reviewData, reviewLang]);
 
@@ -329,7 +377,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                   style={styles.actionBtnSecondary}
                 >
                   <i className="fa-solid fa-rotate-right" style={{ marginRight: '8px' }}></i>
-                  Retake Examination
+                  Attempt Again
                 </button>
               )}
             </div>
@@ -339,6 +387,53 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
         {/* Tab 2: Question Review & Solutions */}
         {activeTab === 'review' && (
           <div style={styles.reviewContainer}>
+            {/* Colored Review Palette */}
+            {reviewData?.palette && reviewData.palette.length > 0 && (
+              <div style={styles.reviewPaletteBox}>
+                <div style={styles.paletteHeader}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <i className="fa-solid fa-table-cells" style={{ color: '#2563eb', fontSize: '18px' }}></i>
+                    <strong style={{ fontSize: '0.95rem', color: '#111827' }}>Question Review Palette</strong>
+                  </div>
+                  <div style={styles.paletteLegendRow}>
+                    <span style={styles.legendDotGreen}>● Correct</span>
+                    <span style={styles.legendDotRed}>● Incorrect</span>
+                    <span style={styles.legendDotGray}>● Unattempted</span>
+                    <span style={styles.legendDotYellow}>★ Bookmarked</span>
+                  </div>
+                </div>
+                <div style={styles.paletteButtonsGrid}>
+                  {reviewData.palette.map((p) => {
+                    let btnBg = '#e5e7eb';
+                    let btnColor = '#374151';
+                    if (p.isCorrect === 1) {
+                      btnBg = '#16a34a';
+                      btnColor = '#ffffff';
+                    } else if (p.isCorrect === 0) {
+                      btnBg = '#dc2626';
+                      btnColor = '#ffffff';
+                    }
+
+                    return (
+                      <button
+                        key={p.index}
+                        onClick={() => handleJumpToQuestion(p.index)}
+                        style={{
+                          ...styles.paletteBtn,
+                          backgroundColor: btnBg,
+                          color: btnColor,
+                        }}
+                        title={`Question ${p.index}: ${p.isCorrect === 1 ? 'Correct' : p.isCorrect === 0 ? 'Wrong' : 'Skipped'}${p.isBookmarked ? ' (Bookmarked)' : ''}`}
+                      >
+                        {p.index}
+                        {p.isBookmarked && <span style={styles.bookmarkDot}>★</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Filter Bar */}
             <div style={styles.reviewFilterBar}>
               <div style={styles.filterGroup}>
@@ -372,8 +467,15 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                   onClick={() => { setReviewFilter('marked'); setReviewPage(1); }}
                   style={reviewFilter === 'marked' ? styles.filterBtnActivePurple : styles.filterBtn}
                 >
-                  <i className="fa-solid fa-bookmark" style={{ marginRight: '4px', color: '#7c3aed' }}></i>
+                  <i className="fa-solid fa-flag" style={{ marginRight: '4px', color: '#7c3aed' }}></i>
                   Marked ({reviewData?.summary?.marked ?? 0})
+                </button>
+                <button
+                  onClick={() => { setReviewFilter('bookmarked'); setReviewPage(1); }}
+                  style={reviewFilter === 'bookmarked' ? styles.filterBtnActiveYellow : styles.filterBtn}
+                >
+                  <i className="fa-solid fa-bookmark" style={{ marginRight: '4px', color: '#eab308' }}></i>
+                  Bookmarked ({reviewData?.summary?.bookmarked ?? 0})
                 </button>
               </div>
 
@@ -452,6 +554,13 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                               Unattempted (0)
                             </span>
                           )}
+                          <button
+                            onClick={() => handleToggleBookmark(resultData.testId, q.index)}
+                            style={styles.bookmarkToggleBtn}
+                            title={q.isBookmarked ? "Remove Bookmark" : "Bookmark Question"}
+                          >
+                            <i className={q.isBookmarked ? "fa-solid fa-bookmark" : "fa-regular fa-bookmark"} style={{ color: q.isBookmarked ? '#eab308' : '#9ca3af', fontSize: '18px' }}></i>
+                          </button>
                         </div>
                       </div>
 
@@ -997,6 +1106,77 @@ const styles = {
     fontWeight: '600',
     color: '#ffffff',
     cursor: 'pointer',
+  },
+  filterBtnActiveYellow: {
+    backgroundColor: '#ca8a04',
+    border: '1px solid #ca8a04',
+    borderRadius: '6px',
+    padding: '0.4rem 0.75rem',
+    fontSize: '0.85rem',
+    fontWeight: '600',
+    color: '#ffffff',
+    cursor: 'pointer',
+  },
+  reviewPaletteBox: {
+    backgroundColor: '#ffffff',
+    borderRadius: '10px',
+    border: '1px solid #e5e7eb',
+    padding: '1rem 1.25rem',
+    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+  },
+  paletteHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '0.75rem',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+  },
+  paletteLegendRow: {
+    display: 'flex',
+    gap: '1rem',
+    fontSize: '0.8rem',
+    fontWeight: '600',
+  },
+  legendDotGreen: { color: '#16a34a' },
+  legendDotRed: { color: '#dc2626' },
+  legendDotGray: { color: '#6b7280' },
+  legendDotYellow: { color: '#ca8a04' },
+  paletteButtonsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))',
+    gap: '6px',
+  },
+  paletteBtn: {
+    height: '36px',
+    borderRadius: '6px',
+    border: 'none',
+    fontWeight: '700',
+    fontSize: '0.8rem',
+    cursor: 'pointer',
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 0,
+  },
+  bookmarkDot: {
+    position: 'absolute',
+    top: '-3px',
+    right: '1px',
+    color: '#facc15',
+    fontSize: '11px',
+    textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+  },
+  bookmarkToggleBtn: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    padding: '4px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '4px',
   },
   filterRight: {
     display: 'flex',

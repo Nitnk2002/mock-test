@@ -1,7 +1,8 @@
 const express = require('express');
-const { usersDb } = require('../db/connection');
+const { usersDb, getContentDb } = require('../db/connection');
 const { hashPassword } = require('../utils/password');
 const { requireAdmin } = require('../middleware/auth');
+const { sanitizeCsvCell } = require('../services/analytics');
 
 const router = express.Router();
 
@@ -175,6 +176,201 @@ router.delete('/users/:id', (req, res) => {
   }
 
   res.json({ message: 'User deleted successfully' });
+});
+
+/**
+ * GET /api/admin/dashboard
+ * Administrative overview of study group activity and question difficulties
+ */
+router.get('/dashboard', (req, res) => {
+  const contentDb = getContentDb();
+
+  // 1. Per-user activity metrics
+  const userRows = usersDb.prepare(`
+    SELECT u.id, u.username, u.display_name, u.role, u.is_active,
+           (SELECT MAX(last_active_at) FROM sessions WHERE user_id = u.id) as last_active_at,
+           COUNT(a.id) as total_attempts,
+           SUM(CASE WHEN a.status IN ('submitted', 'auto_submitted') THEN 1 ELSE 0 END) as completed_attempts,
+           AVG(CASE WHEN a.status IN ('submitted', 'auto_submitted') THEN a.total_score ELSE NULL END) as avg_score,
+           AVG(CASE WHEN a.status IN ('submitted', 'auto_submitted') THEN a.accuracy_pct ELSE NULL END) as avg_accuracy
+    FROM users u
+    LEFT JOIN attempts a ON u.id = a.user_id
+    GROUP BY u.id
+    ORDER BY u.id ASC
+  `).all();
+
+  const users = userRows.map((u) => {
+    const total = u.total_attempts || 0;
+    const completed = u.completed_attempts || 0;
+    const completionRate = total > 0 ? Number(((completed / total) * 100).toFixed(1)) : 0;
+    return {
+      id: u.id,
+      username: u.username,
+      displayName: u.display_name,
+      role: u.role,
+      isActive: Boolean(u.is_active),
+      lastActiveAt: u.last_active_at,
+      totalAttempts: total,
+      completedAttempts: completed,
+      completionRate,
+      avgScore: u.avg_score !== null ? Number(u.avg_score.toFixed(2)) : 0,
+      avgAccuracy: u.avg_accuracy !== null ? Number(u.avg_accuracy.toFixed(1)) : 0,
+    };
+  });
+
+  // 2. Group mock coverage
+  const distinctAttemptedMocks = usersDb.prepare(`
+    SELECT COUNT(DISTINCT test_id) as count FROM attempts WHERE status IN ('submitted', 'auto_submitted')
+  `).get()?.count || 0;
+
+  const totalCatalogMocks = contentDb ? contentDb.prepare(`
+    SELECT COUNT(*) as count FROM tests WHERE is_current = 1
+  `).get()?.count || 0 : 0;
+
+  // 3. Question difficulty analysis (across all group attempts)
+  const questionPerformance = usersDb.prepare(`
+    SELECT a.test_id, ar.question_index, ar.section_name, ar.subject, ar.topic,
+           COUNT(*) as impressions,
+           SUM(CASE WHEN ar.chosen_option IS NOT NULL THEN 1 ELSE 0 END) as attempts,
+           SUM(CASE WHEN ar.is_correct = 1 THEN 1 ELSE 0 END) as correct,
+           SUM(CASE WHEN ar.is_correct = 0 THEN 1 ELSE 0 END) as incorrect,
+           SUM(CASE WHEN ar.chosen_option IS NULL THEN 1 ELSE 0 END) as skipped
+    FROM attempt_responses ar
+    JOIN attempts a ON ar.attempt_id = a.id
+    WHERE a.status IN ('submitted', 'auto_submitted')
+    GROUP BY a.test_id, ar.question_index
+    HAVING impressions >= 3
+  `).all();
+
+  const mostMissed = questionPerformance
+    .filter((q) => q.attempts >= 3)
+    .map((q) => ({
+      testId: q.test_id,
+      questionIndex: q.question_index,
+      sectionName: q.section_name || 'General',
+      subject: q.subject || 'Uncategorized',
+      topic: q.topic || 'General',
+      attempts: q.attempts,
+      incorrect: q.incorrect,
+      accuracyPct: Number(((q.correct / q.attempts) * 100).toFixed(1)),
+    }))
+    .sort((a, b) => a.accuracyPct - b.accuracyPct)
+    .slice(0, 10);
+
+  const mostSkipped = questionPerformance
+    .map((q) => ({
+      testId: q.test_id,
+      questionIndex: q.question_index,
+      sectionName: q.section_name || 'General',
+      subject: q.subject || 'Uncategorized',
+      topic: q.topic || 'General',
+      impressions: q.impressions,
+      skipped: q.skipped,
+      skipRatePct: Number(((q.skipped / q.impressions) * 100).toFixed(1)),
+    }))
+    .sort((a, b) => b.skipRatePct - a.skipRatePct)
+    .slice(0, 10);
+
+  res.json({
+    users,
+    coverage: {
+      distinctAttemptedMocks,
+      totalCatalogMocks,
+      coveragePct: totalCatalogMocks > 0 ? Number(((distinctAttemptedMocks / totalCatalogMocks) * 100).toFixed(1)) : 0,
+    },
+    questionDifficulty: {
+      mostMissed,
+      mostSkipped,
+    },
+  });
+});
+
+/**
+ * GET /api/admin/export/attempts.csv
+ * Export attempts with strict CSV-injection protection and zero credential leakage
+ */
+router.get('/export/attempts.csv', (req, res) => {
+  const attempts = usersDb.prepare(`
+    SELECT a.id, a.user_id, u.display_name, a.test_id, a.status,
+           a.started_at, a.submitted_at, a.total_score, a.max_possible_score,
+           a.accuracy_pct, a.time_taken_seconds
+    FROM attempts a
+    JOIN users u ON a.user_id = u.id
+    ORDER BY a.started_at DESC
+  `).all();
+
+  const headers = [
+    'attempt_id', 'user_id', 'display_name', 'test_id', 'status',
+    'started_at', 'submitted_at', 'total_score', 'max_possible_score',
+    'accuracy_pct', 'time_taken_seconds',
+  ];
+
+  const lines = [headers.join(',')];
+  for (const a of attempts) {
+    const row = [
+      sanitizeCsvCell(a.id),
+      sanitizeCsvCell(a.user_id),
+      sanitizeCsvCell(a.display_name),
+      sanitizeCsvCell(a.test_id),
+      sanitizeCsvCell(a.status),
+      sanitizeCsvCell(a.started_at),
+      sanitizeCsvCell(a.submitted_at),
+      sanitizeCsvCell(a.total_score),
+      sanitizeCsvCell(a.max_possible_score),
+      sanitizeCsvCell(a.accuracy_pct),
+      sanitizeCsvCell(a.time_taken_seconds),
+    ];
+    lines.push(row.join(','));
+  }
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="attempts.csv"');
+  res.send(lines.join('\r\n'));
+});
+
+/**
+ * GET /api/admin/export/responses.csv
+ * Export item-level responses with strict CSV-injection protection
+ */
+router.get('/export/responses.csv', (req, res) => {
+  const responses = usersDb.prepare(`
+    SELECT ar.attempt_id, a.user_id, u.display_name, a.test_id, ar.question_index,
+           ar.section_name, ar.subject, ar.topic, ar.chosen_option, ar.is_correct,
+           ar.status, ar.time_spent_seconds
+    FROM attempt_responses ar
+    JOIN attempts a ON ar.attempt_id = a.id
+    JOIN users u ON a.user_id = u.id
+    ORDER BY ar.attempt_id ASC, ar.question_index ASC
+  `).all();
+
+  const headers = [
+    'attempt_id', 'user_id', 'display_name', 'test_id', 'question_index',
+    'section_name', 'subject', 'topic', 'chosen_option', 'is_correct',
+    'status', 'time_spent_seconds',
+  ];
+
+  const lines = [headers.join(',')];
+  for (const r of responses) {
+    const row = [
+      sanitizeCsvCell(r.attempt_id),
+      sanitizeCsvCell(r.user_id),
+      sanitizeCsvCell(r.display_name),
+      sanitizeCsvCell(r.test_id),
+      sanitizeCsvCell(r.question_index),
+      sanitizeCsvCell(r.section_name),
+      sanitizeCsvCell(r.subject),
+      sanitizeCsvCell(r.topic),
+      sanitizeCsvCell(r.chosen_option),
+      sanitizeCsvCell(r.is_correct),
+      sanitizeCsvCell(r.status),
+      sanitizeCsvCell(r.time_spent_seconds),
+    ];
+    lines.push(row.join(','));
+  }
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="responses.csv"');
+  res.send(lines.join('\r\n'));
 });
 
 module.exports = router;

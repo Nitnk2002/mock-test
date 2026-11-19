@@ -11,6 +11,9 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const testsRoutes = require('./routes/tests');
 const attemptsRoutes = require('./routes/attempts');
+const bookmarksRoutes = require('./routes/bookmarks');
+const mediaRoutes = require('./routes/media');
+const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 
@@ -47,6 +50,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/tests', testsRoutes);
 app.use('/api/attempts', attemptsRoutes);
+app.use('/api/bookmarks', bookmarksRoutes);
+app.use('/api/media', mediaRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Serve client build in production
 if (config.NODE_ENV === 'production') {

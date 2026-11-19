@@ -612,25 +612,46 @@ router.get('/:id/result', (req, res) => {
     };
   });
 
-  // Group benchmark: aggregate across all submitted attempts for this test in users.db
+  // Group benchmark: aggregate across each user's single BEST attempt for this test in users.db
   const benchmark = usersDb.prepare(`
-    SELECT COUNT(*) as totalAttempts,
-           AVG(total_score) as avgScore,
-           MAX(total_score) as maxScore
-    FROM attempts
-    WHERE test_id = ? AND status IN ('submitted', 'auto_submitted')
+    WITH user_best AS (
+      SELECT user_id,
+             MAX(total_score) AS best_score,
+             MIN(time_taken_seconds) AS best_time
+      FROM attempts
+      WHERE test_id = ? AND status IN ('submitted', 'auto_submitted')
+      GROUP BY user_id
+    )
+    SELECT COUNT(*) AS totalCandidates,
+           AVG(best_score) AS avgScore,
+           MAX(best_score) AS maxScore
+    FROM user_best
   `).get(attempt.test_id);
 
-  const allScores = usersDb.prepare(`
-    SELECT total_score FROM attempts
-    WHERE test_id = ? AND status IN ('submitted', 'auto_submitted')
-    ORDER BY total_score ASC
-  `).all(attempt.test_id);
+  const bestScores = usersDb.prepare(`
+    WITH user_best AS (
+      SELECT user_id,
+             MAX(total_score) AS best_score
+      FROM attempts
+      WHERE test_id = ? AND status IN ('submitted', 'auto_submitted')
+      GROUP BY user_id
+    )
+    SELECT best_score FROM user_best ORDER BY best_score ASC
+  `).all(attempt.test_id).map((r) => r.best_score);
 
-  let percentileRank = 100;
-  if (allScores.length > 1) {
-    const belowCount = allScores.filter((s) => s.total_score < attempt.total_score).length;
-    percentileRank = Number(((belowCount / (allScores.length - 1)) * 100).toFixed(1));
+  const userBestScore = usersDb.prepare(`
+    SELECT MAX(total_score) AS best
+    FROM attempts
+    WHERE test_id = ? AND user_id = ? AND status IN ('submitted', 'auto_submitted')
+  `).get(attempt.test_id, req.user.id)?.best ?? attempt.total_score;
+
+  let percentileRank = 100.0;
+  const N = bestScores.length;
+  if (N > 1) {
+    const countStrictlyBelow = bestScores.filter((s) => s < userBestScore).length;
+    const countTies = bestScores.filter((s) => s === userBestScore).length;
+    // Standard mid-rank percentile formula: ((countStrictlyBelow + 0.5 * countTies) / N) * 100
+    percentileRank = Number((((countStrictlyBelow + 0.5 * countTies) / N) * 100).toFixed(1));
   }
 
   const attemptedCount = (attempt.correct_count || 0) + (attempt.incorrect_count || 0);
@@ -711,6 +732,13 @@ router.get('/:id/review', (req, res) => {
     responseMap.set(r.question_index, r);
   }
 
+  // Question bookmarks for this user and test
+  const bookmarkRows = usersDb.prepare(`
+    SELECT question_index FROM question_bookmarks
+    WHERE user_id = ? AND test_id = ?
+  `).all(req.user.id, attempt.test_id);
+  const bookmarkSet = new Set(bookmarkRows.map((b) => b.question_index));
+
   // Ground truth questions from content.db
   const playableIndices = JSON.parse(attempt.question_set_json || '[]');
   const playableSet = new Set(playableIndices);
@@ -729,7 +757,9 @@ router.get('/:id/review', (req, res) => {
   let countWrong = 0;
   let countSkipped = 0;
   let countMarked = 0;
+  let countBookmarked = 0;
 
+  const palette = [];
   const combinedQuestions = [];
 
   for (const q of rawQuestions) {
@@ -740,18 +770,31 @@ router.get('/:id/review', (req, res) => {
     const isCorrect = resp ? resp.is_correct : null;
     const respStatus = resp ? resp.status : 'not_visited';
     const isMarked = respStatus === 'marked' || respStatus === 'answered_marked';
+    const isBookmarked = bookmarkSet.has(q.question_index);
 
     if (isCorrect === 1) countCorrect++;
     else if (isCorrect === 0) countWrong++;
     else countSkipped++;
 
     if (isMarked) countMarked++;
+    if (isBookmarked) countBookmarked++;
+
+    // Add to full review palette
+    palette.push({
+      index: q.question_index,
+      sectionName: q.section_name || 'General',
+      isCorrect,
+      isMarked,
+      isBookmarked,
+      status: respStatus,
+    });
 
     // Check filter match
     if (filter === 'correct' && isCorrect !== 1) continue;
     if (filter === 'wrong' && isCorrect !== 0) continue;
     if (filter === 'skipped' && (isCorrect !== null || chosenOption !== null)) continue;
     if (filter === 'marked' && !isMarked) continue;
+    if (filter === 'bookmarked' && !isBookmarked) continue;
 
     const secName = q.section_name || 'General';
     if (sectionFilter && secName.toLowerCase() !== sectionFilter.toLowerCase()) {
@@ -781,6 +824,7 @@ router.get('/:id/review', (req, res) => {
       userSelectedOption: chosenOption,
       correctOptionId: q.correct_option_id !== null ? Number(q.correct_option_id) : null,
       isCorrect,
+      isBookmarked,
       status: respStatus,
       timeSpentSeconds: resp ? resp.time_spent_seconds : 0,
       visitCount: resp ? resp.visit_count : 0,
@@ -808,7 +852,9 @@ router.get('/:id/review', (req, res) => {
       wrong: countWrong,
       skipped: countSkipped,
       marked: countMarked,
+      bookmarked: countBookmarked,
     },
+    palette,
     questions: paginated,
   });
 });

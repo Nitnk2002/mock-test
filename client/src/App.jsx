@@ -8,6 +8,9 @@ import InstructionsModal from './components/InstructionsModal';
 import ExamPage from './pages/ExamPage';
 import ResultPage from './pages/ResultPage';
 import AttemptsHistoryPage from './pages/AttemptsHistoryPage';
+import BookmarksPage from './pages/BookmarksPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 function AppContent() {
   const { user, loading, logout } = useAuth();
@@ -90,21 +93,127 @@ function AppContent() {
           setCurrentView('home');
           fetchActiveAttempt();
         }}
-        onRetakeTest={() => {
-          setViewAttemptId(null);
-          setCurrentView('home');
-          fetchActiveAttempt();
+        onRetakeTest={async (testId) => {
+          try {
+            const res = await fetch('/api/attempts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ testId }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+              setViewAttemptId(null);
+              setActiveAttemptId(data.attempt.id);
+              setActiveAttemptLang('en');
+              setCurrentView('exam');
+            } else {
+              alert(data.error || 'Failed to retake test');
+            }
+          } catch (e) {
+            alert(`Error: ${e.message}`);
+          }
         }}
       />
     );
   }
 
-  // 5. Admin User Management View
+  // 5. Bookmarks Page
+  if (currentView === 'bookmarks') {
+    return (
+      <div style={styles.layout}>
+        {/* Top Navbar */}
+        <header style={styles.navbar}>
+          <div style={styles.navBrand} onClick={() => setCurrentView('home')}>
+            <i className="fa-solid fa-graduation-cap" style={{ fontSize: '22px', color: '#2563eb', marginRight: '10px' }}></i>
+            <span style={styles.navTitle}>SSC Mock Portal</span>
+          </div>
+          <div style={styles.navActions}>
+            <button onClick={() => setCurrentView('home')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-book" style={{ marginRight: '6px' }}></i> Test Library
+            </button>
+            <button onClick={() => setCurrentView('history')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-clock-rotate-left" style={{ marginRight: '6px' }}></i> My History
+            </button>
+            <button onClick={() => setCurrentView('analytics')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-chart-line" style={{ marginRight: '6px' }}></i> Analytics
+            </button>
+            <button onClick={logout} style={styles.logoutBtn}>
+              <i className="fa-solid fa-right-from-bracket" style={{ marginRight: '6px' }}></i> Logout
+            </button>
+          </div>
+        </header>
+        <main style={styles.main}>
+          <BookmarksPage onBackToLibrary={() => setCurrentView('home')} />
+        </main>
+      </div>
+    );
+  }
+
+  // 6. Analytics & Leaderboard View
+  if (currentView === 'analytics') {
+    return (
+      <div style={styles.layout}>
+        <header style={styles.navbar}>
+          <div style={styles.navBrand} onClick={() => setCurrentView('home')}>
+            <i className="fa-solid fa-graduation-cap" style={{ fontSize: '22px', color: '#2563eb', marginRight: '10px' }}></i>
+            <span style={styles.navTitle}>SSC Mock Portal</span>
+          </div>
+          <div style={styles.navActions}>
+            <button onClick={() => setCurrentView('home')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-book" style={{ marginRight: '6px' }}></i> Test Library
+            </button>
+            <button onClick={() => setCurrentView('history')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-clock-rotate-left" style={{ marginRight: '6px' }}></i> My History
+            </button>
+            <button onClick={() => setCurrentView('bookmarks')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-bookmark" style={{ marginRight: '6px' }}></i> Bookmarks
+            </button>
+            <button onClick={logout} style={styles.logoutBtn}>
+              <i className="fa-solid fa-right-from-bracket" style={{ marginRight: '6px' }}></i> Logout
+            </button>
+          </div>
+        </header>
+        <main style={styles.main}>
+          <AnalyticsPage onBackToLibrary={() => setCurrentView('home')} />
+        </main>
+      </div>
+    );
+  }
+
+  // 7. Admin Intelligence Dashboard View
+  if (currentView === 'admin_dashboard' && user.role === 'admin') {
+    return (
+      <div style={styles.layout}>
+        <header style={styles.navbar}>
+          <div style={styles.navBrand} onClick={() => setCurrentView('home')}>
+            <i className="fa-solid fa-graduation-cap" style={{ fontSize: '22px', color: '#2563eb', marginRight: '10px' }}></i>
+            <span style={styles.navTitle}>SSC Mock Portal</span>
+          </div>
+          <div style={styles.navActions}>
+            <button onClick={() => setCurrentView('home')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-book" style={{ marginRight: '6px' }}></i> Test Library
+            </button>
+            <button onClick={() => setCurrentView('admin_users')} style={styles.navBtnSecondary}>
+              <i className="fa-solid fa-users-gear" style={{ marginRight: '6px' }}></i> Manage Users
+            </button>
+            <button onClick={logout} style={styles.logoutBtn}>
+              <i className="fa-solid fa-right-from-bracket" style={{ marginRight: '6px' }}></i> Logout
+            </button>
+          </div>
+        </header>
+        <main style={styles.main}>
+          <AdminDashboardPage onBack={() => setCurrentView('home')} />
+        </main>
+      </div>
+    );
+  }
+
+  // 8. Admin User Management View
   if (currentView === 'admin_users' && user.role === 'admin') {
     return <AdminUsersPage onBack={() => setCurrentView('home')} />;
   }
 
-  // 6. Voluntary Password Change View
+  // 9. Voluntary Password Change View
   if (currentView === 'change_password') {
     return <ChangePasswordPage onCancel={() => setCurrentView('home')} />;
   }
@@ -173,15 +282,43 @@ function AppContent() {
             My History
           </button>
 
+          <button
+            onClick={() => setCurrentView(currentView === 'bookmarks' ? 'home' : 'bookmarks')}
+            style={currentView === 'bookmarks' ? styles.navBtn : styles.navBtnSecondary}
+            title="View Bookmarked Questions"
+          >
+            <i className="fa-solid fa-bookmark" style={{ marginRight: '6px' }}></i>
+            Bookmarks
+          </button>
+
+          <button
+            onClick={() => setCurrentView(currentView === 'analytics' ? 'home' : 'analytics')}
+            style={currentView === 'analytics' ? styles.navBtn : styles.navBtnSecondary}
+            title="Performance Analytics and Group Leaderboard"
+          >
+            <i className="fa-solid fa-chart-line" style={{ marginRight: '6px' }}></i>
+            Analytics
+          </button>
+
           {user.role === 'admin' && (
-            <button
-              onClick={() => setCurrentView(currentView === 'admin_users' ? 'home' : 'admin_users')}
-              style={styles.navBtn}
-              title="Admin User Management"
-            >
-              <i className="fa-solid fa-users-gear" style={{ marginRight: '6px' }}></i>
-              Manage Users
-            </button>
+            <>
+              <button
+                onClick={() => setCurrentView(currentView === 'admin_dashboard' ? 'home' : 'admin_dashboard')}
+                style={currentView === 'admin_dashboard' ? styles.navBtn : styles.navBtnSecondary}
+                title="Admin Intelligence Dashboard & CSV Exports"
+              >
+                <i className="fa-solid fa-gauge-high" style={{ marginRight: '6px' }}></i>
+                Admin Intel
+              </button>
+              <button
+                onClick={() => setCurrentView(currentView === 'admin_users' ? 'home' : 'admin_users')}
+                style={styles.navBtn}
+                title="Admin User Management"
+              >
+                <i className="fa-solid fa-users-gear" style={{ marginRight: '6px' }}></i>
+                Manage Users
+              </button>
+            </>
           )}
 
           <button
