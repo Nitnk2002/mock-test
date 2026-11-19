@@ -6,15 +6,17 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import LibraryPage from './pages/LibraryPage';
 import InstructionsModal from './components/InstructionsModal';
 import ExamPage from './pages/ExamPage';
+import ResultPage from './pages/ResultPage';
+import AttemptsHistoryPage from './pages/AttemptsHistoryPage';
 
 function AppContent() {
   const { user, loading, logout } = useAuth();
-  const [currentView, setCurrentView] = useState('home'); // 'home' | 'admin_users' | 'change_password' | 'exam'
+  const [currentView, setCurrentView] = useState('home'); // 'home' | 'admin_users' | 'change_password' | 'exam' | 'result' | 'history'
   const [activeTest, setActiveTest] = useState(null);
   const [activeAttemptId, setActiveAttemptId] = useState(null);
+  const [viewAttemptId, setViewAttemptId] = useState(null);
   const [activeAttemptLang, setActiveAttemptLang] = useState('en');
   const [inProgressAttempt, setInProgressAttempt] = useState(null);
-  const [submittedAttempt, setSubmittedAttempt] = useState(null);
   const [startingTest, setStartingTest] = useState(false);
 
   // Check for any active attempt on mount or returning to home
@@ -63,9 +65,10 @@ function AppContent() {
         attemptId={activeAttemptId}
         initialLang={activeAttemptLang}
         onSubmitted={(result) => {
-          setSubmittedAttempt(result);
+          const finishedId = result.attemptId || result.id || activeAttemptId;
           setActiveAttemptId(null);
-          setCurrentView('home');
+          setViewAttemptId(finishedId);
+          setCurrentView('result');
           fetchActiveAttempt();
         }}
         onExit={() => {
@@ -77,12 +80,31 @@ function AppContent() {
     );
   }
 
-  // 4. Admin User Management View
+  // 4. Scorecard & Review View
+  if (currentView === 'result' && viewAttemptId) {
+    return (
+      <ResultPage
+        attemptId={viewAttemptId}
+        onBackToLibrary={() => {
+          setViewAttemptId(null);
+          setCurrentView('home');
+          fetchActiveAttempt();
+        }}
+        onRetakeTest={() => {
+          setViewAttemptId(null);
+          setCurrentView('home');
+          fetchActiveAttempt();
+        }}
+      />
+    );
+  }
+
+  // 5. Admin User Management View
   if (currentView === 'admin_users' && user.role === 'admin') {
     return <AdminUsersPage onBack={() => setCurrentView('home')} />;
   }
 
-  // 5. Voluntary Password Change View
+  // 6. Voluntary Password Change View
   if (currentView === 'change_password') {
     return <ChangePasswordPage onCancel={() => setCurrentView('home')} />;
   }
@@ -124,7 +146,7 @@ function AppContent() {
     setCurrentView('exam');
   };
 
-  // 6. Main Authenticated Dashboard
+  // 7. Main Authenticated Dashboard (Library or History)
   return (
     <div style={styles.layout}>
       {/* Top Navigation Bar */}
@@ -141,6 +163,15 @@ function AppContent() {
               {user.role === 'admin' ? 'Admin' : 'Candidate'}
             </span>
           </div>
+
+          <button
+            onClick={() => setCurrentView(currentView === 'history' ? 'home' : 'history')}
+            style={currentView === 'history' ? styles.navBtn : styles.navBtnSecondary}
+            title="View Past Test Attempts and Results"
+          >
+            <i className="fa-solid fa-clock-rotate-left" style={{ marginRight: '6px' }}></i>
+            My History
+          </button>
 
           {user.role === 'admin' && (
             <button
@@ -175,81 +206,46 @@ function AppContent() {
 
       {/* Main Container */}
       <main style={styles.main}>
-        {/* Active Exam Resume Banner */}
-        {inProgressAttempt && (
-          <div style={styles.resumeBanner}>
-            <div style={styles.resumeInfo}>
-              <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: '24px', color: '#b45309' }}></i>
-              <div>
-                <h4 style={styles.resumeTitle}>Active Examination In Progress</h4>
-                <p style={styles.resumeDesc}>
-                  You have an unfinished attempt for <strong>{inProgressAttempt.testTitle}</strong>.
-                  {inProgressAttempt.secondsRemaining > 0 ? (
-                    <span> ({Math.ceil(inProgressAttempt.secondsRemaining / 60)} minutes remaining)</span>
-                  ) : (
-                    <span> (Time expired - click to auto-finalize)</span>
-                  )}
-                </p>
-              </div>
-            </div>
-            <button onClick={handleResumeActiveExam} style={styles.resumeBtn}>
-              <i className="fa-solid fa-play" style={{ marginRight: '6px' }}></i>
-              Resume Exam
-            </button>
-          </div>
-        )}
-
-        {/* Examination Submitted Success Modal */}
-        {submittedAttempt && (
-          <div style={styles.submissionModalOverlay}>
-            <div style={styles.submissionCard}>
-              <div style={styles.submissionIcon}>
-                <i className="fa-solid fa-circle-check" style={{ fontSize: '48px', color: '#16a34a' }}></i>
-              </div>
-              <h2 style={styles.submissionTitle}>Exam Submitted Successfully!</h2>
-              <p style={styles.submissionSubtitle}>
-                Your responses have been securely evaluated on the server.
-              </p>
-
-              <div style={styles.scoreSummaryBox}>
-                <div style={styles.scoreRow}>
-                  <span style={styles.scoreLabel}>Status:</span>
-                  <strong style={{ color: '#15803d', textTransform: 'capitalize' }}>
-                    {submittedAttempt.status?.replace('_', ' ')}
-                  </strong>
-                </div>
-                <div style={styles.scoreRow}>
-                  <span style={styles.scoreLabel}>Final Score:</span>
-                  <strong style={styles.scoreValue}>
-                    {submittedAttempt.totalScore ?? '0'} / {submittedAttempt.maxPossibleScore ?? 'N/A'}
-                  </strong>
-                </div>
-                {submittedAttempt.submittedAt && (
-                  <div style={styles.scoreRow}>
-                    <span style={styles.scoreLabel}>Submitted At:</span>
-                    <span>{new Date(submittedAttempt.submittedAt).toLocaleTimeString()}</span>
+        {currentView === 'history' ? (
+          <AttemptsHistoryPage
+            onSelectAttempt={(attId) => {
+              setViewAttemptId(attId);
+              setCurrentView('result');
+            }}
+            onBackToLibrary={() => setCurrentView('home')}
+          />
+        ) : (
+          <>
+            {/* Active Exam Resume Banner */}
+            {inProgressAttempt && (
+              <div style={styles.resumeBanner}>
+                <div style={styles.resumeInfo}>
+                  <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: '24px', color: '#b45309' }}></i>
+                  <div>
+                    <h4 style={styles.resumeTitle}>Active Examination In Progress</h4>
+                    <p style={styles.resumeDesc}>
+                      You have an unfinished attempt for <strong>{inProgressAttempt.testTitle}</strong>.
+                      {inProgressAttempt.secondsRemaining > 0 ? (
+                        <span> ({Math.ceil(inProgressAttempt.secondsRemaining / 60)} minutes remaining)</span>
+                      ) : (
+                        <span> (Time expired - click to auto-finalize)</span>
+                      )}
+                    </p>
                   </div>
-                )}
+                </div>
+                <button onClick={handleResumeActiveExam} style={styles.resumeBtn}>
+                  <i className="fa-solid fa-play" style={{ marginRight: '6px' }}></i>
+                  Resume Exam
+                </button>
               </div>
+            )}
 
-              <p style={{ fontSize: '0.825rem', color: '#6b7280', margin: '0 0 1.25rem 0' }}>
-                Full detailed analysis, solutions, and section percentiles will be available in the Phase 5 Scorecard.
-              </p>
-
-              <button
-                onClick={() => setSubmittedAttempt(null)}
-                style={styles.returnBtn}
-              >
-                Return to Test Library
-              </button>
-            </div>
-          </div>
+            <LibraryPage
+              user={user}
+              onStartTest={handleStartTestClick}
+            />
+          </>
         )}
-
-        <LibraryPage
-          user={user}
-          onStartTest={handleStartTestClick}
-        />
       </main>
 
       {/* Instructions Modal */}

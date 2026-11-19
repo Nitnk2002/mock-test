@@ -22,6 +22,13 @@ if (fs.existsSync(initMigrationPath)) {
   usersDb.exec(schemaSql);
 }
 
+// Ensure last_applied_seq exists for idempotent autosave deduplication
+try {
+  usersDb.exec(`ALTER TABLE attempt_responses ADD COLUMN last_applied_seq INTEGER DEFAULT 0;`);
+} catch (e) {
+  // Column already exists
+}
+
 // 2. Content Database (Read-Only)
 let contentDb = null;
 function getContentDb() {

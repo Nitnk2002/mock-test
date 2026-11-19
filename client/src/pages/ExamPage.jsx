@@ -24,9 +24,61 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
   // Autosave & Network State
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'offline'
-  const pendingUpdatesRef = useRef(new Map()); // Map<qIdx, { chosenOption, status, timeSpentDelta, visitCountDelta, answerChanged }>
+  const queueKey = `mock_exam_queue_${user?.id || 'anon'}_${attemptId}`;
+  const pendingUpdatesRef = useRef(new Map()); // Map<qIdx, { questionIndex, chosenOption, status, timeSpentDelta, visitCountDelta, answerChanged, seq }>
+  const seqCounterRef = useRef(0);
   const lastTickTimeRef = useRef(Date.now());
   const activeQuestionTimerRef = useRef(null);
+
+  // Persist queue to localStorage (never store correct answers)
+  const persistQueue = useCallback(() => {
+    try {
+      if (pendingUpdatesRef.current.size === 0) {
+        localStorage.removeItem(queueKey);
+      } else {
+        const safeItems = Array.from(pendingUpdatesRef.current.values()).map((u) => ({
+          questionIndex: u.questionIndex,
+          chosenOption: u.chosenOption,
+          status: u.status,
+          timeSpentDelta: u.timeSpentDelta || 0,
+          visitCountDelta: u.visitCountDelta || 0,
+          answerChanged: !!u.answerChanged,
+          seq: u.seq || 0,
+        }));
+        localStorage.setItem(queueKey, JSON.stringify(safeItems));
+      }
+    } catch (e) {
+      console.warn('Failed to persist autosave queue to localStorage:', e);
+    }
+  }, [queueKey]);
+
+  // Unified helper to queue or merge an update
+  const queueUpdate = useCallback((qIdx, patch) => {
+    const existing = pendingUpdatesRef.current.get(qIdx) || {
+      questionIndex: qIdx,
+      chosenOption: null,
+      status: 'not_visited',
+      timeSpentDelta: 0,
+      visitCountDelta: 0,
+      answerChanged: false,
+    };
+
+    const merged = {
+      ...existing,
+      ...patch,
+      questionIndex: qIdx,
+      timeSpentDelta: (existing.timeSpentDelta || 0) + (patch.timeSpentDelta || 0),
+      visitCountDelta: (existing.visitCountDelta || 0) + (patch.visitCountDelta || 0),
+      answerChanged: existing.answerChanged || !!patch.answerChanged,
+      seq: ++seqCounterRef.current,
+    };
+
+    if ('chosenOption' in patch) merged.chosenOption = patch.chosenOption;
+    if ('status' in patch) merged.status = patch.status;
+
+    pendingUpdatesRef.current.set(qIdx, merged);
+    persistQueue();
+  }, [persistQueue]);
 
   // Modals & UI
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -73,8 +125,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
             timeSpent: initialResponses[firstQIdx]?.timeSpent || 0,
             visitCount: (initialResponses[firstQIdx]?.visitCount || 0) + 1,
           };
-          pendingUpdatesRef.current.set(firstQIdx, {
-            questionIndex: firstQIdx,
+          queueUpdate(firstQIdx, {
             chosenOption: initialResponses[firstQIdx].chosenOption,
             status: 'not_answered',
             timeSpentDelta: 0,
@@ -156,29 +207,21 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       lastTickTimeRef.current = now;
 
       const qIdx = currentQuestionIdx;
-      const existing = pendingUpdatesRef.current.get(qIdx) || {
-        questionIndex: qIdx,
-        chosenOption: responses[qIdx]?.chosenOption || null,
-        status: responses[qIdx]?.status || 'not_answered',
-        timeSpentDelta: 0,
-        visitCountDelta: 0,
-      };
-
-      existing.timeSpentDelta += elapsedSeconds;
-      pendingUpdatesRef.current.set(qIdx, existing);
+      queueUpdate(qIdx, {
+        timeSpentDelta: elapsedSeconds,
+      });
     }, 1000);
 
     return () => {
       if (activeQuestionTimerRef.current) clearInterval(activeQuestionTimerRef.current);
     };
-  }, [currentQuestionIdx, responses]);
+  }, [currentQuestionIdx, queueUpdate]);
 
   // 4. Autosave Flush Function (Every 5s or on explicit action)
   const flushAutosave = useCallback(async () => {
     if (pendingUpdatesRef.current.size === 0) return;
 
     const updates = Array.from(pendingUpdatesRef.current.values());
-    pendingUpdatesRef.current.clear();
     setSaveStatus('saving');
 
     try {
@@ -193,6 +236,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
       if (res.status === 410) {
         // Time expired and auto-submitted
+        localStorage.removeItem(queueKey);
         alert('Time is up. Your examination has been automatically submitted.');
         if (onSubmitted) onSubmitted({ id: attemptId });
         return;
@@ -205,22 +249,56 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         // Re-sync local timer to authoritative server clock
         setSecondsRemaining(data.secondsRemaining);
       }
-      setSaveStatus('saved');
-    } catch (err) {
-      console.warn('Autosave offline / failed, queuing updates locally:', err);
-      // Re-queue failed updates
-      for (const u of updates) {
-        const existing = pendingUpdatesRef.current.get(u.questionIndex);
-        if (existing) {
-          existing.timeSpentDelta += u.timeSpentDelta;
-          existing.visitCountDelta += u.visitCountDelta;
-        } else {
-          pendingUpdatesRef.current.set(u.questionIndex, u);
+
+      // Deduplicate: remove items whose seq was successfully applied
+      const sentSeqMap = new Map(updates.map((u) => [u.questionIndex, u.seq]));
+      for (const [qIdx, seq] of sentSeqMap.entries()) {
+        const cur = pendingUpdatesRef.current.get(qIdx);
+        if (cur && cur.seq <= seq) {
+          pendingUpdatesRef.current.delete(qIdx);
         }
       }
+      persistQueue();
+      setSaveStatus('saved');
+    } catch (err) {
+      console.warn('Autosave offline / failed, queue retained in localStorage:', err);
+      persistQueue();
       setSaveStatus('offline');
     }
-  }, [attemptId, currentQuestionIdx, onSubmitted]);
+  }, [attemptId, currentQuestionIdx, onSubmitted, queueKey, persistQueue]);
+
+  // Restore queued updates on mount (page load) and flush immediately
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(queueKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          for (const item of parsed) {
+            if (item && item.questionIndex) {
+              pendingUpdatesRef.current.set(item.questionIndex, item);
+              if (item.seq && item.seq > seqCounterRef.current) {
+                seqCounterRef.current = item.seq;
+              }
+            }
+          }
+          flushAutosave();
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to restore autosave queue on page load:', e);
+    }
+  }, [queueKey, flushAutosave]);
+
+  // Flush autosave queue when network reconnects
+  useEffect(() => {
+    const handleOnline = () => {
+      console.log('Network online re-established, flushing autosave queue...');
+      flushAutosave();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [flushAutosave]);
 
   // Periodic 5-second autosave interval
   useEffect(() => {
@@ -257,8 +335,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
           timeSpent: 0,
           visitCount: 1,
         };
-        pendingUpdatesRef.current.set(targetIdx, {
-          questionIndex: targetIdx,
+        queueUpdate(targetIdx, {
           chosenOption: null,
           status: 'not_answered',
           timeSpentDelta: 0,
@@ -294,12 +371,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         },
       };
 
-      pendingUpdatesRef.current.set(qIdx, {
-        questionIndex: qIdx,
+      queueUpdate(qIdx, {
         chosenOption: newChosen,
         status: newStatus,
-        timeSpentDelta: 0,
-        visitCountDelta: 0,
         answerChanged: true,
       });
 
@@ -320,12 +394,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         },
       };
 
-      pendingUpdatesRef.current.set(qIdx, {
-        questionIndex: qIdx,
+      queueUpdate(qIdx, {
         chosenOption: null,
         status: 'not_answered',
-        timeSpentDelta: 0,
-        visitCountDelta: 0,
         answerChanged: true,
       });
 
@@ -346,12 +417,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       },
     }));
 
-    pendingUpdatesRef.current.set(qIdx, {
-      questionIndex: qIdx,
+    queueUpdate(qIdx, {
       chosenOption: chosen,
       status: newStatus,
-      timeSpentDelta: 0,
-      visitCountDelta: 0,
     });
 
     const nextQ = allQuestions.find((q) => q.index > qIdx);
@@ -375,12 +443,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       },
     }));
 
-    pendingUpdatesRef.current.set(qIdx, {
-      questionIndex: qIdx,
+    queueUpdate(qIdx, {
       chosenOption: chosen,
       status: newStatus,
-      timeSpentDelta: 0,
-      visitCountDelta: 0,
     });
 
     const nextQ = allQuestions.find((q) => q.index > qIdx);
@@ -402,6 +467,12 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to submit test');
+
+      // Clear localStorage queue on successful submit
+      try {
+        localStorage.removeItem(queueKey);
+        pendingUpdatesRef.current.clear();
+      } catch (e) {}
 
       if (onSubmitted) {
         onSubmitted(data);

@@ -192,6 +192,80 @@ router.post('/', (req, res) => {
 });
 
 /**
+ * GET /api/attempts
+ * List candidate's past attempts (paginated)
+ */
+router.get('/', (req, res) => {
+  const contentDb = getContentDb();
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const offset = (page - 1) * limit;
+
+  const totalRow = usersDb.prepare(`
+    SELECT COUNT(*) as count FROM attempts WHERE user_id = ?
+  `).get(req.user.id);
+  const total = totalRow ? totalRow.count : 0;
+
+  const rows = usersDb.prepare(`
+    SELECT id, test_id, test_version, mode, time_option, status,
+           started_at, submitted_at, total_score, max_possible_score,
+           correct_count, incorrect_count, unattempted_count,
+           accuracy_pct, time_taken_seconds
+    FROM attempts
+    WHERE user_id = ?
+    ORDER BY started_at DESC
+    LIMIT ? OFFSET ?
+  `).all(req.user.id, limit, offset);
+
+  const testIds = Array.from(new Set(rows.map((r) => r.test_id)));
+  const testMap = new Map();
+  if (contentDb && testIds.length > 0) {
+    const placeholders = testIds.map(() => '?').join(',');
+    const testList = contentDb.prepare(`
+      SELECT id, title, category, test_type, exam, duration_seconds
+      FROM tests
+      WHERE id IN (${placeholders})
+    `).all(...testIds);
+    for (const t of testList) {
+      testMap.set(t.id, t);
+    }
+  }
+
+  const attempts = rows.map((r) => {
+    const testInfo = testMap.get(r.test_id);
+    return {
+      id: r.id,
+      testId: r.test_id,
+      testTitle: testInfo ? testInfo.title : r.test_id,
+      category: testInfo ? testInfo.category : 'General',
+      testType: testInfo ? testInfo.test_type : null,
+      exam: testInfo ? testInfo.exam : null,
+      mode: r.mode,
+      status: r.status,
+      startedAt: r.started_at,
+      submittedAt: r.submitted_at,
+      totalScore: r.total_score,
+      maxPossibleScore: r.max_possible_score,
+      correctCount: r.correct_count,
+      incorrectCount: r.incorrect_count,
+      unattemptedCount: r.unattempted_count,
+      accuracyPct: r.accuracy_pct,
+      timeTakenSeconds: r.time_taken_seconds,
+    };
+  });
+
+  res.json({
+    attempts,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit) || 1,
+    },
+  });
+});
+
+/**
  * GET /api/attempts/:id
  * Retrieve attempt metadata, saved responses, and remaining time
  */
@@ -381,13 +455,26 @@ router.put('/:id/responses', (req, res) => {
 
   const validStatuses = new Set(['not_visited', 'not_answered', 'answered', 'marked', 'answered_marked']);
 
-  const updateStmt = usersDb.prepare(`
+  const checkSeqStmt = usersDb.prepare(`
+    SELECT last_applied_seq FROM attempt_responses
+    WHERE attempt_id = ? AND question_index = ?
+  `);
+
+  const updateFullStmt = usersDb.prepare(`
     UPDATE attempt_responses
     SET chosen_option = ?,
         status = ?,
         time_spent_seconds = time_spent_seconds + ?,
         visit_count = visit_count + ?,
-        answer_changes = answer_changes + ?
+        answer_changes = answer_changes + ?,
+        last_applied_seq = MAX(COALESCE(last_applied_seq, 0), ?)
+    WHERE attempt_id = ? AND question_index = ?
+  `);
+
+  const updateStateOnlyStmt = usersDb.prepare(`
+    UPDATE attempt_responses
+    SET chosen_option = ?,
+        status = ?
     WHERE attempt_id = ? AND question_index = ?
   `);
 
@@ -401,8 +488,15 @@ router.put('/:id/responses', (req, res) => {
       const timeDelta = Math.max(0, Number(r.timeSpentDelta) || 0);
       const visitDelta = Math.max(0, Number(r.visitCountDelta) || 0);
       const answerChangeDelta = r.answerChanged ? 1 : 0;
+      const clientSeq = Number(r.seq || 0);
 
-      updateStmt.run(chosen, status, timeDelta, visitDelta, answerChangeDelta, attemptId, qIdx);
+      const existing = checkSeqStmt.get(attemptId, qIdx);
+      if (clientSeq > 0 && existing && existing.last_applied_seq >= clientSeq) {
+        // Retried packet: state is updated idempotently, but deltas are NOT double-counted
+        updateStateOnlyStmt.run(chosen, status, attemptId, qIdx);
+      } else {
+        updateFullStmt.run(chosen, status, timeDelta, visitDelta, answerChangeDelta, clientSeq, attemptId, qIdx);
+      }
     }
 
     const nowIso = new Date().toISOString();
@@ -461,6 +555,261 @@ router.post('/:id/submit', (req, res) => {
     submittedAt: scoredAttempt.submitted_at,
     totalScore: scoredAttempt.total_score,
     maxPossibleScore: scoredAttempt.max_possible_score,
+  });
+});
+
+/**
+ * GET /api/attempts/:id/result
+ * Scorecard and breakdown. Accessible only to owner, and only when submitted/auto-submitted.
+ */
+router.get('/:id/result', (req, res) => {
+  const attemptId = Number(req.params.id);
+  const contentDb = getContentDb();
+
+  const attempt = usersDb.prepare('SELECT * FROM attempts WHERE id = ?').get(attemptId);
+  if (!attempt) {
+    return res.status(404).json({ error: 'Attempt not found' });
+  }
+
+  // 1. Strict ownership check
+  if (attempt.user_id !== req.user.id) {
+    return res.status(403).json({ error: 'Access denied to this attempt result' });
+  }
+
+  // 2. State check: must be submitted or auto-submitted
+  if (attempt.status !== 'submitted' && attempt.status !== 'auto_submitted') {
+    return res.status(409).json({ error: 'Attempt is still in progress. Result is not available until submitted.' });
+  }
+
+  const test = contentDb ? contentDb.prepare(`
+    SELECT title, category, test_type, exam, tier, duration_seconds,
+           playable_questions, playable_marks, sections_source
+    FROM tests WHERE id = ?
+  `).get(attempt.test_id) : null;
+
+  // Section scores
+  const sectionScores = usersDb.prepare(`
+    SELECT section_name, correct, incorrect, unattempted, score, time_spent_seconds, is_qualifying
+    FROM attempt_section_scores
+    WHERE attempt_id = ?
+    ORDER BY is_qualifying ASC, section_name ASC
+  `).all(attemptId);
+
+  const sections = sectionScores.map((s) => {
+    const attempted = (s.correct || 0) + (s.incorrect || 0);
+    const totalQ = attempted + (s.unattempted || 0);
+    return {
+      name: s.section_name,
+      correct: s.correct || 0,
+      incorrect: s.incorrect || 0,
+      unattempted: s.unattempted || 0,
+      totalQuestions: totalQ,
+      score: s.score || 0,
+      timeSpentSeconds: s.time_spent_seconds || 0,
+      accuracyPct: attempted > 0 ? Number(((s.correct / attempted) * 100).toFixed(1)) : 0,
+      attemptRatePct: totalQ > 0 ? Number(((attempted / totalQ) * 100).toFixed(1)) : 0,
+      isQualifying: Boolean(s.is_qualifying),
+    };
+  });
+
+  // Group benchmark: aggregate across all submitted attempts for this test in users.db
+  const benchmark = usersDb.prepare(`
+    SELECT COUNT(*) as totalAttempts,
+           AVG(total_score) as avgScore,
+           MAX(total_score) as maxScore
+    FROM attempts
+    WHERE test_id = ? AND status IN ('submitted', 'auto_submitted')
+  `).get(attempt.test_id);
+
+  const allScores = usersDb.prepare(`
+    SELECT total_score FROM attempts
+    WHERE test_id = ? AND status IN ('submitted', 'auto_submitted')
+    ORDER BY total_score ASC
+  `).all(attempt.test_id);
+
+  let percentileRank = 100;
+  if (allScores.length > 1) {
+    const belowCount = allScores.filter((s) => s.total_score < attempt.total_score).length;
+    percentileRank = Number(((belowCount / (allScores.length - 1)) * 100).toFixed(1));
+  }
+
+  const attemptedCount = (attempt.correct_count || 0) + (attempt.incorrect_count || 0);
+  const totalPlayable = attemptedCount + (attempt.unattempted_count || 0);
+  const accuracy = attemptedCount > 0 ? Number(((attempt.correct_count / attemptedCount) * 100).toFixed(1)) : 0;
+  const attemptRate = totalPlayable > 0 ? Number(((attemptedCount / totalPlayable) * 100).toFixed(1)) : 0;
+
+  res.json({
+    attemptId: attempt.id,
+    testId: attempt.test_id,
+    testTitle: test ? test.title : attempt.test_id,
+    category: test ? test.category : 'General',
+    testType: test ? test.test_type : null,
+    status: attempt.status,
+    startedAt: attempt.started_at,
+    submittedAt: attempt.submitted_at,
+    totalScore: attempt.total_score,
+    maxMarks: attempt.max_possible_score,
+    qualifyingScore: attempt.qualifying_score,
+    correctCount: attempt.correct_count || 0,
+    incorrectCount: attempt.incorrect_count || 0,
+    unattemptedCount: attempt.unattempted_count || 0,
+    attemptedCount,
+    playableQuestions: totalPlayable,
+    accuracy,
+    attemptRate,
+    positiveMarks: attempt.positive_marks || 0,
+    negativeMarksLost: attempt.negative_marks_total || 0,
+    totalTimeUsed: attempt.time_taken_seconds || 0,
+    sections,
+    benchmark: {
+      totalAttempts: benchmark?.totalAttempts || 1,
+      averageScore: benchmark?.avgScore ? Number(benchmark.avgScore.toFixed(2)) : attempt.total_score,
+      highestScore: benchmark?.maxScore ?? attempt.total_score,
+      percentileRank,
+    },
+  });
+});
+
+/**
+ * GET /api/attempts/:id/review
+ * Paginated question review with answer keys and solutions.
+ * Accessible only after submission.
+ */
+router.get('/:id/review', (req, res) => {
+  const attemptId = Number(req.params.id);
+  const contentDb = getContentDb();
+
+  const attempt = usersDb.prepare('SELECT * FROM attempts WHERE id = ?').get(attemptId);
+  if (!attempt) {
+    return res.status(404).json({ error: 'Attempt not found' });
+  }
+
+  // 1. Strict ownership check
+  if (attempt.user_id !== req.user.id) {
+    return res.status(403).json({ error: 'Access denied to review this attempt' });
+  }
+
+  // 2. Submission check: strictly forbidden during exam
+  if (attempt.status !== 'submitted' && attempt.status !== 'auto_submitted') {
+    return res.status(409).json({ error: 'Exam is in progress. Review with solutions is only available after submission.' });
+  }
+
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const filter = (req.query.filter || 'all').toLowerCase(); // 'all' | 'correct' | 'wrong' | 'skipped' | 'marked'
+  const sectionFilter = req.query.section || '';
+
+  // Student responses from users.db
+  const responses = usersDb.prepare(`
+    SELECT question_index, chosen_option, is_correct, status, time_spent_seconds, visit_count, section_name
+    FROM attempt_responses
+    WHERE attempt_id = ?
+  `).all(attemptId);
+
+  const responseMap = new Map();
+  for (const r of responses) {
+    responseMap.set(r.question_index, r);
+  }
+
+  // Ground truth questions from content.db
+  const playableIndices = JSON.parse(attempt.question_set_json || '[]');
+  const playableSet = new Set(playableIndices);
+
+  const rawQuestions = contentDb.prepare(`
+    SELECT question_index, section_name, marks, negative_marks, is_qualifying,
+           question_en, question_hi, options_json, correct_option_id, no_key,
+           media_missing, solution_html, subject, topic
+    FROM questions
+    WHERE test_id = ? AND test_version = ?
+    ORDER BY question_index ASC
+  `).all(attempt.test_id, attempt.test_version);
+
+  // Compute filter counts across all playable questions
+  let countCorrect = 0;
+  let countWrong = 0;
+  let countSkipped = 0;
+  let countMarked = 0;
+
+  const combinedQuestions = [];
+
+  for (const q of rawQuestions) {
+    if (!playableSet.has(q.question_index)) continue;
+
+    const resp = responseMap.get(q.question_index);
+    const chosenOption = resp ? resp.chosen_option : null;
+    const isCorrect = resp ? resp.is_correct : null;
+    const respStatus = resp ? resp.status : 'not_visited';
+    const isMarked = respStatus === 'marked' || respStatus === 'answered_marked';
+
+    if (isCorrect === 1) countCorrect++;
+    else if (isCorrect === 0) countWrong++;
+    else countSkipped++;
+
+    if (isMarked) countMarked++;
+
+    // Check filter match
+    if (filter === 'correct' && isCorrect !== 1) continue;
+    if (filter === 'wrong' && isCorrect !== 0) continue;
+    if (filter === 'skipped' && (isCorrect !== null || chosenOption !== null)) continue;
+    if (filter === 'marked' && !isMarked) continue;
+
+    const secName = q.section_name || 'General';
+    if (sectionFilter && secName.toLowerCase() !== sectionFilter.toLowerCase()) {
+      continue;
+    }
+
+    let parsedOptions = [];
+    try {
+      parsedOptions = JSON.parse(q.options_json || '[]');
+    } catch {
+      parsedOptions = [];
+    }
+
+    combinedQuestions.push({
+      index: q.question_index,
+      sectionName: secName,
+      marks: Number(q.marks) || 0,
+      negativeMarks: Number(q.negative_marks) || 0,
+      isQualifying: Boolean(q.is_qualifying),
+      questionEn: q.question_en || '',
+      questionHi: q.question_hi || '',
+      options: parsedOptions.map((opt) => ({
+        id: opt.id,
+        textEn: opt.text_en || opt.text || '',
+        textHi: opt.text_hi || '',
+      })),
+      userSelectedOption: chosenOption,
+      correctOptionId: q.correct_option_id !== null ? Number(q.correct_option_id) : null,
+      isCorrect,
+      status: respStatus,
+      timeSpentSeconds: resp ? resp.time_spent_seconds : 0,
+      visitCount: resp ? resp.visit_count : 0,
+      solutionHtml: q.solution_html || '',
+      noKey: Boolean(q.no_key),
+      subject: q.subject,
+      topic: q.topic,
+    });
+  }
+
+  const total = combinedQuestions.length;
+  const offset = (page - 1) * limit;
+  const paginated = combinedQuestions.slice(offset, offset + limit);
+
+  res.json({
+    attemptId: attempt.id,
+    testId: attempt.test_id,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit) || 1,
+    summary: {
+      total: playableIndices.length,
+      correct: countCorrect,
+      wrong: countWrong,
+      skipped: countSkipped,
+      marked: countMarked,
+    },
+    questions: paginated,
   });
 });
 

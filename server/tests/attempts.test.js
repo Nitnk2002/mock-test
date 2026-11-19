@@ -415,3 +415,146 @@ test('8. Concurrency Test: 7 Simulated Users Answering & Autosaving Simultaneous
     assert.strictEqual(savedResponses.count, 10, `User ${u + 1} should have exactly 10 answered questions`);
   }
 });
+
+test('9. Sequence Number Deduplication (Retried Deltas Stay Idempotent)', async () => {
+  // Start fresh attempt for User A
+  const startRes = await makeRequest('/api/attempts', {
+    method: 'POST',
+    cookie: userACookie,
+    body: { testId: sampleTestId },
+  });
+  const attemptId = startRes.data.attemptId;
+
+  // First request: seq = 101, timeSpentDelta = 15, visitCountDelta = 2, chosenOption = 3
+  const res1 = await makeRequest(`/api/attempts/${attemptId}/responses`, {
+    method: 'PUT',
+    cookie: userACookie,
+    body: {
+      responses: [
+        { questionIndex: 1, chosenOption: 3, status: 'answered', timeSpentDelta: 15, visitCountDelta: 2, seq: 101 },
+      ],
+      currentQuestionIdx: 1,
+    },
+  });
+  assert.strictEqual(res1.status, 200);
+
+  const row1 = usersDb.prepare('SELECT chosen_option, status, time_spent_seconds, visit_count, last_applied_seq FROM attempt_responses WHERE attempt_id = ? AND question_index = 1').get(attemptId);
+  assert.strictEqual(row1.chosen_option, 3);
+  assert.strictEqual(row1.status, 'answered');
+  assert.strictEqual(row1.time_spent_seconds, 15);
+  assert.strictEqual(row1.visit_count, 2);
+  assert.strictEqual(row1.last_applied_seq, 101);
+
+  // Network retry of the EXACT SAME PACKET: seq = 101, timeSpentDelta = 15, visitCountDelta = 2, chosenOption = 3
+  const resRetry = await makeRequest(`/api/attempts/${attemptId}/responses`, {
+    method: 'PUT',
+    cookie: userACookie,
+    body: {
+      responses: [
+        { questionIndex: 1, chosenOption: 3, status: 'answered', timeSpentDelta: 15, visitCountDelta: 2, seq: 101 },
+      ],
+      currentQuestionIdx: 1,
+    },
+  });
+  assert.strictEqual(resRetry.status, 200);
+
+  const rowRetry = usersDb.prepare('SELECT chosen_option, status, time_spent_seconds, visit_count, last_applied_seq FROM attempt_responses WHERE attempt_id = ? AND question_index = 1').get(attemptId);
+  // Time and visit count MUST NOT be incremented again!
+  assert.strictEqual(rowRetry.time_spent_seconds, 15, 'Retried packet must not double-count time_spent_seconds');
+  assert.strictEqual(rowRetry.visit_count, 2, 'Retried packet must not double-count visit_count');
+  assert.strictEqual(rowRetry.last_applied_seq, 101);
+
+  // Newer packet: seq = 102, timeSpentDelta = 5, visitCountDelta = 1, chosenOption = 4
+  const resNew = await makeRequest(`/api/attempts/${attemptId}/responses`, {
+    method: 'PUT',
+    cookie: userACookie,
+    body: {
+      responses: [
+        { questionIndex: 1, chosenOption: 4, status: 'answered', timeSpentDelta: 5, visitCountDelta: 1, seq: 102 },
+      ],
+      currentQuestionIdx: 1,
+    },
+  });
+  assert.strictEqual(resNew.status, 200);
+
+  const rowNew = usersDb.prepare('SELECT chosen_option, status, time_spent_seconds, visit_count, last_applied_seq FROM attempt_responses WHERE attempt_id = ? AND question_index = 1').get(attemptId);
+  assert.strictEqual(rowNew.chosen_option, 4);
+  assert.strictEqual(rowNew.time_spent_seconds, 20, 'New packet with seq=102 must increment time_spent_seconds to 20');
+  assert.strictEqual(rowNew.visit_count, 3, 'New packet with seq=102 must increment visit_count to 3');
+  assert.strictEqual(rowNew.last_applied_seq, 102);
+});
+
+test('10. Autosave Latency Benchmark on 7 Concurrent Users (p50 / p95)', async () => {
+  // Setup 7 users
+  const cookies = [];
+  const attemptIds = [];
+  for (let i = 1; i <= 7; i++) {
+    const uName = `benchmark_user_${i}`;
+    const hash = await hashPassword('BenchPass123!');
+    usersDb.prepare(`
+      INSERT INTO users (username, password_hash, display_name, role, must_change_password, is_active, failed_login_count, created_at, updated_at)
+      VALUES (?, ?, ?, 'member', 0, 1, 0, datetime('now'), datetime('now'))
+    `).run(uName, hash, `Bench User ${i}`);
+
+    const loginRes = await makeRequest('/api/auth/login', {
+      method: 'POST',
+      body: { username: uName, password: 'BenchPass123!' },
+    });
+    cookies.push(extractCookie(loginRes.setCookie));
+
+    const startRes = await makeRequest('/api/attempts', {
+      method: 'POST',
+      cookie: cookies[cookies.length - 1],
+      body: { testId: sampleTestId },
+    });
+    attemptIds.push(startRes.data.attemptId);
+  }
+
+  // Fire 15 autosaves per user in parallel waves (105 total calls)
+  const latencies = [];
+  const waves = 15;
+
+  for (let w = 1; w <= waves; w++) {
+    const wavePromises = [];
+    for (let u = 0; u < 7; u++) {
+      const cookie = cookies[u];
+      const attemptId = attemptIds[u];
+      const qIdx = (w % 20) + 1;
+      const seq = w;
+
+      const p = (async () => {
+        const start = performance.now();
+        const res = await makeRequest(`/api/attempts/${attemptId}/responses`, {
+          method: 'PUT',
+          cookie,
+          body: {
+            responses: [
+              { questionIndex: qIdx, chosenOption: (qIdx % 4) + 1, status: 'answered', timeSpentDelta: 5, visitCountDelta: 1, seq },
+            ],
+            currentQuestionIdx: qIdx,
+          },
+        });
+        const duration = performance.now() - start;
+        assert.strictEqual(res.status, 200);
+        return duration;
+      })();
+      wavePromises.push(p);
+    }
+    const waveResults = await Promise.all(wavePromises);
+    latencies.push(...waveResults);
+  }
+
+  latencies.sort((a, b) => a - b);
+  const p50 = latencies[Math.floor(latencies.length * 0.50)];
+  const p95 = latencies[Math.floor(latencies.length * 0.95)];
+  const max = latencies[latencies.length - 1];
+
+  console.log(`\n--- 7-USER AUTOSAVE LATENCY REPORT (Total calls: ${latencies.length}) ---`);
+  console.log(`p50 latency: ${p50.toFixed(2)} ms`);
+  console.log(`p95 latency: ${p95.toFixed(2)} ms`);
+  console.log(`Max latency: ${max.toFixed(2)} ms`);
+  console.log('----------------------------------------------------------\n');
+
+  assert.ok(p50 < 50, `p50 latency should be well under 50ms, got ${p50.toFixed(2)}ms`);
+  assert.ok(p95 < 100, `p95 latency should be well under 100ms, got ${p95.toFixed(2)}ms`);
+});
