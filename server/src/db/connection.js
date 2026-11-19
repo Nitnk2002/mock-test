@@ -4,21 +4,22 @@ const path = require('path');
 const config = require('../config');
 
 // Ensure database directory exists
-const appDbDir = path.dirname(config.APP_DB_PATH);
-if (!fs.existsSync(appDbDir)) {
-  fs.mkdirSync(appDbDir, { recursive: true });
+const usersDbDir = path.dirname(config.USERS_DB_PATH);
+if (!fs.existsSync(usersDbDir)) {
+  fs.mkdirSync(usersDbDir, { recursive: true });
 }
 
-// 1. App Database (Read/Write, WAL mode, foreign keys enforced)
-const appDb = new Database(config.APP_DB_PATH);
-appDb.pragma('journal_mode = WAL');
-appDb.pragma('foreign_keys = ON');
+// 1. Users Database (Read/Write, WAL mode, foreign keys enforced)
+// Holds all user accounts, sessions, attempts, and responses in a dedicated database
+const usersDb = new Database(config.USERS_DB_PATH);
+usersDb.pragma('journal_mode = WAL');
+usersDb.pragma('foreign_keys = ON');
 
 // Initialize schema on first run
 const initMigrationPath = path.join(__dirname, 'migrations', '001_initial.sql');
 if (fs.existsSync(initMigrationPath)) {
   const schemaSql = fs.readFileSync(initMigrationPath, 'utf-8');
-  appDb.exec(schemaSql);
+  usersDb.exec(schemaSql);
 }
 
 // 2. Content Database (Read-Only)
@@ -35,6 +36,7 @@ function getContentDb() {
 }
 
 module.exports = {
-  appDb,
+  usersDb,
+  appDb: usersDb, // Alias for backward compatibility
   getContentDb,
 };

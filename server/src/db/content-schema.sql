@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS tests (
 CREATE INDEX IF NOT EXISTS idx_tests_current ON tests (id) WHERE is_current = 1;
 CREATE INDEX IF NOT EXISTS idx_tests_category ON tests (category);
 CREATE INDEX IF NOT EXISTS idx_tests_test_type ON tests (test_type);
+CREATE INDEX IF NOT EXISTS idx_tests_hidden ON tests (is_hidden);
+CREATE INDEX IF NOT EXISTS idx_tests_subject ON tests (subject);
 
 CREATE TABLE IF NOT EXISTS test_sections (
   test_id TEXT NOT NULL,

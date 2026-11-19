@@ -81,7 +81,28 @@ Open your browser to: `http://localhost:8000`
 
 ---
 
-## Deployment to Vercel
+## Production Security & User Management
+
+### 1. Production Startup Checks
+When running in production (`NODE_ENV=production`), the server enforces strict security validations and will refuse to start if:
+- `ADMIN_PASSWORD` is unset, empty, or set to a default value (`Admin@123`, `admin123`, etc.).
+- Cookies are transmitted over non-HTTPS connections (`Secure` flag is enforced automatically in production).
+
+To start in production:
+```bash
+export NODE_ENV=production
+export ADMIN_PASSWORD=<your-strong-unique-password>
+export SESSION_SECRET=$(openssl rand -hex 32)
+node server/src/index.js
+```
+
+### 2. User Accounts & Placeholder Account Policy
+> **IMPORTANT: Delete Placeholder Accounts Before Production**
+> - Running `node server/src/db/seed.js --with-members` is intended **strictly for local development and testing**.
+> - **Never run `--with-members` in production.**
+> - In production, initialize only the admin account using `ADMIN_PASSWORD`, and create all candidate accounts individually via the Admin Console (`/api/admin/users`).
+> - If any placeholder accounts (`student1`–`student6`) exist in `users.db`, delete them from the Admin Console before opening the platform to candidates.
+
 
 ### Step 1: Initialize Git and Create a Private GitHub Repository
 ```bash

@@ -1,0 +1,388 @@
+const express = require('express');
+const { getContentDb, usersDb } = require('../db/connection');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
+
+const router = express.Router();
+
+// Require login for accessing mock tests
+router.use(requireAuth);
+
+/**
+ * Helper to fetch all test overrides from users.db (is_hidden, custom duration)
+ */
+function getTestOverridesMap() {
+  const rows = usersDb.prepare('SELECT test_id, is_hidden, duration_seconds FROM test_overrides').all();
+  const map = new Map();
+  for (const r of rows) {
+    map.set(r.test_id, r);
+  }
+  return map;
+}
+
+/**
+ * Helper to get user's attempt history by test_id
+ */
+function getUserAttemptsMap(userId) {
+  const rows = usersDb.prepare(`
+    SELECT test_id,
+           MAX(total_score) as best_score,
+           MAX(max_possible_score) as max_possible_score,
+           COUNT(*) as attempt_count,
+           MAX(submitted_at) as last_attempted_at
+    FROM attempts
+    WHERE user_id = ? AND status IN ('submitted', 'auto_submitted')
+    GROUP BY test_id
+  `).all(userId);
+
+  const map = new Map();
+  for (const r of rows) {
+    map.set(r.test_id, r);
+  }
+  return map;
+}
+
+/**
+ * GET /api/tests
+ * Paginated, filtered list of mock test metadata
+ */
+router.get('/', (req, res) => {
+  const startTime = process.hrtime.bigint();
+  const contentDb = getContentDb();
+  if (!contentDb) {
+    return res.status(503).json({ error: 'Content database unavailable' });
+  }
+
+  const {
+    page = 1,
+    limit = 24,
+    category,
+    test_type,
+    type, // alias for test_type
+    language,
+    subject,
+    search,
+    attempted, // 'all' | 'true' | 'false' (not attempted yet)
+    hidden,    // 'false' (default) | 'true' | 'all' (admin only)
+    sort = 'newest',
+  } = req.query;
+
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 24));
+  const offset = (pageNum - 1) * pageSize;
+
+  const overridesMap = getTestOverridesMap();
+  const userAttemptsMap = getUserAttemptsMap(req.user.id);
+  const isAdmin = req.user.role === 'admin';
+
+  // Build WHERE conditions
+  const conditions = ['is_current = 1'];
+  const params = [];
+
+  // Filter: Category
+  if (category && typeof category === 'string' && category.trim()) {
+    conditions.push('category = ?');
+    params.push(category.trim());
+  }
+
+  // Filter: Test Type
+  const targetType = (test_type || type || '').trim();
+  if (targetType) {
+    conditions.push('test_type = ?');
+    params.push(targetType);
+  }
+
+  // Filter: Subject
+  if (subject && typeof subject === 'string' && subject.trim()) {
+    conditions.push('subject = ?');
+    params.push(subject.trim());
+  }
+
+  // Filter: Language
+  if (language && typeof language === 'string' && language.trim()) {
+    const lang = language.trim().toLowerCase();
+    if (lang === 'bilingual') {
+      conditions.push("(languages LIKE '%en%' AND languages LIKE '%hi%')");
+    } else {
+      conditions.push('(language = ? OR languages LIKE ?)');
+      params.push(lang, `%${lang}%`);
+    }
+  }
+
+  // Filter: Search across id, title, exam, topic
+  if (search && typeof search === 'string' && search.trim()) {
+    const s = `%${search.trim()}%`;
+    conditions.push('(id LIKE ? OR title LIKE ? OR exam LIKE ? OR topic LIKE ?)');
+    params.push(s, s, s, s);
+  }
+
+  // Filter: Attempted ("not attempted yet")
+  if (attempted === 'false') {
+    // Only tests user has NOT attempted
+    const attemptedIds = Array.from(userAttemptsMap.keys());
+    if (attemptedIds.length > 0) {
+      // Use parameterized NOT IN
+      const placeholders = attemptedIds.map(() => '?').join(',');
+      conditions.push(`id NOT IN (${placeholders})`);
+      params.push(...attemptedIds);
+    }
+  } else if (attempted === 'true') {
+    // Only tests user HAS attempted
+    const attemptedIds = Array.from(userAttemptsMap.keys());
+    if (attemptedIds.length === 0) {
+      return res.json({
+        tests: [],
+        pagination: { page: pageNum, limit: pageSize, total: 0, totalPages: 0 },
+        queryTimeMs: 0.1,
+      });
+    }
+    const placeholders = attemptedIds.map(() => '?').join(',');
+    conditions.push(`id IN (${placeholders})`);
+    params.push(...attemptedIds);
+  }
+
+  // Handle Hidden Tests (Admins see all with toggle; students NEVER see hidden tests)
+  // Check override unhides / hides
+  const unhiddenByAdmin = [];
+  const hiddenByAdmin = [];
+  for (const [tId, ov] of overridesMap.entries()) {
+    if (ov.is_hidden === 0) unhiddenByAdmin.push(tId);
+    if (ov.is_hidden === 1) hiddenByAdmin.push(tId);
+  }
+
+  if (hidden === 'true' && !isAdmin) {
+    // Non-admins have zero hidden tests accessible
+    conditions.push('1 = 0');
+  } else if (!isAdmin || hidden === 'false' || !hidden) {
+    // Standard student view: is_hidden = 0 in content.db EXCEPT those hidden by override,
+    // PLUS any unhidden by override
+    let hiddenClause = 'is_hidden = 0';
+    if (hiddenByAdmin.length > 0) {
+      hiddenClause += ` AND id NOT IN (${hiddenByAdmin.map(() => '?').join(',')})`;
+      params.push(...hiddenByAdmin);
+    }
+    if (unhiddenByAdmin.length > 0) {
+      hiddenClause = `(${hiddenClause} OR id IN (${unhiddenByAdmin.map(() => '?').join(',')}))`;
+      params.push(...unhiddenByAdmin);
+    }
+    conditions.push(hiddenClause);
+  } else if (isAdmin && hidden === 'true') {
+    // Admin specifically requesting hidden tests
+    let hiddenClause = 'is_hidden = 1';
+    if (unhiddenByAdmin.length > 0) {
+      hiddenClause += ` AND id NOT IN (${unhiddenByAdmin.map(() => '?').join(',')})`;
+      params.push(...unhiddenByAdmin);
+    }
+    if (hiddenByAdmin.length > 0) {
+      hiddenClause = `(${hiddenClause} OR id IN (${hiddenByAdmin.map(() => '?').join(',')}))`;
+      params.push(...hiddenByAdmin);
+    }
+    conditions.push(hiddenClause);
+  }
+  // If isAdmin && hidden === 'all', no hidden filter applied (all shown)
+
+  const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  // Count total matching tests for pagination
+  const countStmt = contentDb.prepare(`SELECT COUNT(*) as count FROM tests ${whereSql}`);
+  const total = countStmt.get(...params).count;
+
+  // Sorting
+  let orderSql = 'ORDER BY created_at DESC, id DESC';
+  if (sort === 'title') {
+    orderSql = 'ORDER BY title ASC';
+  } else if (sort === 'most_questions') {
+    orderSql = 'ORDER BY playable_questions DESC, id DESC';
+  }
+
+  // Fetch paginated slice (NO questions table loaded!)
+  const selectSql = `
+    SELECT id, version, title, category, test_type, subject, topic, exam, tier,
+           series, mock_number, language, languages, template_cluster,
+           total_questions, playable_questions, playable_marks, total_marks,
+           is_hidden, marks_per_question, negative_marks_per_question,
+           duration_seconds, original_duration_seconds, duration_source,
+           has_external_images, has_mathjax, has_sections, sections_source, created_at
+    FROM tests
+    ${whereSql}
+    ${orderSql}
+    LIMIT ? OFFSET ?
+  `;
+
+  const rows = contentDb.prepare(selectSql).all(...params, pageSize, offset);
+
+  // Transform and decorate rows with badges, overrides, and user attempt status
+  const tests = rows.map((t) => {
+    // Apply admin overrides if any
+    const ov = overridesMap.get(t.id);
+    const effectiveIsHidden = ov && ov.is_hidden !== null ? ov.is_hidden : t.is_hidden;
+    const effectiveDuration = ov && ov.duration_seconds !== null ? ov.duration_seconds : t.duration_seconds;
+
+    // Badges
+    const missingCount = t.total_questions - t.playable_questions;
+    const missingPct = t.total_questions > 0 ? (missingCount / t.total_questions) * 100 : 0;
+    const hasMissingImagesBadge = missingPct > 10;
+    const hasEstimatedTimeBadge = t.duration_source === 'estimated';
+
+    // User attempt history
+    const userAttempt = userAttemptsMap.get(t.id);
+    const isAttempted = Boolean(userAttempt);
+
+    return {
+      id: t.id,
+      version: t.version,
+      title: t.title,
+      category: t.category,
+      testType: t.test_type,
+      subject: t.subject || 'Uncategorized',
+      topic: t.topic,
+      exam: t.exam,
+      tier: t.tier,
+      language: t.language,
+      languages: t.languages,
+      // Playable numbers
+      playableQuestions: t.playable_questions,
+      playableMarks: t.playable_marks,
+      durationSeconds: effectiveDuration,
+      durationSource: t.duration_source,
+      sectionsSource: t.sections_source,
+      hasSections: Boolean(t.has_sections),
+      hasMathjax: Boolean(t.has_mathjax),
+      isHidden: Boolean(effectiveIsHidden),
+      // Computed badges
+      badges: {
+        missingImages: hasMissingImagesBadge,
+        missingQuestionsCount: missingCount,
+        missingPercentage: Math.round(missingPct),
+        estimatedTime: hasEstimatedTimeBadge,
+        attempted: isAttempted,
+      },
+      // Attempt details for current user
+      attempt: isAttempted
+        ? {
+            bestScore: userAttempt.best_score,
+            maxMarks: userAttempt.max_possible_score || t.playable_marks,
+            scorePct: userAttempt.max_possible_score > 0
+              ? Math.round((userAttempt.best_score / userAttempt.max_possible_score) * 100)
+              : 0,
+            attemptCount: userAttempt.attempt_count,
+            lastAttemptedAt: userAttempt.last_attempted_at,
+          }
+        : null,
+    };
+  });
+
+  const endTime = process.hrtime.bigint();
+  const queryTimeMs = Number(endTime - startTime) / 1e6;
+
+  res.json({
+    tests,
+    pagination: {
+      page: pageNum,
+      limit: pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+    },
+    queryTimeMs: Number(queryTimeMs.toFixed(2)),
+  });
+});
+
+/**
+ * GET /api/tests/filters
+ * Returns distinct categories, subjects, and types for filter dropdowns
+ */
+router.get('/filters', (req, res) => {
+  const contentDb = getContentDb();
+  if (!contentDb) {
+    return res.status(503).json({ error: 'Content database unavailable' });
+  }
+
+  const categories = contentDb.prepare(`
+    SELECT category, COUNT(*) as count
+    FROM tests
+    WHERE is_current = 1 AND is_hidden = 0
+    GROUP BY category
+    ORDER BY count DESC
+  `).all();
+
+  const testTypes = contentDb.prepare(`
+    SELECT test_type, COUNT(*) as count
+    FROM tests
+    WHERE is_current = 1 AND is_hidden = 0
+    GROUP BY test_type
+    ORDER BY count DESC
+  `).all();
+
+  const subjects = contentDb.prepare(`
+    SELECT DISTINCT subject
+    FROM tests
+    WHERE is_current = 1 AND is_hidden = 0 AND subject IS NOT NULL
+    ORDER BY subject ASC
+  `).all().map((r) => r.subject);
+
+  res.json({
+    categories,
+    testTypes,
+    subjects,
+  });
+});
+
+/**
+ * PATCH /api/tests/:id/visibility (Admin only)
+ * Toggle test visibility (Unhide / Hide) via test_overrides in users.db
+ */
+router.patch('/:id/visibility', requireAdmin, (req, res) => {
+  const testId = req.params.id;
+  const { isHidden } = req.body || {};
+
+  if (typeof isHidden !== 'boolean' && typeof isHidden !== 'number') {
+    return res.status(400).json({ error: 'isHidden (boolean) is required' });
+  }
+
+  const hiddenVal = isHidden ? 1 : 0;
+  const now = new Date().toISOString();
+
+  usersDb.prepare(`
+    INSERT INTO test_overrides (test_id, is_hidden, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(test_id) DO UPDATE SET
+      is_hidden = excluded.is_hidden,
+      updated_at = excluded.updated_at
+  `).run(testId, hiddenVal, now);
+
+  res.json({
+    message: `Test '${testId}' is now ${hiddenVal ? 'hidden' : 'visible'}`,
+    testId,
+    isHidden: Boolean(hiddenVal),
+  });
+});
+
+/**
+ * PATCH /api/tests/:id/duration (Admin only)
+ * Update estimated test duration via test_overrides in users.db
+ */
+router.patch('/:id/duration', requireAdmin, (req, res) => {
+  const testId = req.params.id;
+  const { durationSeconds } = req.body || {};
+
+  if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) {
+    return res.status(400).json({ error: 'durationSeconds must be a positive integer' });
+  }
+
+  const now = new Date().toISOString();
+
+  usersDb.prepare(`
+    INSERT INTO test_overrides (test_id, duration_seconds, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(test_id) DO UPDATE SET
+      duration_seconds = excluded.duration_seconds,
+      updated_at = excluded.updated_at
+  `).run(testId, durationSeconds, now);
+
+  res.json({
+    message: `Test '${testId}' duration updated to ${durationSeconds} seconds`,
+    testId,
+    durationSeconds,
+  });
+});
+
+module.exports = router;

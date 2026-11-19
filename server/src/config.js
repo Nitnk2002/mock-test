@@ -1,14 +1,29 @@
 const path = require('path');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const isProduction = NODE_ENV === 'production';
+const DEFAULT_PASSWORDS = ['admin@123', 'admin123', 'admin', 'password', '12345678'];
+
+if (isProduction) {
+  const adminPass = (process.env.ADMIN_PASSWORD || '').trim();
+  if (!adminPass || DEFAULT_PASSWORDS.includes(adminPass.toLowerCase())) {
+    throw new Error(
+      'FATAL CONFIGURATION ERROR: In production (NODE_ENV=production), ADMIN_PASSWORD environment variable ' +
+      'must be explicitly provided with a strong, non-default value.'
+    );
+  }
+}
 
 module.exports = {
-  NODE_ENV: process.env.NODE_ENV || 'development',
+  NODE_ENV,
   PORT: Number(process.env.PORT || 3000),
   HOST: process.env.HOST || '127.0.0.1',
-  APP_DB_PATH: process.env.APP_DB_PATH || path.join(ROOT_DIR, 'data', 'app.db'),
+  USERS_DB_PATH: process.env.USERS_DB_PATH || process.env.APP_DB_PATH || path.join(ROOT_DIR, 'data', 'users.db'),
+  APP_DB_PATH: process.env.USERS_DB_PATH || process.env.APP_DB_PATH || path.join(ROOT_DIR, 'data', 'users.db'),
   CONTENT_DB_PATH: process.env.CONTENT_DB_PATH || path.join(ROOT_DIR, 'data', 'content.db'),
   SESSION_SECRET: process.env.SESSION_SECRET || 'dev-insecure-session-secret-change-in-prod',
-  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'admin123',
+  ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || (isProduction ? null : 'Admin@123'),
   TRUST_PROXY: Number(process.env.TRUST_PROXY || 1),
 };

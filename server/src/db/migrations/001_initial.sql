@@ -119,3 +119,10 @@ CREATE TABLE IF NOT EXISTS app_settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+
+CREATE TABLE IF NOT EXISTS test_overrides (
+  test_id TEXT PRIMARY KEY,
+  is_hidden INTEGER,
+  duration_seconds INTEGER,
+  updated_at TEXT NOT NULL
+);
