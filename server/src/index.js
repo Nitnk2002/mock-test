@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
@@ -89,9 +90,9 @@ app.use('/api/bookmarks', bookmarksRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
-// Serve client build in production
-if (config.NODE_ENV === 'production') {
-  const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
+// Serve client build if available (production or local static testing)
+const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
+if (fs.existsSync(clientDist)) {
   // Long-term immutable caching for hashed client bundles
   app.use('/assets', express.static(path.join(clientDist, 'assets'), {
     maxAge: '1y',
@@ -106,11 +107,20 @@ if (config.NODE_ENV === 'production') {
     },
   }));
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/') || req.path.startsWith('/vendor/') || req.path.startsWith('/healthz')) {
+    if (
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/vendor/') ||
+      req.path.startsWith('/healthz') ||
+      req.path.startsWith('/test-') ||
+      path.extname(req.path) !== ''
+    ) {
       return next();
     }
-    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-    res.sendFile(path.join(clientDist, 'index.html'));
+    if (req.accepts('html')) {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      return res.sendFile(path.join(clientDist, 'index.html'));
+    }
+    next();
   });
 }
 

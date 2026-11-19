@@ -99,6 +99,11 @@ router.post('/', (req, res) => {
         return res.json({
           resumed: true,
           attemptId: existing.id,
+          attempt: {
+            id: existing.id,
+            testId: existing.test_id,
+            resumed: true,
+          },
           secondsRemaining: computeSecondsRemaining(existing.deadline),
         });
       } else {
@@ -185,6 +190,11 @@ router.post('/', (req, res) => {
   res.status(201).json({
     resumed: false,
     attemptId,
+    attempt: {
+      id: attemptId,
+      testId: test.id,
+      resumed: false,
+    },
     secondsRemaining: effectiveDuration,
     startedAt: now.toISOString(),
     deadline: deadline.toISOString(),
@@ -347,10 +357,21 @@ router.get('/:id/questions', (req, res) => {
   }
 
   const test = contentDb.prepare(`
-    SELECT id, title, sections_source, duration_seconds
+    SELECT id, title, sections_source, duration_seconds, language, languages
     FROM tests
     WHERE id = ? AND is_current = 1
   `).get(attempt.test_id);
+
+  let testLanguages = [];
+  try {
+    testLanguages = JSON.parse(test?.languages || '[]');
+  } catch {
+    testLanguages = [];
+  }
+  if (!testLanguages.length && test?.language) {
+    testLanguages = [test.language.toLowerCase().includes('hindi') ? 'hi' : 'en'];
+  }
+  if (!testLanguages.length) testLanguages = ['en'];
 
   const playableIndices = JSON.parse(attempt.question_set_json || '[]');
   const playableSet = new Set(playableIndices);
@@ -388,12 +409,22 @@ router.get('/:id/questions', (req, res) => {
       parsedOptions = [];
     }
 
-    // Clean options: strictly id and text
-    const cleanOptions = parsedOptions.map((opt) => ({
-      id: opt.id,
-      text_en: opt.text_en || opt.text || '',
-      text_hi: opt.text_hi || '',
-    }));
+    // Clean options: strictly id and text with fallback to array index
+    const cleanOptions = parsedOptions.map((opt, oIdx) => {
+      const optId = (opt.id !== undefined && opt.id !== null) ? Number(opt.id) : (oIdx + 1);
+      const textEn = opt.text_en || opt.en || opt.text || '';
+      const textHi = opt.text_hi || opt.hi || '';
+      return {
+        id: optId,
+        text_en: textEn,
+        text_hi: textHi,
+        textEn,
+        textHi,
+      };
+    });
+
+    const qEn = q.question_en || '';
+    const qHi = q.question_hi || '';
 
     sectionsMap.get(secName).questions.push({
       index: q.question_index,
@@ -401,8 +432,8 @@ router.get('/:id/questions', (req, res) => {
       marks: Number(q.marks) || 0,
       negativeMarks: Number(q.negative_marks) || 0,
       isQualifying: Boolean(q.is_qualifying),
-      questionEn: q.question_en || '',
-      questionHi: q.question_hi || '',
+      questionEn: qEn,
+      questionHi: qHi,
       options: cleanOptions,
       subject: q.subject,
       topic: q.topic,
@@ -410,11 +441,21 @@ router.get('/:id/questions', (req, res) => {
   }
 
   const sections = Array.from(sectionsMap.values());
+  const allQuestions = sections.flatMap((s) => s.questions);
+
+  // Check if test is truly bilingual (both EN and HI content present)
+  const hasEnContent = allQuestions.some((q) => q.questionEn.trim().length > 0 || q.options.some((o) => o.textEn.trim().length > 0));
+  const hasHiContent = allQuestions.some((q) => q.questionHi.trim().length > 0 || q.options.some((o) => o.textHi.trim().length > 0));
+  const isBilingual = hasEnContent && hasHiContent;
+  const defaultLanguage = (hasHiContent && !hasEnContent) ? 'hi' : 'en';
 
   res.json({
     attemptId: attempt.id,
     testId: attempt.test_id,
     title: test ? test.title : attempt.test_id,
+    languages: testLanguages,
+    isBilingual,
+    defaultLanguage,
     sections,
     totalQuestions: playableIndices.length,
   });
@@ -816,11 +857,18 @@ router.get('/:id/review', (req, res) => {
       isQualifying: Boolean(q.is_qualifying),
       questionEn: q.question_en || '',
       questionHi: q.question_hi || '',
-      options: parsedOptions.map((opt) => ({
-        id: opt.id,
-        textEn: opt.text_en || opt.text || '',
-        textHi: opt.text_hi || '',
-      })),
+      options: parsedOptions.map((opt, oIdx) => {
+        const optId = (opt.id !== undefined && opt.id !== null) ? Number(opt.id) : (oIdx + 1);
+        const textEn = opt.textEn || opt.text_en || opt.en || opt.text || '';
+        const textHi = opt.textHi || opt.text_hi || opt.hi || '';
+        return {
+          id: optId,
+          textEn,
+          textHi,
+          text_en: textEn,
+          text_hi: textHi,
+        };
+      }),
       userSelectedOption: chosenOption,
       correctOptionId: q.correct_option_id !== null ? Number(q.correct_option_id) : null,
       isCorrect,

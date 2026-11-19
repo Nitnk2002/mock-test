@@ -52,6 +52,7 @@ export default function LoginPage() {
               <i className="fa-regular fa-user" style={styles.inputIcon}></i>
               <input
                 id="login-username"
+                name="username"
                 type="text"
                 autoComplete="username"
                 placeholder="e.g. admin or student1"
@@ -70,6 +71,7 @@ export default function LoginPage() {
               <i className="fa-solid fa-lock" style={styles.inputIcon}></i>
               <input
                 id="login-password"
+                name="password"
                 type="password"
                 autoComplete="current-password"
                 placeholder="Enter your password"

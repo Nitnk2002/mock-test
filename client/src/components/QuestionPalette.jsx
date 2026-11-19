@@ -82,11 +82,15 @@ export default function QuestionPalette({
   };
 
   return (
-    <aside style={{ ...styles.container, ...(isOpenMobile ? styles.containerMobileOpen : styles.containerMobileClosed) }}>
+    <aside
+      id="question-palette-aside"
+      className={`cbt-palette-aside ${isOpenMobile ? 'cbt-palette-mobile-open' : ''}`}
+      style={{ ...styles.container, ...(isOpenMobile ? styles.containerMobileOpen : styles.containerMobileClosed) }}
+    >
       {/* Mobile Drawer Close Header */}
-      <div style={styles.mobileHeader}>
+      <div style={{ ...styles.mobileHeader, display: isOpenMobile ? 'flex' : 'none' }}>
         <span style={{ fontWeight: '700', color: '#1e293b' }}>Question Palette</span>
-        <button onClick={onCloseMobile} style={styles.mobileCloseBtn}>
+        <button id="close-palette-btn" onClick={onCloseMobile} style={styles.mobileCloseBtn} title="Close Palette">
           <i className="fa-solid fa-xmark"></i>
         </button>
       </div>

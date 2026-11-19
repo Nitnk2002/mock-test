@@ -11,16 +11,35 @@ import AttemptsHistoryPage from './pages/AttemptsHistoryPage';
 import BookmarksPage from './pages/BookmarksPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import Toast from './components/Toast';
 
 function AppContent() {
   const { user, loading, logout } = useAuth();
-  const [currentView, setCurrentView] = useState('home'); // 'home' | 'admin_users' | 'change_password' | 'exam' | 'result' | 'history'
+  const [activeAttemptId, setActiveAttemptId] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('active_attempt_id');
+      return saved ? Number(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [currentView, setCurrentView] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('active_attempt_id');
+      return saved ? 'exam' : 'home';
+    } catch {
+      return 'home';
+    }
+  });
   const [activeTest, setActiveTest] = useState(null);
-  const [activeAttemptId, setActiveAttemptId] = useState(null);
   const [viewAttemptId, setViewAttemptId] = useState(null);
   const [activeAttemptLang, setActiveAttemptLang] = useState('en');
   const [inProgressAttempt, setInProgressAttempt] = useState(null);
   const [startingTest, setStartingTest] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showError = (message) => setToast({ message, type: 'error' });
+  const showSuccess = (message) => setToast({ message, type: 'success' });
 
   // Check for any active attempt on mount or returning to home
   const fetchActiveAttempt = async () => {
@@ -36,8 +55,17 @@ function AppContent() {
     }
   };
 
+  // Keep sessionStorage in sync with activeAttemptId
   useEffect(() => {
-    if (user && !user.mustChangePassword) {
+    if (activeAttemptId) {
+      sessionStorage.setItem('active_attempt_id', activeAttemptId);
+    } else {
+      sessionStorage.removeItem('active_attempt_id');
+    }
+  }, [activeAttemptId]);
+
+  useEffect(() => {
+    if (user && !user.mustChangePassword && currentView === 'home') {
       fetchActiveAttempt();
     }
   }, [user, currentView]);
@@ -102,15 +130,19 @@ function AppContent() {
             });
             const data = await res.json();
             if (res.ok) {
+              const newAttemptId = data.attemptId || data.attempt?.id || data.id;
+              if (!newAttemptId) {
+                throw new Error(data.error || 'Server did not return a valid attempt ID');
+              }
               setViewAttemptId(null);
-              setActiveAttemptId(data.attempt.id);
+              setActiveAttemptId(newAttemptId);
               setActiveAttemptLang('en');
               setCurrentView('exam');
             } else {
-              alert(data.error || 'Failed to retake test');
+              showError(data.error || 'Failed to retake test');
             }
           } catch (e) {
-            alert(`Error: ${e.message}`);
+            showError(`Error starting test: ${e.message}`);
           }
         }}
       />
@@ -237,12 +269,17 @@ function AppContent() {
         throw new Error(data.error || 'Failed to initialize exam attempt');
       }
 
+      const newAttemptId = data.attemptId || data.attempt?.id || data.id;
+      if (!newAttemptId) {
+        throw new Error(data.error || 'Server did not return a valid attempt ID');
+      }
+
       setActiveTest(null);
-      setActiveAttemptId(data.attempt.id);
-      setActiveAttemptLang(selectedLang || 'en');
+      setActiveAttemptId(newAttemptId);
+      setActiveAttemptLang(selectedLang || data.defaultLanguage || 'en');
       setCurrentView('exam');
     } catch (err) {
-      alert(`Error starting test: ${err.message}`);
+      showError(`Error starting test: ${err.message}`);
     } finally {
       setStartingTest(false);
     }
@@ -393,6 +430,13 @@ function AppContent() {
           onCancel={() => setActiveTest(null)}
         />
       )}
+
+      {/* Global Toast Notification */}
+      <Toast
+        message={toast?.message}
+        type={toast?.type}
+        onClose={() => setToast(null)}
+      />
     </div>
   );
 }

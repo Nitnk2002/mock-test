@@ -2,7 +2,29 @@ import React, { useState } from 'react';
 
 export default function InstructionsModal({ test, onStart, onCancel }) {
   const [agreed, setAgreed] = useState(false);
-  const [selectedLang, setSelectedLang] = useState('en');
+
+  // Derive languages and bilingual status
+  let parsedLangs = [];
+  try {
+    parsedLangs = typeof test.languages === 'string' ? JSON.parse(test.languages) : (test.languages || []);
+  } catch {
+    parsedLangs = [];
+  }
+  if (!parsedLangs.length && test.language) {
+    parsedLangs = [test.language.toLowerCase().includes('hindi') ? 'hi' : 'en'];
+  }
+  if (!parsedLangs.length) {
+    const titleLower = (test.title || '').toLowerCase();
+    if (titleLower.includes(' hn ') || titleLower.includes('hindi') || titleLower.includes('_hn') || titleLower.includes('-hn')) {
+      parsedLangs = ['hi'];
+    } else {
+      parsedLangs = ['en'];
+    }
+  }
+
+  const isBilingual = parsedLangs.includes('en') && parsedLangs.includes('hi');
+  const initialDefaultLang = parsedLangs.includes('en') ? 'en' : 'hi';
+  const [selectedLang, setSelectedLang] = useState(initialDefaultLang);
 
   const formatDuration = (seconds) => {
     if (!seconds) return 'Untimed';
@@ -88,17 +110,29 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
         {/* Footer Declaration & Action */}
         <div style={styles.footer}>
           <div style={styles.langSelectRow}>
-            <label style={{ fontSize: '0.85rem', fontWeight: '600', color: '#374151' }}>
-              Choose your default language:
-            </label>
-            <select
-              value={selectedLang}
-              onChange={(e) => setSelectedLang(e.target.value)}
-              style={styles.langSelect}
-            >
-              <option value="en">English</option>
-              <option value="hi">Hindi (हिंदी)</option>
-            </select>
+            {isBilingual ? (
+              <>
+                <label htmlFor="instruction-lang-select" style={{ fontSize: '0.85rem', fontWeight: '600', color: '#374151' }}>
+                  Choose your default language:
+                </label>
+                <select
+                  id="instruction-lang-select"
+                  value={selectedLang}
+                  onChange={(e) => setSelectedLang(e.target.value)}
+                  style={styles.langSelect}
+                >
+                  <option value="en">English</option>
+                  <option value="hi">Hindi (हिंदी)</option>
+                </select>
+              </>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem' }}>
+                <span style={{ fontWeight: '600', color: '#4b5563' }}>Test Language:</span>
+                <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '0.2rem 0.55rem', borderRadius: '4px', fontWeight: '600' }}>
+                  {initialDefaultLang === 'hi' ? 'Hindi (हिंदी)' : 'English'}
+                </span>
+              </div>
+            )}
           </div>
 
           <label style={styles.checkboxLabel}>

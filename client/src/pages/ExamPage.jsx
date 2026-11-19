@@ -114,20 +114,33 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         setSecondsRemaining(att.secondsRemaining);
         setCurrentQuestionIdx(att.currentQuestionIdx || 1);
 
+        // Language resolution: if test is not bilingual or has specific defaultLanguage
+        if (qJson.defaultLanguage && (!qJson.isBilingual || !initialLang)) {
+          setSelectedLanguage(qJson.defaultLanguage);
+        } else if (initialLang) {
+          setSelectedLanguage(initialLang);
+        }
+
         // Populate initial responses
         const initialResponses = { ...att.responses };
         // Mark first question as not_answered if it was not_visited
         const firstQIdx = att.currentQuestionIdx || 1;
         if (!initialResponses[firstQIdx] || initialResponses[firstQIdx].status === 'not_visited') {
+          const prevStatus = initialResponses[firstQIdx]?.status;
+          const prevChosen = initialResponses[firstQIdx]?.chosenOption ?? null;
+          const resolvedStatus = (prevStatus && prevStatus !== 'not_visited')
+            ? prevStatus
+            : (prevChosen !== null ? 'answered' : 'not_answered');
+
           initialResponses[firstQIdx] = {
-            chosenOption: initialResponses[firstQIdx]?.chosenOption || null,
-            status: 'not_answered',
+            chosenOption: prevChosen,
+            status: resolvedStatus,
             timeSpent: initialResponses[firstQIdx]?.timeSpent || 0,
             visitCount: (initialResponses[firstQIdx]?.visitCount || 0) + 1,
           };
           queueUpdate(firstQIdx, {
             chosenOption: initialResponses[firstQIdx].chosenOption,
-            status: 'not_answered',
+            status: resolvedStatus,
             timeSpentDelta: 0,
             visitCountDelta: 1,
           });
@@ -315,6 +328,13 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     };
   }, [flushAutosave]);
 
+  // Typeset MathJax when question or language changes
+  useEffect(() => {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise().catch(() => {});
+    }
+  }, [currentQuestionIdx, selectedLanguage, testData]);
+
   // Helper to find question object by index
   const allQuestions = testData?.sections?.flatMap((s) => s.questions) || [];
   const currentQuestion = allQuestions.find((q) => q.index === currentQuestionIdx) || allQuestions[0];
@@ -355,6 +375,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   };
 
   const handleSelectOption = (optionId) => {
+    if (optionId === null || optionId === undefined) return;
     const qIdx = currentQuestionIdx;
     const newChosen = Number(optionId);
 
@@ -542,9 +563,17 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  const questionText = (selectedLanguage === 'hi' && currentQuestion.questionHi)
-    ? currentQuestion.questionHi
-    : currentQuestion.questionEn;
+  const questionText = (() => {
+    if (!currentQuestion) return '';
+    if (selectedLanguage === 'hi') {
+      return (currentQuestion.questionHi && currentQuestion.questionHi.trim())
+        ? currentQuestion.questionHi
+        : (currentQuestion.questionEn || '');
+    }
+    return (currentQuestion.questionEn && currentQuestion.questionEn.trim())
+      ? currentQuestion.questionEn
+      : (currentQuestion.questionHi || '');
+  })();
 
   return (
     <div style={styles.examWrapper}>
@@ -571,22 +600,31 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
             )}
           </div>
 
-          {/* Bilingual Language Switcher */}
-          <div style={styles.langToggle}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', marginRight: '4px' }}>Lang:</span>
-            <button
-              onClick={() => setSelectedLanguage('en')}
-              style={{ ...styles.langBtn, ...(selectedLanguage === 'en' ? styles.langBtnActive : {}) }}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setSelectedLanguage('hi')}
-              style={{ ...styles.langBtn, ...(selectedLanguage === 'hi' ? styles.langBtnActive : {}) }}
-            >
-              HI
-            </button>
-          </div>
+          {/* Language Switcher: Only toggle if test is bilingual */}
+          {testData.isBilingual ? (
+            <div style={styles.langToggle}>
+              <span style={{ fontSize: '0.8rem', color: '#64748b', marginRight: '4px' }}>Lang:</span>
+              <button
+                type="button"
+                onClick={() => setSelectedLanguage('en')}
+                style={{ ...styles.langBtn, ...(selectedLanguage === 'en' ? styles.langBtnActive : {}) }}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedLanguage('hi')}
+                style={{ ...styles.langBtn, ...(selectedLanguage === 'hi' ? styles.langBtnActive : {}) }}
+              >
+                HI
+              </button>
+            </div>
+          ) : (
+            <div style={styles.singleLangBadge}>
+              <i className="fa-solid fa-language" style={{ marginRight: '5px', color: '#2563eb' }}></i>
+              <span>{testData.defaultLanguage === 'hi' ? 'Hindi' : 'English'}</span>
+            </div>
+          )}
 
           {/* Countdown Timer */}
           <div style={{ ...styles.timerBox, backgroundColor: timerAlert ? '#fef2f2' : '#f8fafc', borderColor: timerAlert ? '#f87171' : '#cbd5e1' }}>
@@ -598,6 +636,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
           {/* Mobile Palette Toggle Button */}
           <button
+            className="mobile-palette-toggle"
             onClick={() => setIsPaletteOpenMobile(!isPaletteOpenMobile)}
             style={styles.mobilePaletteBtn}
             title="Toggle Question Palette"
@@ -657,24 +696,41 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
             {/* Options List */}
             <div style={styles.optionsContainer}>
               {currentQuestion.options.map((opt, oIdx) => {
-                const optText = (selectedLanguage === 'hi' && opt.text_hi) ? opt.text_hi : opt.text_en;
-                const isSelected = currentResponse.chosenOption === opt.id;
+                const optText = (selectedLanguage === 'hi')
+                  ? (opt.textHi || opt.text_hi || opt.textEn || opt.text_en || '')
+                  : (opt.textEn || opt.text_en || opt.textHi || opt.text_hi || '');
+
+                const isSelected = currentResponse.chosenOption !== null &&
+                  currentResponse.chosenOption !== undefined &&
+                  Number(currentResponse.chosenOption) === Number(opt.id);
 
                 return (
                   <label
                     key={opt.id}
-                    onClick={() => handleSelectOption(opt.id)}
+                    htmlFor={`q_${currentQuestion.index}_opt_${opt.id}`}
+                    onClick={(e) => {
+                      if (e.target.tagName !== 'INPUT') {
+                        handleSelectOption(opt.id);
+                      }
+                    }}
                     style={{ ...styles.optionItem, ...(isSelected ? styles.optionItemSelected : {}) }}
                   >
                     <input
                       type="radio"
+                      id={`q_${currentQuestion.index}_opt_${opt.id}`}
                       name={`question_${currentQuestion.index}`}
                       value={opt.id}
                       checked={isSelected}
                       onChange={() => handleSelectOption(opt.id)}
                       style={{ marginTop: '3px', cursor: 'pointer' }}
                     />
-                    <span style={styles.optionLetter}>({String.fromCharCode(65 + oIdx)})</span>
+                    <span style={{
+                      ...styles.optionLetter,
+                      fontWeight: isSelected ? '700' : '600',
+                      color: isSelected ? '#1d4ed8' : '#64748b',
+                    }}>
+                      ({String.fromCharCode(65 + oIdx)})
+                    </span>
                     <div
                       className="cbt-option-content"
                       style={styles.optionText}
@@ -872,6 +928,17 @@ const styles = {
     backgroundColor: '#2563eb',
     color: '#ffffff',
     borderRadius: '2px',
+  },
+  singleLangBadge: {
+    display: 'flex',
+    alignItems: 'center',
+    backgroundColor: '#eff6ff',
+    color: '#1d4ed8',
+    padding: '0.2rem 0.55rem',
+    borderRadius: '4px',
+    fontSize: '0.75rem',
+    fontWeight: '600',
+    border: '1px solid #bfdbfe',
   },
   timerBox: {
     display: 'flex',

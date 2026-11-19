@@ -43,3 +43,20 @@ body {
   display: inline-block;
   vertical-align: middle;
 }
+
+/* Responsive CBT Palette Drawer */
+.mobile-palette-toggle {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .mobile-palette-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cbt-palette-aside:not(.cbt-palette-mobile-open) {
+    display: none !important;
+  }
+}
