@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Mock Test Player</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="player-layout">
+
+  <!-- Player Header -->
+  <header class="player-header">
+    <div class="player-header-left">
+      <a href="index.html" class="btn btn-sm" title="Back to Library">
+        <i class="fas fa-arrow-left"></i> <span style="display:none;" class="d-md-inline">Library</span>
+      </a>
+      <div class="player-title" id="playerTitle">Loading Test...</div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Language Toggle -->
+      <button id="langToggleBtn" class="btn btn-sm" title="Toggle English / Hindi">
+        <i class="fas fa-language"></i> <span id="currentLangLabel">English</span>
+      </button>
+
+      <!-- Timer -->
+      <div class="timer-box" id="timerBox">
+        <i class="fas fa-clock"></i> <span id="timerDisplay">--:--</span>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button id="playerThemeToggle" class="btn btn-icon" title="Toggle Theme">
+        <i class="fas fa-moon"></i>
+      </button>
+
+      <!-- Palette Toggle (Mobile) -->
+      <button id="paletteToggleBtn" class="btn btn-icon d-mobile-only" title="Question Palette">
+        <i class="fas fa-th"></i>
+      </button>
+
+      <!-- Submit Button -->
+      <button id="submitTestBtn" class="btn btn-primary btn-sm">
+        Submit Test
+      </button>
+    </div>
+  </header>
+
+  <!-- Player Body -->
+  <div class="player-body">
+    <!-- Main Question Panel -->
+    <main class="question-panel" id="questionPanel">
+      <!-- Section Tabs (for multi-section tests) -->
+      <div class="section-tabs" id="sectionTabs"></div>
+
+      <!-- Question Card -->
+      <div class="question-header">
+        <div class="q-number" id="qNumberDisplay">Question 1</div>
+        <div class="q-marks-pill" id="qMarksDisplay">+2.0 / -0.5</div>
+      </div>
+
+      <!-- Question Text -->
+      <div class="question-content" id="questionContent">
+        <p>Loading question content...</p>
+      </div>
+
+      <!-- Options -->
+      <div class="options-container" id="optionsContainer"></div>
+
+      <!-- Solution Box (Shown in Review Mode) -->
+      <div class="solution-box" id="solutionBox" style="display:none;">
+        <div class="solution-header">
+          <i class="fas fa-lightbulb"></i> Solution & Explanation
+        </div>
+        <div id="solutionContent"></div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="player-actions">
+        <div>
+          <button id="markReviewBtn" class="btn btn-sm">
+            <i class="fas fa-flag"></i> Mark for Review
+          </button>
+          <button id="clearResponseBtn" class="btn btn-sm" style="margin-left:0.5rem;">
+            Clear Response
+          </button>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+          <button id="prevQBtn" class="btn btn-sm">
+            <i class="fas fa-chevron-left"></i> Previous
+          </button>
+          <button id="nextQBtn" class="btn btn-primary btn-sm">
+            Next <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Question Palette Sidebar -->
+    <aside class="palette-sidebar" id="paletteSidebar">
+      <div class="palette-header">
+        Question Palette
+      </div>
+
+      <div class="palette-legend">
+        <div class="legend-item"><span class="legend-color q-not-visited"></span> Not Visited</div>
+        <div class="legend-item"><span class="legend-color q-not-answered"></span> Not Answered</div>
+        <div class="legend-item"><span class="legend-color q-answered"></span> Answered</div>
+        <div class="legend-item"><span class="legend-color q-marked"></span> Marked</div>
+        <div class="legend-item" style="grid-column: 1/-1;"><span class="legend-color q-ans-marked"></span> Answered & Marked for Review</div>
+      </div>
+
+      <div class="palette-grid" id="paletteGrid"></div>
+    </aside>
+  </div>
+
+  <!-- Score & Submission Modal -->
+  <div class="modal-overlay" id="scoreModal" style="display:none;">
+    <div class="modal-content">
+      <h2 class="modal-title" id="modalTitle">Test Summary & Score</h2>
+      
+      <div class="score-grid">
+        <div class="score-card">
+          <div class="stat-label" id="modalScoreLbl">Total Score</div>
+          <div class="score-card-val" id="modalScoreVal" style="color:var(--primary)">0</div>
+        </div>
+        <div class="score-card">
+          <div class="stat-label">Accuracy</div>
+          <div class="score-card-val" id="modalAccuracyVal" style="color:var(--success)">0%</div>
+        </div>
+        <div class="score-card">
+          <div class="stat-label">Correct Answers</div>
+          <div class="score-card-val" id="modalCorrectVal" style="color:var(--success)">0</div>
+        </div>
+        <div class="score-card">
+          <div class="stat-label">Incorrect Answers</div>
+          <div class="score-card-val" id="modalIncorrectVal" style="color:var(--danger)">0</div>
+        </div>
+        <div class="score-card">
+          <div class="stat-label">Unattempted</div>
+          <div class="score-card-val" id="modalUnattemptedVal">0</div>
+        </div>
+        <div class="score-card">
+          <div class="stat-label">Time Taken</div>
+          <div class="score-card-val" id="modalTimeVal" style="font-size:1.2rem; font-family:monospace;">00:00</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modalReviewBtn" class="btn btn-primary">
+          <i class="fas fa-eye"></i> Review Solutions
+        </button>
+        <button id="modalRetryMistakesBtn" class="btn" style="background:var(--warning-light); color:var(--warning);">
+          <i class="fas fa-redo"></i> Retry Mistakes Only
+        </button>
+        <a href="index.html" class="btn">
+          Back to Library
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback Gzip Decompressor (loaded only if browser lacks native DecompressionStream) -->
+  <script>
+    if (typeof DecompressionStream === 'undefined') {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/fflate/0.8.2/fflate.umd.min.js';
+      document.head.appendChild(s);
+    }
+  </script>
+  <script src="player.js"></script>
+</body>
+</html>

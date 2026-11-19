@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Environment and Secrets
+.env
+.env.local
+.env.production
+*.pem
+id_mocktest_deploy*
+
+# SQLite Databases & Journals
+server/data/
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+server/data/*.new
+server/data/*.bak
+*.db
+*.db-wal
+*.db-shm
+
+# Ingestion, Payloads & Raw Data
+public/data/
+*.json.gz
+audit_report.json
+audit_summary.txt
+parse_failures_full.json
+solution_text_questions.json
+OLIVEBOARD/
+PUNDIT'S PAID MOCKS/
+"PUNDIT'S PAID MOCKS"/
+scratch/
+backups/
+
+# Client build
+client/dist/
+
+# Python caches
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Diagnostic scripts
+analyze_*.py
+inspect_*.py
+check_*.py
+detailed_*.py
+test_*.py
+calc_*.py
+generate_*.py
+audit.py
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

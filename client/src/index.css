@@ -1,0 +1,45 @@
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #213547;
+  background-color: #ffffff;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+}
+
+/* Ported Math & Fraction classes from raw test templates */
+.math-exp {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  margin: 0 2px;
+  text-align: center;
+}
+
+.math-num {
+  text-align: center;
+  display: block;
+  padding: 0;
+}
+
+.math-line {
+  display: block;
+  border-top: 1px solid currentColor;
+  padding: 0;
+  text-align: center;
+}
+
+.math-tex {
+  display: inline-block;
+  vertical-align: middle;
+}
