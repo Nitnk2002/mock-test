@@ -4,18 +4,38 @@ import LoginPage from './pages/LoginPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import LibraryPage from './pages/LibraryPage';
+import InstructionsModal from './components/InstructionsModal';
+import ExamPage from './pages/ExamPage';
 
 function AppContent() {
   const { user, loading, logout } = useAuth();
-  const [currentView, setCurrentView] = useState('home'); // 'home' | 'admin_users' | 'change_password'
+  const [currentView, setCurrentView] = useState('home'); // 'home' | 'admin_users' | 'change_password' | 'exam'
   const [activeTest, setActiveTest] = useState(null);
+  const [activeAttemptId, setActiveAttemptId] = useState(null);
+  const [activeAttemptLang, setActiveAttemptLang] = useState('en');
+  const [inProgressAttempt, setInProgressAttempt] = useState(null);
+  const [submittedAttempt, setSubmittedAttempt] = useState(null);
+  const [startingTest, setStartingTest] = useState(false);
+
+  // Check for any active attempt on mount or returning to home
+  const fetchActiveAttempt = async () => {
+    if (!user) return;
+    try {
+      const res = await fetch('/api/attempts/active');
+      if (res.ok) {
+        const data = await res.json();
+        setInProgressAttempt(data.activeAttempt || null);
+      }
+    } catch (err) {
+      console.warn('Failed to query active attempt:', err);
+    }
+  };
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setHealth(data))
-      .catch((err) => console.error('Health check failed:', err));
-  }, []);
+    if (user && !user.mustChangePassword) {
+      fetchActiveAttempt();
+    }
+  }, [user, currentView]);
 
   if (loading) {
     return (
@@ -36,17 +56,75 @@ function AppContent() {
     return <ChangePasswordPage />;
   }
 
-  // 3. Admin User Management View
+  // 3. In-Progress Exam Mode (Full screen, no outer navbar)
+  if (currentView === 'exam' && activeAttemptId) {
+    return (
+      <ExamPage
+        attemptId={activeAttemptId}
+        initialLang={activeAttemptLang}
+        onSubmitted={(result) => {
+          setSubmittedAttempt(result);
+          setActiveAttemptId(null);
+          setCurrentView('home');
+          fetchActiveAttempt();
+        }}
+        onExit={() => {
+          setActiveAttemptId(null);
+          setCurrentView('home');
+          fetchActiveAttempt();
+        }}
+      />
+    );
+  }
+
+  // 4. Admin User Management View
   if (currentView === 'admin_users' && user.role === 'admin') {
     return <AdminUsersPage onBack={() => setCurrentView('home')} />;
   }
 
-  // 4. Voluntary Password Change View
+  // 5. Voluntary Password Change View
   if (currentView === 'change_password') {
     return <ChangePasswordPage onCancel={() => setCurrentView('home')} />;
   }
 
-  // 5. Main Authenticated Dashboard
+  // Handlers for starting and resuming exams
+  const handleStartTestClick = (test) => {
+    setActiveTest(test);
+  };
+
+  const handleLaunchExam = async (selectedLang) => {
+    if (!activeTest || startingTest) return;
+    setStartingTest(true);
+    try {
+      const res = await fetch('/api/attempts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ testId: activeTest.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to initialize exam attempt');
+      }
+
+      setActiveTest(null);
+      setActiveAttemptId(data.attempt.id);
+      setActiveAttemptLang(selectedLang || 'en');
+      setCurrentView('exam');
+    } catch (err) {
+      alert(`Error starting test: ${err.message}`);
+    } finally {
+      setStartingTest(false);
+    }
+  };
+
+  const handleResumeActiveExam = () => {
+    if (!inProgressAttempt) return;
+    setActiveAttemptId(inProgressAttempt.id);
+    setActiveAttemptLang('en');
+    setCurrentView('exam');
+  };
+
+  // 6. Main Authenticated Dashboard
   return (
     <div style={styles.layout}>
       {/* Top Navigation Bar */}
@@ -97,11 +175,91 @@ function AppContent() {
 
       {/* Main Container */}
       <main style={styles.main}>
+        {/* Active Exam Resume Banner */}
+        {inProgressAttempt && (
+          <div style={styles.resumeBanner}>
+            <div style={styles.resumeInfo}>
+              <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: '24px', color: '#b45309' }}></i>
+              <div>
+                <h4 style={styles.resumeTitle}>Active Examination In Progress</h4>
+                <p style={styles.resumeDesc}>
+                  You have an unfinished attempt for <strong>{inProgressAttempt.testTitle}</strong>.
+                  {inProgressAttempt.secondsRemaining > 0 ? (
+                    <span> ({Math.ceil(inProgressAttempt.secondsRemaining / 60)} minutes remaining)</span>
+                  ) : (
+                    <span> (Time expired - click to auto-finalize)</span>
+                  )}
+                </p>
+              </div>
+            </div>
+            <button onClick={handleResumeActiveExam} style={styles.resumeBtn}>
+              <i className="fa-solid fa-play" style={{ marginRight: '6px' }}></i>
+              Resume Exam
+            </button>
+          </div>
+        )}
+
+        {/* Examination Submitted Success Modal */}
+        {submittedAttempt && (
+          <div style={styles.submissionModalOverlay}>
+            <div style={styles.submissionCard}>
+              <div style={styles.submissionIcon}>
+                <i className="fa-solid fa-circle-check" style={{ fontSize: '48px', color: '#16a34a' }}></i>
+              </div>
+              <h2 style={styles.submissionTitle}>Exam Submitted Successfully!</h2>
+              <p style={styles.submissionSubtitle}>
+                Your responses have been securely evaluated on the server.
+              </p>
+
+              <div style={styles.scoreSummaryBox}>
+                <div style={styles.scoreRow}>
+                  <span style={styles.scoreLabel}>Status:</span>
+                  <strong style={{ color: '#15803d', textTransform: 'capitalize' }}>
+                    {submittedAttempt.status?.replace('_', ' ')}
+                  </strong>
+                </div>
+                <div style={styles.scoreRow}>
+                  <span style={styles.scoreLabel}>Final Score:</span>
+                  <strong style={styles.scoreValue}>
+                    {submittedAttempt.totalScore ?? '0'} / {submittedAttempt.maxPossibleScore ?? 'N/A'}
+                  </strong>
+                </div>
+                {submittedAttempt.submittedAt && (
+                  <div style={styles.scoreRow}>
+                    <span style={styles.scoreLabel}>Submitted At:</span>
+                    <span>{new Date(submittedAttempt.submittedAt).toLocaleTimeString()}</span>
+                  </div>
+                )}
+              </div>
+
+              <p style={{ fontSize: '0.825rem', color: '#6b7280', margin: '0 0 1.25rem 0' }}>
+                Full detailed analysis, solutions, and section percentiles will be available in the Phase 5 Scorecard.
+              </p>
+
+              <button
+                onClick={() => setSubmittedAttempt(null)}
+                style={styles.returnBtn}
+              >
+                Return to Test Library
+              </button>
+            </div>
+          </div>
+        )}
+
         <LibraryPage
           user={user}
-          onStartTest={(test) => alert(`Mock Test "${test.title}" selected. Ready for Phase 4 Exam Engine.`)}
+          onStartTest={handleStartTestClick}
         />
       </main>
+
+      {/* Instructions Modal */}
+      {activeTest && (
+        <InstructionsModal
+          test={activeTest}
+          onStart={handleLaunchExam}
+          onCancel={() => setActiveTest(null)}
+        />
+      )}
     </div>
   );
 }
@@ -242,5 +400,117 @@ const styles = {
     borderRadius: '10px',
     border: '1px solid #e5e7eb',
     boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
+  },
+  resumeBanner: {
+    backgroundColor: '#fef3c7',
+    border: '1px solid #fde68a',
+    borderRadius: '10px',
+    padding: '1rem 1.5rem',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '1rem',
+    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    flexWrap: 'wrap',
+  },
+  resumeInfo: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1rem',
+  },
+  resumeTitle: {
+    margin: 0,
+    fontSize: '1rem',
+    fontWeight: '700',
+    color: '#92400e',
+  },
+  resumeDesc: {
+    margin: '0.25rem 0 0 0',
+    fontSize: '0.875rem',
+    color: '#78350f',
+  },
+  resumeBtn: {
+    backgroundColor: '#d97706',
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: '6px',
+    padding: '0.6rem 1.25rem',
+    fontSize: '0.9rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    boxShadow: '0 1px 2px 0 rgba(0,0,0,0.1)',
+  },
+  submissionModalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 9999,
+    padding: '1rem',
+  },
+  submissionCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: '12px',
+    padding: '2rem',
+    maxWidth: '460px',
+    width: '100%',
+    textAlign: 'center',
+    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+  },
+  submissionIcon: {
+    marginBottom: '1rem',
+  },
+  submissionTitle: {
+    margin: '0 0 0.5rem 0',
+    fontSize: '1.4rem',
+    fontWeight: '700',
+    color: '#111827',
+  },
+  submissionSubtitle: {
+    margin: '0 0 1.5rem 0',
+    fontSize: '0.9rem',
+    color: '#6b7280',
+  },
+  scoreSummaryBox: {
+    backgroundColor: '#f8fafc',
+    border: '1px solid #e2e8f0',
+    borderRadius: '8px',
+    padding: '1rem',
+    marginBottom: '1.25rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+  },
+  scoreRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    fontSize: '0.9rem',
+  },
+  scoreLabel: {
+    color: '#64748b',
+    fontWeight: '500',
+  },
+  scoreValue: {
+    color: '#0f172a',
+    fontWeight: '700',
+    fontSize: '1.1rem',
+  },
+  returnBtn: {
+    backgroundColor: '#2563eb',
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: '6px',
+    padding: '0.75rem 1.5rem',
+    fontSize: '0.95rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    width: '100%',
   },
 };

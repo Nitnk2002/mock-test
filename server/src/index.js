@@ -10,6 +10,7 @@ const { seedAdmin } = require('./db/seed');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const testsRoutes = require('./routes/tests');
+const attemptsRoutes = require('./routes/attempts');
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/tests', testsRoutes);
+app.use('/api/attempts', attemptsRoutes);
 
 // Serve client build in production
 if (config.NODE_ENV === 'production') {
