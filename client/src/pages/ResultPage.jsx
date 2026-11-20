@@ -580,6 +580,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
 
                       {/* Question Stem */}
                       <div
+                        className="cbt-question-content"
                         style={styles.qStem}
                         dangerouslySetInnerHTML={{ __html: sanitizeHtml(stemHtml) }}
                       />
@@ -606,10 +607,11 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                                 ) : isCandidateChosen ? (
                                   <i className="fa-solid fa-xmark" style={{ color: '#dc2626', fontSize: '16px' }}></i>
                                 ) : (
-                                  <span>{opt.id}</span>
+                                  <span>({String.fromCharCode(65 + Number(opt.id))})</span>
                                 )}
                               </div>
                               <div
+                                className="cbt-option-content"
                                 style={styles.optionContent}
                                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(optText) }}
                               />
@@ -636,6 +638,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                             <h4 style={styles.solutionTitle}>Detailed Solution & Explanation</h4>
                           </div>
                           <div
+                            className="solution-content"
                             style={styles.solutionContent}
                             dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.solutionHtml) }}
                           />
@@ -643,7 +646,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                       ) : (
                         <div style={styles.noSolutionBox}>
                           <i className="fa-regular fa-comment-dots" style={{ marginRight: '6px' }}></i>
-                          Official answer key is option {q.correctOptionId}. Detailed editorial solution is not provided in source.
+                          Official answer key is option ({String.fromCharCode(65 + Number(q.correctOptionId))}). Detailed editorial solution is not provided in source.
                         </div>
                       )}
 

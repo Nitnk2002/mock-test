@@ -32,6 +32,19 @@ export default function TestTile({
 
   const durationMin = Math.round((test.durationSeconds || 3600) / 60);
 
+  // Language chip determination (EN, HI, EN+HI)
+  let langLabel = 'EN';
+  const rawLang = (test.language || '').toLowerCase();
+  const rawLangs = (test.languages || '').toLowerCase();
+  const isBilingual = rawLang.includes('bilingual') || (rawLangs.includes('en') && rawLangs.includes('hi'));
+  if (isBilingual) {
+    langLabel = 'EN+HI';
+  } else if (rawLang.includes('hindi') || (rawLangs.includes('hi') && !rawLangs.includes('en'))) {
+    langLabel = 'HI';
+  } else {
+    langLabel = 'EN';
+  }
+
   const handleSaveTitle = async (e) => {
     e.preventDefault();
     if (!editTitleVal.trim() || editTitleVal.trim() === test.displayTitle) {
@@ -102,16 +115,21 @@ export default function TestTile({
           </div>
         </div>
 
-        {/* Status Chip */}
-        <span
-          style={{
-            ...styles.statusChip,
-            backgroundColor: statusBadge.bg,
-            color: statusBadge.color,
-          }}
-        >
-          {statusBadge.label}
-        </span>
+        {/* Chips Column: Language Chip & Status Chip */}
+        <div style={styles.badgeColumn}>
+          <span style={styles.langChip} title={`Language: ${langLabel}`}>
+            {langLabel}
+          </span>
+          <span
+            style={{
+              ...styles.statusChip,
+              backgroundColor: statusBadge.bg,
+              color: statusBadge.color,
+            }}
+          >
+            {statusBadge.label}
+          </span>
+        </div>
       </div>
 
       {/* Subtle Badges: Missing Images & Estimated Time */}
@@ -291,6 +309,23 @@ const styles = {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     cursor: 'help',
+  },
+  badgeColumn: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: '4px',
+    flexShrink: 0,
+  },
+  langChip: {
+    fontSize: '10px',
+    fontWeight: 700,
+    padding: '2px 6px',
+    borderRadius: '4px',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-main)',
+    border: '1px solid var(--border-color)',
+    letterSpacing: '0.04em',
   },
   statusChip: {
     fontSize: '11px',

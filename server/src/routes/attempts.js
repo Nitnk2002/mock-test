@@ -559,7 +559,7 @@ router.get('/:id/questions', (req, res) => {
 
     // Clean options: strictly id and text with fallback to array index
     const cleanOptions = parsedOptions.map((opt, oIdx) => {
-      const optId = (opt.id !== undefined && opt.id !== null) ? Number(opt.id) : (oIdx + 1);
+      const optId = (opt.id !== undefined && opt.id !== null) ? Number(opt.id) : oIdx;
       const textEn = opt.text_en || opt.en || opt.text || '';
       const textHi = opt.text_hi || opt.hi || '';
       return {
@@ -1140,7 +1140,7 @@ router.get('/:id/review', (req, res) => {
       questionEn: q.question_en || '',
       questionHi: q.question_hi || '',
       options: parsedOptions.map((opt, oIdx) => {
-        const optId = (opt.id !== undefined && opt.id !== null) ? Number(opt.id) : (oIdx + 1);
+        const optId = (opt.id !== undefined && opt.id !== null) ? Number(opt.id) : oIdx;
         const textEn = opt.textEn || opt.text_en || opt.en || opt.text || '';
         const textHi = opt.textHi || opt.text_hi || opt.hi || '';
         return {

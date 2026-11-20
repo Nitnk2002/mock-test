@@ -13,7 +13,7 @@ process.env.USERS_DB_PATH = testUsersDbPath;
 process.env.ADMIN_USERNAME = 'result_admin';
 process.env.ADMIN_PASSWORD = 'ResultAdminPassword@123';
 
-const { usersDb, getContentDb } = require('../src/db/connection');
+const { usersDb, getContentDb, verifyContentDbInvariants } = require('../src/db/connection');
 const { hashPassword } = require('../src/utils/password');
 const { seedAdmin } = require('../src/db/seed');
 const app = require('../src/index');
@@ -481,4 +481,143 @@ test('10. Real question wrong answer drops score by penalty and never increases'
   assert.strictEqual(resRes.data.incorrectCount, 1);
   assert.strictEqual(resRes.data.correctCount, 0);
 });
+
+test('11. Invariant: verifyContentDbInvariants asserts negative_marks >= 0', () => {
+  const contentDb = getContentDb();
+  // Live content.db must pass invariant without error
+  assert.doesNotThrow(() => {
+    verifyContentDbInvariants(contentDb);
+  });
+
+  const Database = require('better-sqlite3');
+  // Mock DB with negative marks < 0 in questions table must throw
+  const mockDb1 = new Database(':memory:');
+  mockDb1.exec(`
+    CREATE TABLE questions (negative_marks REAL);
+    INSERT INTO questions VALUES (-0.25);
+    CREATE TABLE tests (negative_marks_per_question REAL);
+  `);
+  assert.throws(() => {
+    verifyContentDbInvariants(mockDb1);
+  }, /negative_marks < 0/);
+  mockDb1.close();
+
+  // Mock DB with negative marks < 0 in tests table must throw
+  const mockDb2 = new Database(':memory:');
+  mockDb2.exec(`
+    CREATE TABLE questions (negative_marks REAL);
+    CREATE TABLE tests (negative_marks_per_question REAL);
+    INSERT INTO tests VALUES (-0.5);
+  `);
+  assert.throws(() => {
+    verifyContentDbInvariants(mockDb2);
+  }, /negative_marks_per_question < 0/);
+  mockDb2.close();
+});
+
+test('12. Hand-computed scoring of REAL questions from each template T1 to T5 (correct, wrong, skipped)', async () => {
+  const contentDb = getContentDb();
+  const templateTestMap = {
+    T1: 'OLIVEBOARD_1000__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_156',
+    T2: 'OLIVEBOARD_111_OLIVEBOARD_CGL_2025_T-2_MOCK_-1',
+    T3: 'PUNDIT_S_PAID_MOCKS_100_a6tmf_hn_mocks_wallah',
+    T4: 'OLIVEBOARD_148_EM_CGL_T-1__1',
+    T5: 'OLIVEBOARD_10__SSC_CGL_MOCKS_2025_SSC_CGL4',
+  };
+
+  for (const [cluster, testId] of Object.entries(templateTestMap)) {
+    const qRows = contentDb.prepare(`
+      SELECT question_index, correct_option_id, marks, negative_marks, is_qualifying
+      FROM questions
+      WHERE test_id = ? AND media_missing = 0 AND correct_option_id IS NOT NULL
+      ORDER BY question_index ASC
+      LIMIT 3
+    `).all(testId);
+
+    assert.strictEqual(qRows.length, 3, `Must have at least 3 playable questions for template ${cluster}`);
+    const [q1, q2, q3] = qRows;
+
+    const startRes = await makeRequest('/api/attempts', {
+      method: 'POST',
+      cookie: userACookie,
+      body: { testId },
+    });
+    assert.strictEqual(startRes.status, 201, `Failed to start attempt for ${cluster}`);
+    const attId = startRes.data.attemptId;
+
+    // Q1: Correct
+    const q1Chosen = Number(q1.correct_option_id);
+    // Q2: Wrong
+    const q2Chosen = (Number(q2.correct_option_id) + 1) % 4;
+    // Q3: Skipped (no entry or chosenOption: null)
+
+    const expectedScore = Number((Number(q1.marks) - Math.abs(Number(q2.negative_marks))).toFixed(2));
+
+    await makeRequest(`/api/attempts/${attId}/responses`, {
+      method: 'PUT',
+      cookie: userACookie,
+      body: {
+        responses: [
+          { questionIndex: q1.question_index, chosenOption: q1Chosen, status: 'answered', timeSpentDelta: 10, seq: 1 },
+          { questionIndex: q2.question_index, chosenOption: q2Chosen, status: 'answered', timeSpentDelta: 15, seq: 2 },
+          { questionIndex: q3.question_index, chosenOption: null, status: 'not_answered', timeSpentDelta: 5, seq: 3 },
+        ],
+        currentQuestionIdx: q3.question_index,
+      },
+    });
+
+    const submitRes = await makeRequest(`/api/attempts/${attId}/submit`, {
+      method: 'POST',
+      cookie: userACookie,
+    });
+    assert.strictEqual(submitRes.status, 200, `Failed to submit attempt for ${cluster}`);
+    assert.strictEqual(submitRes.data.totalScore, expectedScore, `Total score for ${cluster} must match hand-computed score`);
+
+    const resultRes = await makeRequest(`/api/attempts/${attId}/result`, { cookie: userACookie });
+    assert.strictEqual(resultRes.status, 200);
+    assert.strictEqual(resultRes.data.totalScore, expectedScore, `Result totalScore for ${cluster} mismatch`);
+    assert.strictEqual(resultRes.data.correctCount, 1, `Correct count for ${cluster} must be 1`);
+    assert.strictEqual(resultRes.data.incorrectCount, 1, `Incorrect count for ${cluster} must be 1`);
+    assert.strictEqual(resultRes.data.negativeMarksLost, Math.abs(Number(q2.negative_marks)), `Negative marks lost for ${cluster} mismatch`);
+  }
+});
+
+test('13. Legacy negative convention in input or DB can never raise a score', async () => {
+  const contentDb = getContentDb();
+  const q = contentDb.prepare(`
+    SELECT test_id, question_index, correct_option_id, marks, negative_marks
+    FROM questions
+    WHERE is_qualifying = 0 AND negative_marks > 0
+    LIMIT 1
+  `).get();
+
+  const startRes = await makeRequest('/api/attempts', {
+    method: 'POST',
+    cookie: userACookie,
+    body: { testId: q.test_id },
+  });
+  const attId = startRes.data.attemptId;
+
+  const wrongOption = (Number(q.correct_option_id) + 1) % 4;
+
+  await makeRequest(`/api/attempts/${attId}/responses`, {
+    method: 'PUT',
+    cookie: userACookie,
+    body: {
+      responses: [
+        { questionIndex: q.question_index, chosenOption: wrongOption, status: 'answered', timeSpentDelta: 5, seq: 1 },
+      ],
+      currentQuestionIdx: q.question_index,
+    },
+  });
+
+  const submitRes = await makeRequest(`/api/attempts/${attId}/submit`, {
+    method: 'POST',
+    cookie: userACookie,
+  });
+  assert.strictEqual(submitRes.status, 200);
+  assert.ok(submitRes.data.totalScore < 0, 'Score must be negative after incorrect answer, never positive');
+  assert.strictEqual(submitRes.data.totalScore, -Math.abs(Number(q.negative_marks)));
+});
+
 

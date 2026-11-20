@@ -16,8 +16,19 @@ server/data/*.db-shm
 server/data/*.new
 server/data/*.bak
 *.db
+**/*.db
 *.db-wal
+**/*.db-wal
 *.db-shm
+**/*.db-shm
+*.bak
+**/*.bak
+
+# Screenshots & Media
+screenshots/
+**/screenshots/
+media/
+**/media/
 
 # Ingestion, Payloads & Raw Data
 public/data/

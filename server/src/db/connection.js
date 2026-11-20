@@ -80,11 +80,29 @@ usersDb.exec(`
 
 // 2. Content Database (Read-Only)
 let contentDb = null;
+
+function verifyContentDbInvariants(db) {
+  if (!db) return;
+  const invalidNegativeMarks = db.prepare(`
+    SELECT COUNT(*) as count FROM questions WHERE negative_marks < 0
+  `).get();
+  if (invalidNegativeMarks && invalidNegativeMarks.count > 0) {
+    throw new Error(`Content DB invariant violation: found ${invalidNegativeMarks.count} questions with negative_marks < 0`);
+  }
+  const invalidTestNegativeMarks = db.prepare(`
+    SELECT COUNT(*) as count FROM tests WHERE negative_marks_per_question < 0
+  `).get();
+  if (invalidTestNegativeMarks && invalidTestNegativeMarks.count > 0) {
+    throw new Error(`Content DB invariant violation: found ${invalidTestNegativeMarks.count} tests with negative_marks_per_question < 0`);
+  }
+}
+
 function getContentDb() {
   if (!contentDb) {
     if (fs.existsSync(config.CONTENT_DB_PATH)) {
       contentDb = new Database(config.CONTENT_DB_PATH, { readonly: true, fileMustExist: true });
       contentDb.pragma('query_only = ON');
+      verifyContentDbInvariants(contentDb);
     } else {
       contentDb = null;
     }
@@ -147,4 +165,5 @@ module.exports = {
   appDb: usersDb, // Alias for backward compatibility
   getContentDb,
   backfillAttemptMetadata,
+  verifyContentDbInvariants,
 };

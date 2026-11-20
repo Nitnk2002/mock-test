@@ -577,4 +577,191 @@ router.patch('/:id/title', requireAdmin, (req, res) => {
   });
 });
 
+/**
+ * GET /api/tests/:id/sections
+ * Returns test sections, timing mode, and section durations
+ */
+router.get('/:id/sections', (req, res) => {
+  const testId = req.params.id;
+  const contentDb = getContentDb();
+  if (!contentDb) return res.status(503).json({ error: 'Content database unavailable' });
+
+  const test = contentDb.prepare('SELECT id, title, category, test_type, duration_seconds, timing_mode FROM tests WHERE id = ?').get(testId);
+  if (!test) return res.status(404).json({ error: 'Test not found' });
+
+  const rawSections = contentDb.prepare(`
+    SELECT section_index, name, first_q, last_q, duration_seconds
+    FROM test_sections
+    WHERE test_id = ?
+    ORDER BY section_index ASC
+  `).all(testId);
+
+  let sections = rawSections;
+  if (sections.length === 0) {
+    const qSecs = contentDb.prepare(`
+      SELECT DISTINCT section_name
+      FROM questions
+      WHERE test_id = ?
+      ORDER BY question_index ASC
+    `).all(testId).map(q => q.section_name || 'General');
+
+    sections = qSecs.map((name, idx) => ({
+      section_index: idx,
+      name,
+      first_q: null,
+      last_q: null,
+      duration_seconds: 900
+    }));
+  }
+
+  const isSingleSection = sections.length <= 1 || (sections.length === 1 && sections[0].name.toLowerCase() === 'general');
+
+  const override = usersDb.prepare('SELECT timing_mode, section_durations_json FROM test_overrides WHERE test_id = ?').get(testId);
+  let overrideDurations = {};
+  if (override && override.section_durations_json) {
+    try { overrideDurations = JSON.parse(override.section_durations_json); } catch {}
+  }
+
+  const effectiveTimingMode = (override && override.timing_mode) || test.timing_mode || 'overall';
+
+  res.json({
+    testId,
+    title: test.title,
+    category: test.category,
+    testType: test.test_type,
+    timingMode: effectiveTimingMode,
+    isSingleSection,
+    sections: sections.map(s => ({
+      name: s.name,
+      durationSeconds: overrideDurations[s.name] || s.duration_seconds || 900,
+      defaultDurationSeconds: s.duration_seconds || 900
+    }))
+  });
+});
+
+/**
+ * PATCH /api/tests/:id/timing (Admin only)
+ * Set timing mode (overall/sectional) and per-section durations
+ */
+router.patch('/:id/timing', requireAdmin, (req, res) => {
+  const testId = req.params.id;
+  const { timingMode, sectionDurations } = req.body || {};
+
+  if (!timingMode || !['overall', 'sectional'].includes(timingMode)) {
+    return res.status(400).json({ error: "timingMode must be 'overall' or 'sectional'" });
+  }
+
+  const contentDb = getContentDb();
+  if (!contentDb) return res.status(503).json({ error: 'Content database unavailable' });
+
+  // Check section count
+  const rawSections = contentDb.prepare('SELECT COUNT(*) as count FROM test_sections WHERE test_id = ?').get(testId)?.count || 0;
+  let secCount = rawSections;
+  if (secCount === 0) {
+    secCount = contentDb.prepare('SELECT COUNT(DISTINCT section_name) as count FROM questions WHERE test_id = ?').get(testId)?.count || 0;
+  }
+
+  if (timingMode === 'sectional' && secCount <= 1) {
+    return res.status(400).json({
+      error: 'Sectional timing is impossible for tests with only one section (General).'
+    });
+  }
+
+  const sectionDurationsJson = sectionDurations ? JSON.stringify(sectionDurations) : null;
+  const now = new Date().toISOString();
+
+  usersDb.prepare(`
+    INSERT INTO test_overrides (test_id, timing_mode, section_durations_json, updated_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(test_id) DO UPDATE SET
+      timing_mode = excluded.timing_mode,
+      section_durations_json = excluded.section_durations_json,
+      updated_at = excluded.updated_at
+  `).run(testId, timingMode, sectionDurationsJson, now);
+
+  res.json({
+    message: `Test '${testId}' timing mode updated to '${timingMode}'`,
+    testId,
+    timingMode,
+    sectionDurations: sectionDurations || null
+  });
+});
+
+/**
+ * POST /api/tests/bulk-timing (Admin only)
+ * Bulk update timing mode by category and test type
+ */
+router.post('/bulk-timing', requireAdmin, (req, res) => {
+  const { category, testType, timingMode, sectionDurationSeconds } = req.body || {};
+
+  if (!timingMode || !['overall', 'sectional'].includes(timingMode)) {
+    return res.status(400).json({ error: "timingMode must be 'overall' or 'sectional'" });
+  }
+
+  const contentDb = getContentDb();
+  if (!contentDb) return res.status(503).json({ error: 'Content database unavailable' });
+
+  let sql = 'SELECT id, title FROM tests WHERE is_current = 1 AND is_hidden = 0';
+  const params = [];
+  if (category) {
+    sql += ' AND category = ?';
+    params.push(category);
+  }
+  if (testType) {
+    sql += ' AND test_type = ?';
+    params.push(testType);
+  }
+
+  const matchingTests = contentDb.prepare(sql).all(...params);
+  let updatedCount = 0;
+  let skippedSingleSectionCount = 0;
+  const now = new Date().toISOString();
+
+  const updateOverrideStmt = usersDb.prepare(`
+    INSERT INTO test_overrides (test_id, timing_mode, section_durations_json, updated_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(test_id) DO UPDATE SET
+      timing_mode = excluded.timing_mode,
+      section_durations_json = excluded.section_durations_json,
+      updated_at = excluded.updated_at
+  `);
+
+  const runBulk = usersDb.transaction(() => {
+    for (const t of matchingTests) {
+      if (timingMode === 'sectional') {
+        const secRows = contentDb.prepare('SELECT name FROM test_sections WHERE test_id = ?').all(t.id);
+        const distinctSecNames = secRows.length > 0
+          ? secRows.map(s => s.name)
+          : contentDb.prepare('SELECT DISTINCT section_name FROM questions WHERE test_id = ?').all(t.id).map(q => q.section_name || 'General');
+
+        if (distinctSecNames.length <= 1) {
+          skippedSingleSectionCount++;
+          continue;
+        }
+
+        const secDurations = {};
+        const dur = (Number(sectionDurationSeconds) && Number(sectionDurationSeconds) > 0) ? Number(sectionDurationSeconds) : 900;
+        distinctSecNames.forEach(name => {
+          secDurations[name] = dur;
+        });
+
+        updateOverrideStmt.run(t.id, timingMode, JSON.stringify(secDurations), now);
+        updatedCount++;
+      } else {
+        updateOverrideStmt.run(t.id, timingMode, null, now);
+        updatedCount++;
+      }
+    }
+  });
+
+  runBulk();
+
+  res.json({
+    message: `Bulk timing update complete: ${updatedCount} tests updated, ${skippedSingleSectionCount} single-section tests skipped.`,
+    updatedCount,
+    skippedSingleSectionCount,
+    timingMode
+  });
+});
+
 module.exports = router;

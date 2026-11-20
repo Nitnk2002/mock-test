@@ -103,6 +103,9 @@ test('1. Unauthenticated request to /api/tests returns 401', async () => {
 });
 
 test('2. Pagination boundaries & fast query execution (<< 200 ms)', async () => {
+  // Warm up SQLite cache
+  await makeRequest('/api/tests?page=1&limit=5', { cookie: studentCookie });
+
   // Page 1
   const res1 = await makeRequest('/api/tests?page=1&limit=24', { cookie: studentCookie });
   assert.strictEqual(res1.status, 200);

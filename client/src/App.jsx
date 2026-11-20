@@ -14,6 +14,7 @@ import AttemptsHistoryPage from './pages/AttemptsHistoryPage';
 import BookmarksPage from './pages/BookmarksPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import AdminSectionalTimingPage from './pages/AdminSectionalTimingPage';
 import Navbar from './components/Navbar';
 import Toast from './components/Toast';
 
@@ -362,6 +363,14 @@ function AppContent() {
 
         {currentView === 'admin_users' && user.role === 'admin' && (
           <AdminUsersPage onBack={() => setCurrentView('home')} />
+        )}
+
+        {currentView === 'admin_sectional' && user.role === 'admin' && (
+          <AdminSectionalTimingPage
+            onBack={() => setCurrentView('home')}
+            showSuccess={showSuccess}
+            showError={showError}
+          />
         )}
 
         {currentView === 'change_password' && (

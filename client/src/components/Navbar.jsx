@@ -262,6 +262,17 @@ export default function Navbar({
                         <i className="fa-solid fa-users-gear" style={{ ...styles.menuIcon, color: '#f59e0b' }}></i>
                         <span>User Management</span>
                       </button>
+
+                      <button
+                        id="menu-item-admin-sectional"
+                        type="button"
+                        onClick={() => handleMenuClick('admin_sectional')}
+                        style={styles.dropdownItem}
+                        role="menuitem"
+                      >
+                        <i className="fa-solid fa-stopwatch-20" style={{ ...styles.menuIcon, color: '#f59e0b' }}></i>
+                        <span>Sectional Timing Admin</span>
+                      </button>
                     </>
                   )}
 

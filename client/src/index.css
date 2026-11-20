@@ -254,14 +254,106 @@ button, input, select, textarea {
 [data-theme="dark"] .math-exp,
 [data-theme="dark"] .cbt-question-content,
 [data-theme="dark"] .cbt-option-content,
-[data-theme="dark"] .cbt-solution-content {
+[data-theme="dark"] .cbt-solution-content,
+[data-theme="dark"] .solution-content {
   color: var(--text-main) !important;
 }
 
-[data-theme="dark"] .cbt-question-content span,
-[data-theme="dark"] .cbt-option-content span,
-[data-theme="dark"] .cbt-solution-content span {
+[data-theme="dark"] .cbt-question-content span:not([style*="color: #"], [style*="color: red"], [style*="color: green"], [style*="color: rgb"]),
+[data-theme="dark"] .cbt-option-content span:not([style*="color: #"], [style*="color: red"], [style*="color: green"], [style*="color: rgb"]),
+[data-theme="dark"] .cbt-solution-content span:not([style*="color: #"], [style*="color: red"], [style*="color: green"], [style*="color: rgb"]),
+[data-theme="dark"] .solution-content span:not([style*="color: #"], [style*="color: red"], [style*="color: green"], [style*="color: rgb"]) {
   color: inherit !important;
+}
+
+/* Neutralize near-black inline text colors while preserving semantic colors (red, green, blue) */
+[data-theme="dark"] .cbt-question-content [style*="color: #000"],
+[data-theme="dark"] .cbt-question-content [style*="color: #000000"],
+[data-theme="dark"] .cbt-question-content [style*="color: black"],
+[data-theme="dark"] .cbt-question-content [style*="color: rgb(0, 0, 0)"],
+[data-theme="dark"] .cbt-question-content [style*="color: #111"],
+[data-theme="dark"] .cbt-question-content [style*="color: #222"],
+[data-theme="dark"] .cbt-question-content [style*="color: #333"],
+[data-theme="dark"] .cbt-option-content [style*="color: #000"],
+[data-theme="dark"] .cbt-option-content [style*="color: #000000"],
+[data-theme="dark"] .cbt-option-content [style*="color: black"],
+[data-theme="dark"] .cbt-option-content [style*="color: rgb(0, 0, 0)"],
+[data-theme="dark"] .cbt-option-content [style*="color: #111"],
+[data-theme="dark"] .cbt-option-content [style*="color: #222"],
+[data-theme="dark"] .cbt-option-content [style*="color: #333"],
+[data-theme="dark"] .cbt-solution-content [style*="color: #000"],
+[data-theme="dark"] .cbt-solution-content [style*="color: #000000"],
+[data-theme="dark"] .cbt-solution-content [style*="color: black"],
+[data-theme="dark"] .cbt-solution-content [style*="color: rgb(0, 0, 0)"],
+[data-theme="dark"] .cbt-solution-content [style*="color: #111"],
+[data-theme="dark"] .cbt-solution-content [style*="color: #222"],
+[data-theme="dark"] .cbt-solution-content [style*="color: #333"],
+[data-theme="dark"] .solution-content [style*="color: #000"],
+[data-theme="dark"] .solution-content [style*="color: #000000"],
+[data-theme="dark"] .solution-content [style*="color: black"],
+[data-theme="dark"] .solution-content [style*="color: rgb(0, 0, 0)"] {
+  color: var(--text-main) !important;
+}
+
+/* Neutralize white/light inline backgrounds */
+[data-theme="dark"] .cbt-question-content [style*="background: #fff"],
+[data-theme="dark"] .cbt-question-content [style*="background: white"],
+[data-theme="dark"] .cbt-question-content [style*="background-color: #fff"],
+[data-theme="dark"] .cbt-question-content [style*="background-color: white"],
+[data-theme="dark"] .cbt-question-content [style*="background-color: rgb(255, 255, 255)"],
+[data-theme="dark"] .cbt-option-content [style*="background: #fff"],
+[data-theme="dark"] .cbt-option-content [style*="background: white"],
+[data-theme="dark"] .cbt-option-content [style*="background-color: #fff"],
+[data-theme="dark"] .cbt-option-content [style*="background-color: white"],
+[data-theme="dark"] .cbt-solution-content [style*="background: #fff"],
+[data-theme="dark"] .cbt-solution-content [style*="background: white"],
+[data-theme="dark"] .cbt-solution-content [style*="background-color: #fff"],
+[data-theme="dark"] .cbt-solution-content [style*="background-color: white"],
+[data-theme="dark"] .solution-content [style*="background: #fff"],
+[data-theme="dark"] .solution-content [style*="background: white"],
+[data-theme="dark"] .solution-content [style*="background-color: #fff"],
+[data-theme="dark"] .solution-content [style*="background-color: white"] {
+  background-color: transparent !important;
+}
+
+/* Tables in Dark Mode */
+[data-theme="dark"] .cbt-question-content table,
+[data-theme="dark"] .cbt-option-content table,
+[data-theme="dark"] .cbt-solution-content table,
+[data-theme="dark"] .solution-content table {
+  border-color: var(--border-color) !important;
+  color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .cbt-question-content table th,
+[data-theme="dark"] .cbt-question-content table td,
+[data-theme="dark"] .cbt-option-content table th,
+[data-theme="dark"] .cbt-option-content table td,
+[data-theme="dark"] .cbt-solution-content table th,
+[data-theme="dark"] .cbt-solution-content table td,
+[data-theme="dark"] .solution-content table th,
+[data-theme="dark"] .solution-content table td {
+  border-color: var(--border-color) !important;
+  background-color: var(--bg-surface) !important;
+  color: var(--text-main) !important;
+}
+
+/* Semantic colors kept vibrant and readable */
+[data-theme="dark"] [style*="color: green"],
+[data-theme="dark"] [style*="color: #008000"],
+[data-theme="dark"] [style*="color: #00ff00"],
+[data-theme="dark"] [style*="color: #10b981"],
+[data-theme="dark"] [style*="color: #16a34a"],
+[data-theme="dark"] [style*="color: #22c55e"] {
+  color: #4ade80 !important; /* Bright accessible green */
+}
+
+[data-theme="dark"] [style*="color: red"],
+[data-theme="dark"] [style*="color: #ff0000"],
+[data-theme="dark"] [style*="color: #ef4444"],
+[data-theme="dark"] [style*="color: #dc2626"],
+[data-theme="dark"] [style*="color: #b91c1c"] {
+  color: #f87171 !important; /* Bright accessible red */
 }
 
 [data-theme="dark"] .math-line {
