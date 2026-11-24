@@ -513,6 +513,20 @@ test('11. Invariant: verifyContentDbInvariants asserts negative_marks >= 0', () 
     verifyContentDbInvariants(mockDb2);
   }, /negative_marks_per_question < 0/);
   mockDb2.close();
+
+  // Served question with NULL key must throw; unplayable no_key and dead-image rows must not
+  const mockDb3 = new Database(':memory:');
+  mockDb3.exec(`
+    CREATE TABLE questions (negative_marks REAL, correct_option_id INTEGER, media_missing INTEGER, unplayable_reason TEXT);
+    CREATE TABLE tests (negative_marks_per_question REAL);
+    INSERT INTO questions VALUES (0.25, NULL, 0, 'no_key');
+    INSERT INTO questions VALUES (0.25, NULL, 1, 'dead_image');
+    INSERT INTO questions VALUES (0.25, 2, 0, NULL);
+  `);
+  assert.doesNotThrow(() => verifyContentDbInvariants(mockDb3));
+  mockDb3.exec(`INSERT INTO questions VALUES (0.25, NULL, 0, NULL);`);
+  assert.throws(() => verifyContentDbInvariants(mockDb3), /NULL correct_option_id/);
+  mockDb3.close();
 });
 
 test('12. Hand-computed scoring of REAL questions from each template T1 to T5 (correct, wrong, skipped)', async () => {

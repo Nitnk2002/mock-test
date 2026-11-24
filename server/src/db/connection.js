@@ -104,6 +104,19 @@ function verifyContentDbInvariants(db) {
   if (invalidTestNegativeMarks && invalidTestNegativeMarks.count > 0) {
     throw new Error(`Content DB invariant violation: found ${invalidTestNegativeMarks.count} tests with negative_marks_per_question < 0`);
   }
+
+  // No served question may have a NULL answer key.
+  // Served rule (same as the questions endpoint): media_missing = 0 AND unplayable_reason IS NULL.
+  const qCols = db.prepare('PRAGMA table_info(questions)').all().map((c) => c.name);
+  if (qCols.includes('correct_option_id')) {
+    const servedNoKey = qCols.includes('unplayable_reason')
+      ? "correct_option_id IS NULL AND COALESCE(media_missing, 0) = 0 AND unplayable_reason IS NULL"
+      : "correct_option_id IS NULL AND COALESCE(media_missing, 0) = 0";
+    const bad = db.prepare(`SELECT COUNT(*) AS count FROM questions WHERE ${servedNoKey}`).get();
+    if (bad && bad.count > 0) {
+      throw new Error(`Content DB invariant violation: found ${bad.count} served questions with NULL correct_option_id (must be unplayable_reason='no_key')`);
+    }
+  }
 }
 
 function getContentDb() {
