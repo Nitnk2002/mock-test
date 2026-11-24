@@ -41,23 +41,23 @@ export default function QuestionPalette({
     let radius = '4px';
 
     if (status === 'answered') {
-      bg = '#16a34a';
+      bg = '#15803d';
       text = '#ffffff';
-      border = isCurrent ? '2px solid #14532d' : '1px solid #16a34a';
+      border = isCurrent ? '2px solid #14532d' : '1px solid #15803d';
     } else if (status === 'not_answered') {
-      bg = '#ea580c';
+      bg = '#c2410c';
       text = '#ffffff';
-      border = isCurrent ? '2px solid #7c2d12' : '1px solid #ea580c';
+      border = isCurrent ? '2px solid #7c2d12' : '1px solid #c2410c';
     } else if (status === 'marked') {
-      bg = '#7c3aed';
+      bg = '#6d28d9';
       text = '#ffffff';
       radius = '50%';
-      border = isCurrent ? '2px solid #4c1d95' : '1px solid #7c3aed';
+      border = isCurrent ? '2px solid #4c1d95' : '1px solid #6d28d9';
     } else if (status === 'answered_marked') {
-      bg = '#7c3aed';
+      bg = '#6d28d9';
       text = '#ffffff';
       radius = '50%';
-      border = isCurrent ? '2px solid #4c1d95' : '1px solid #7c3aed';
+      border = isCurrent ? '2px solid #4c1d95' : '1px solid #6d28d9';
     }
 
     return {
@@ -108,11 +108,11 @@ export default function QuestionPalette({
       <div style={styles.legendContainer}>
         <div style={styles.legendRow}>
           <div style={styles.legendItem}>
-            <span style={{ ...styles.legendBadge, backgroundColor: '#16a34a' }}>{answeredCount}</span>
+            <span style={{ ...styles.legendBadge, backgroundColor: '#15803d' }}>{answeredCount}</span>
             <span>Answered</span>
           </div>
           <div style={styles.legendItem}>
-            <span style={{ ...styles.legendBadge, backgroundColor: '#ea580c' }}>{notAnsweredCount}</span>
+            <span style={{ ...styles.legendBadge, backgroundColor: '#c2410c' }}>{notAnsweredCount}</span>
             <span>Not Answered</span>
           </div>
         </div>
@@ -123,13 +123,13 @@ export default function QuestionPalette({
             <span>Not Visited</span>
           </div>
           <div style={styles.legendItem}>
-            <span style={{ ...styles.legendBadge, backgroundColor: '#7c3aed' }}>{markedCount}</span>
+            <span style={{ ...styles.legendBadge, backgroundColor: '#6d28d9' }}>{markedCount}</span>
             <span>Marked for Review</span>
           </div>
         </div>
 
         <div style={styles.legendItem}>
-          <span style={{ ...styles.legendBadge, backgroundColor: '#7c3aed', position: 'relative' }}>
+          <span style={{ ...styles.legendBadge, backgroundColor: '#6d28d9', position: 'relative' }}>
             {answeredMarkedCount}
             <span style={styles.legendDot}></span>
           </span>

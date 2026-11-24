@@ -196,7 +196,7 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(200);
 
-    // Verify 5 Palette States keep WCAG AA contrast (4.5:1 for normal, 3:1 for bold/large 14px)
+    // Verify 5 Palette States keep WCAG AA contrast (>= 4.5:1 for normal text) in Light & Dark
     const paletteContrasts = await page.evaluate(() => {
       function getLuminance(r, g, b) {
         const a = [r, g, b].map((v) => {
@@ -211,11 +211,12 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
         return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
       }
       const states = [
-        { name: 'answered', text: [255, 255, 255], bg: [22, 163, 74] },        // #ffffff on #16a34a
-        { name: 'not_answered', text: [255, 255, 255], bg: [234, 88, 12] },     // #ffffff on #ea580c
-        { name: 'marked', text: [255, 255, 255], bg: [124, 58, 237] },          // #ffffff on #7c3aed
-        { name: 'answered_marked', text: [255, 255, 255], bg: [124, 58, 237] }, // #ffffff on #7c3aed
-        { name: 'not_visited', text: [30, 41, 59], bg: [241, 245, 249] }        // #1e293b on #f1f5f9
+        { name: 'answered', text: [255, 255, 255], bg: [21, 128, 61] },          // #ffffff on #15803d (green-700)
+        { name: 'not_answered', text: [255, 255, 255], bg: [194, 65, 12] },       // #ffffff on #c2410c (orange-700)
+        { name: 'marked', text: [255, 255, 255], bg: [109, 40, 217] },            // #ffffff on #6d28d9 (purple-700)
+        { name: 'answered_marked', text: [255, 255, 255], bg: [109, 40, 217] },   // #ffffff on #6d28d9 (purple-700)
+        { name: 'not_visited_light', text: [30, 41, 59], bg: [241, 245, 249] },   // #1e293b on #f1f5f9
+        { name: 'not_visited_dark', text: [248, 250, 252], bg: [30, 41, 59] }     // #f8fafc on #1e293b
       ];
       return states.map((s) => ({
         name: s.name,
@@ -223,9 +224,9 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
       }));
     });
     for (const c of paletteContrasts) {
-      assert.ok(c.ratio >= 3.0, `Palette state "${c.name}" must keep WCAG AA contrast (got ${c.ratio.toFixed(2)}:1)`);
+      assert.ok(c.ratio >= 4.5, `Palette state "${c.name}" must keep WCAG AA contrast >= 4.5:1 (got ${c.ratio.toFixed(2)}:1)`);
     }
-    console.log('         [PASS] All 5 Question Palette states keep WCAG AA contrast ratios (>= 3.0:1):');
+    console.log('         [PASS] All Question Palette states reach WCAG AA contrast >= 4.5:1:');
     paletteContrasts.forEach((c) => console.log(`                - ${c.name}: ${c.ratio.toFixed(2)}:1`));
 
     // Step 7: Save & Next
