@@ -599,11 +599,11 @@ router.get('/:id/questions', (req, res) => {
   }));
   const allQuestions = sections.flatMap((s) => s.questions);
 
-  // Check if test is truly bilingual (both EN and HI content present)
-  const hasEnContent = allQuestions.some((q) => q.questionEn.trim().length > 0 || q.options.some((o) => o.textEn.trim().length > 0));
-  const hasHiContent = allQuestions.some((q) => q.questionHi.trim().length > 0 || q.options.some((o) => o.textHi.trim().length > 0));
-  const isBilingual = hasEnContent && hasHiContent;
-  const defaultLanguage = (hasHiContent && !hasEnContent) ? 'hi' : 'en';
+  // Check if test is truly bilingual (both EN and HI content present AND test is marked bilingual)
+  const hasEnContent = allQuestions.some((q) => (q.questionEn || '').trim().length > 0 || (Array.isArray(q.options) && q.options.some((o) => (o.textEn || '').trim().length > 0)));
+  const hasHiContent = allQuestions.some((q) => (q.questionHi || '').trim().length > 0 || (Array.isArray(q.options) && q.options.some((o) => (o.textHi || '').trim().length > 0)));
+  const isBilingual = Boolean(test && (test.language === 'Bilingual' || (test.languages && test.languages.includes('en') && test.languages.includes('hi')))) && hasEnContent && hasHiContent;
+  const defaultLanguage = (test && test.language === 'Hindi') ? 'hi' : 'en';
 
   res.json({
     attemptId: attempt.id,
@@ -1005,6 +1005,8 @@ router.get('/:id/result', (req, res) => {
     negativeMarksLost: attempt.negative_marks_total || 0,
     totalTimeUsed: attempt.time_taken_seconds || 0,
     sections,
+    isBilingual: Boolean(test && (test.language === 'Bilingual' || (test.languages && test.languages.includes('en') && test.languages.includes('hi')))),
+    defaultLanguage: (test && test.language === 'Hindi') ? 'hi' : 'en',
     benchmark: {
       totalAttempts: benchmark?.totalAttempts || 1,
       averageScore: benchmark?.avgScore ? Number(benchmark.avgScore.toFixed(2)) : attempt.total_score,

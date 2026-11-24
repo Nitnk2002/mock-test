@@ -53,6 +53,24 @@ for (let i = 0; i < args.length; i++) {
 // User-Agent: Modern normal browser User-Agent
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
+// Known dead hosts that must be skipped without fetching and marked dead_image
+const KNOWN_DEAD_HOSTS = new Set([
+  'www.thepunditsofficial.in',
+  'thepunditsofficial.in',
+  'thepunditstesting.hranker.com',
+  'hranker.com',
+  'www.hranker.com',
+]);
+
+function isKnownDeadHost(rawUrl) {
+  try {
+    const h = new URL(rawUrl).hostname.toLowerCase();
+    return KNOWN_DEAD_HOSTS.has(h);
+  } catch {
+    return false;
+  }
+}
+
 // Helper: Magic byte sniffing
 function sniffImageMime(buffer) {
   if (!buffer || buffer.length < 8) return null;
@@ -278,18 +296,43 @@ async function main() {
   const manifest = loadManifest();
   let alreadyDownloadedCount = 0;
   let alreadyFailedCount = 0;
+  let knownDeadHostsCount = 0;
+  let manifestUpdated = false;
+
   for (const url of distinctUrls) {
+    if (isKnownDeadHost(url)) {
+      knownDeadHostsCount++;
+      if (!manifest[url]) {
+        manifest[url] = {
+          status: 'failed',
+          error: 'Known dead host (skipped without fetching)',
+          is_dead_host: true,
+          downloaded_at: new Date().toISOString(),
+          attempts: 0,
+        };
+        manifestUpdated = true;
+      }
+    }
     if (manifest[url]) {
       if (manifest[url].status === 'downloaded') alreadyDownloadedCount++;
       else if (manifest[url].status === 'failed') alreadyFailedCount++;
     }
   }
 
+  if (manifestUpdated && !IS_DRY_RUN) {
+    saveManifest(manifest);
+  }
+
+  const liveRemainingToFetch = Math.max(0, distinctUrls.length - alreadyDownloadedCount - alreadyFailedCount);
+  const liveEstimatedMB = Number(((liveRemainingToFetch * avgImageSizeBytes) / (1024 * 1024)).toFixed(1));
+
   console.log('Current Local Mirror Status:');
-  console.log(`  - Already downloaded & hashed: ${alreadyDownloadedCount} / ${distinctUrls.length}`);
+  console.log(`  - Total distinct image URLs:   ${distinctUrls.length}`);
+  console.log(`  - Known-dead hosts (skipped):  ${knownDeadHostsCount} URLs (thepunditsofficial.in, hranker.com)`);
+  console.log(`  - Already downloaded & hashed: ${alreadyDownloadedCount}`);
   console.log(`  - Marked failed previously:    ${alreadyFailedCount}`);
-  console.log(`  - Remaining to fetch:          ${distinctUrls.length - alreadyDownloadedCount - alreadyFailedCount}`);
-  console.log(`  - Estimated download size:     ~${estimatedTotalMB} MB\n`);
+  console.log(`  - Live URLs to fetch:          ${liveRemainingToFetch}`);
+  console.log(`  - Estimated download size:     ~${liveEstimatedMB} MB (at ~45 KB/img)\n`);
 
   // DRY-RUN EXIT
   if (IS_DRY_RUN) {

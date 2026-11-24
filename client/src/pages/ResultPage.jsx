@@ -508,20 +508,22 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                   </select>
                 )}
 
-                <div style={styles.langToggle}>
-                  <button
-                    onClick={() => setReviewLang('en')}
-                    style={reviewLang === 'en' ? styles.langBtnActive : styles.langBtn}
-                  >
-                    EN
-                  </button>
-                  <button
-                    onClick={() => setReviewLang('hi')}
-                    style={reviewLang === 'hi' ? styles.langBtnActive : styles.langBtn}
-                  >
-                    HI
-                  </button>
-                </div>
+                {resultData.isBilingual && (
+                  <div style={styles.langToggle}>
+                    <button
+                      onClick={() => setReviewLang('en')}
+                      style={reviewLang === 'en' ? styles.langBtnActive : styles.langBtn}
+                    >
+                      EN
+                    </button>
+                    <button
+                      onClick={() => setReviewLang('hi')}
+                      style={reviewLang === 'hi' ? styles.langBtnActive : styles.langBtn}
+                    >
+                      HI
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 

@@ -9,7 +9,7 @@ module.exports = function securityHeaders(req, res, next) {
 
   const imgSrc = config.MEDIA_MIRRORED
     ? "'self' data:"
-    : "'self' data: https://u1.oliveboard.in https://cms-cdn.classplus.co https://s1.practicemock.com https://static-appxdb-v2.akamai.net.in https://appx-db.akamai.net.in https://appxcontent.kaxa.in https://hranker.com";
+    : "'self' data: https://u1.oliveboard.in https://cms-cdn.classplus.co https://s1.practicemock.com https://static-appxdb-v2.akamai.net.in https://appx-db.akamai.net.in https://appxcontent.kaxa.in";
 
   res.setHeader(
     'Content-Security-Policy',
