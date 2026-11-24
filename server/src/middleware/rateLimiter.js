@@ -21,7 +21,7 @@ const loginIpLimiter = rateLimit({
  */
 const apiLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 120, // 120 req/min
+  max: 600, // 600 req/min per IP (study groups may share one NAT IP; autosave is chatty)
   standardHeaders: true,
   legacyHeaders: false,
   message: {
