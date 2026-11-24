@@ -14,6 +14,14 @@ if (!fs.existsSync(usersDbDir)) {
 const usersDb = new Database(config.USERS_DB_PATH);
 usersDb.pragma('journal_mode = WAL');
 usersDb.pragma('foreign_keys = ON');
+// Performance tuning (safe with WAL): wait on lock instead of failing, fewer fsyncs,
+// 64 MB page cache, temp tables in memory, bounded WAL growth.
+usersDb.pragma('busy_timeout = 5000');
+usersDb.pragma('synchronous = NORMAL');
+usersDb.pragma('cache_size = -65536');
+usersDb.pragma('temp_store = MEMORY');
+usersDb.pragma('wal_autocheckpoint = 1000');
+usersDb.pragma('journal_size_limit = 67108864');
 
 // Initialize schema on first run
 const initMigrationPath = path.join(__dirname, 'migrations', '001_initial.sql');
@@ -102,6 +110,10 @@ function getContentDb() {
     if (fs.existsSync(config.CONTENT_DB_PATH)) {
       contentDb = new Database(config.CONTENT_DB_PATH, { readonly: true, fileMustExist: true });
       contentDb.pragma('query_only = ON');
+      // Read-heavy 380 MB DB on a 12 GB host: large cache + memory-mapped I/O
+      contentDb.pragma('cache_size = -262144');   // 256 MB page cache
+      contentDb.pragma('mmap_size = 536870912');  // 512 MB mmap
+      contentDb.pragma('temp_store = MEMORY');
       verifyContentDbInvariants(contentDb);
     } else {
       contentDb = null;
@@ -160,7 +172,14 @@ function backfillAttemptMetadata() {
 
 backfillAttemptMetadata();
 
+function closeDatabases() {
+  try { usersDb.pragma('wal_checkpoint(TRUNCATE)'); } catch (e) {}
+  try { usersDb.close(); } catch (e) {}
+  try { if (contentDb) contentDb.close(); } catch (e) {}
+}
+
 module.exports = {
+  closeDatabases,
   usersDb,
   appDb: usersDb, // Alias for backward compatibility
   getContentDb,
