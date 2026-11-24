@@ -36,4 +36,8 @@ module.exports = {
   TRUST_PROXY: process.env.TRUST_PROXY !== undefined
     ? (process.env.TRUST_PROXY === 'true' ? true : (process.env.TRUST_PROXY === 'false' ? false : (!isNaN(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY)))
     : 1,
+  RESOURCE_PROFILE: (process.env.RESOURCE_PROFILE || 'small').toLowerCase(),
+  SQLITE_CONTENT_CACHE_KB: Number(process.env.SQLITE_CONTENT_CACHE_KB || ((process.env.RESOURCE_PROFILE || 'small').toLowerCase() === 'large' ? 262144 : 65536)),
+  SQLITE_CONTENT_MMAP_BYTES: Number(process.env.SQLITE_CONTENT_MMAP_BYTES || ((process.env.RESOURCE_PROFILE || 'small').toLowerCase() === 'large' ? 536870912 : 67108864)),
+  SQLITE_USERS_CACHE_KB: Number(process.env.SQLITE_USERS_CACHE_KB || ((process.env.RESOURCE_PROFILE || 'small').toLowerCase() === 'large' ? 65536 : 16384)),
 };

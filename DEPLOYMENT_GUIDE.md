@@ -37,7 +37,29 @@ docker compose ps && docker compose exec app curl -s http://127.0.0.1:3000/healt
 - Data persists in `~/mock-test/data` (users.db lives there - back it up). 
 - Update later: re-run rsync (step 2) then `docker compose up -d --build`.
 - Logs: `docker compose logs -f app`. Backup users.db: `docker compose exec app node -e "require('better-sqlite3')('/data/users.db').backup('/data/backup-'+Date.now()+'.db').then(()=>console.log('ok'))"`
-- Resource limits are set in docker-compose.yml (app 4 GB / 1.5 CPU, Caddy 256 MB) for the 2 OCPU / 12 GB box.
+- Resource profiles: The default profile is **SMALL** (1 GB VPS / AMD Micro: heap 512 MB, content.db cache 64 MB, mmap 64 MB, users.db cache 16 MB). For Oracle Ampere A1 (12 GB RAM), switch to **LARGE** by uncommenting `RESOURCE_PROFILE=large` and `NODE_OPTIONS=--max-old-space-size=2048` in `.env` (or `/etc/mocktest/mocktest.env`). The app prints the active profile on startup.
+
+### Docker Backup & Restore Commands
+- **Online Atomic Backup (No Downtime):**
+  ```bash
+  # Option A: Run native backup script against host data volume
+  USERS_DB_PATH="$HOME/mock-test/data/users.db" BACKUP_DIR="/var/backups/mocktest" ./deploy/backup.sh
+
+  # Option B: Run online backup inside container
+  docker compose exec app node -e "require('better-sqlite3')('/data/users.db').backup('/data/users_backup_'+Date.now()+'.db').then(()=>console.log('Backup created'))"
+  ```
+- **Database Restore (Atomic with Pre-Restore Safety Copy):**
+  ```bash
+  # 1. Stop the application container to release SQLite WAL locks
+  docker compose stop app
+
+  # 2. Run verified restore script targeting the host data volume
+  USERS_DB_PATH="$HOME/mock-test/data/users.db" ./deploy/restore.sh /var/backups/mocktest/daily/users_YYYYMMDD.db.gz
+
+  # 3. Fix UID/GID ownership and restart container
+  sudo chown -R 1000:1000 data
+  docker compose start app
+  ```
 
 The sections below describe the alternative **native (systemd + Caddy)** install; use one method or the other, not both.
 

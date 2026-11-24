@@ -11,8 +11,11 @@ WorkingDirectory=/var/www/mock-test/server
 # Load production secrets with strict file permissions
 EnvironmentFile=/etc/mocktest/mocktest.env
 
-# Tuned for 2 OCPU / 12 GB RAM (Oracle Ampere A1)
-ExecStart=/usr/bin/node --max-old-space-size=2048 src/index.js
+# Resource Profile: Default is SMALL (1 GB VPS). For LARGE (12 GB Ampere), set in /etc/mocktest/mocktest.env:
+#   RESOURCE_PROFILE=large
+#   NODE_OPTIONS=--max-old-space-size=2048
+# and set MemoryMax=4G, MemoryHigh=3G below.
+ExecStart=/usr/bin/node src/index.js
 
 # Auto-restart policy
 Restart=always
@@ -25,8 +28,11 @@ PrivateTmp=true
 NoNewPrivileges=true
 ProtectKernelTunables=true
 ProtectControlGroups=true
-MemoryMax=4G
-MemoryHigh=3G
+MemoryMax=1G
+MemoryHigh=768M
+# For Ampere A1 12GB: uncomment below:
+# MemoryMax=4G
+# MemoryHigh=3G
 LimitNOFILE=65535
 
 # Logging to systemd journal

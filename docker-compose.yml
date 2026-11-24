@@ -15,13 +15,15 @@ services:
       TRUST_PROXY: "1"
       USERS_DB_PATH: /data/users.db
       CONTENT_DB_PATH: /data/content.db
+      RESOURCE_PROFILE: ${RESOURCE_PROFILE:-small}
+      NODE_OPTIONS: ${NODE_OPTIONS:---max-old-space-size=512}
     volumes:
       - ./data:/data
       - ./data/media:/app/server/data/media:ro
     expose:
       - "3000"
-    mem_limit: 4g
-    cpus: 1.5
+    mem_limit: ${APP_MEM_LIMIT:-1g}
+    cpus: ${APP_CPUS:-1.0}
     stop_grace_period: 15s
     logging:
       driver: json-file
