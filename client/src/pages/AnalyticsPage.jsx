@@ -66,8 +66,8 @@ export default function AnalyticsPage({ onBackToLibrary }) {
   if (loading) {
     return (
       <div style={styles.centerContainer}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#2563eb' }}></i>
-        <p style={{ marginTop: '1rem', color: '#4b5563' }}>Crunching performance analytics...</p>
+        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#c96442' }}></i>
+        <p style={{ marginTop: '1rem', color: '#5c5a52' }}>Crunching performance analytics...</p>
       </div>
     );
   }
@@ -95,7 +95,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
       <div style={styles.headerRow}>
         <div>
           <h1 style={styles.pageTitle}>
-            <i className="fa-solid fa-chart-line" style={{ color: '#2563eb', marginRight: '10px' }}></i>
+            <i className="fa-solid fa-chart-line" style={{ color: '#c96442', marginRight: '10px' }}></i>
             Performance Analytics & Group Leaderboard
           </h1>
           <p style={styles.pageSubtitle}>
@@ -136,7 +136,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
               </div>
               <div>
                 <div style={styles.kpiValue}>
-                  {summary?.currentStreak || 0} <span style={{ fontSize: '15px', fontWeight: 'normal', color: '#6b7280' }}>days</span>
+                  {summary?.currentStreak || 0} <span style={{ fontSize: '15px', fontWeight: 'normal', color: '#6f6c63' }}>days</span>
                 </div>
                 <div style={styles.kpiLabel}>Current Streak (IST)</div>
                 <div style={styles.kpiSub}>Best: {summary?.bestStreak || 0} days | Active: {summary?.activeDaysCount || 0} days</div>
@@ -144,7 +144,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
             </div>
 
             <div style={styles.kpiCard}>
-              <div style={styles.kpiIconBox('#eff6ff', '#2563eb')}>
+              <div style={styles.kpiIconBox('#fbeee8', '#c96442')}>
                 <i className="fa-solid fa-list-check" style={{ fontSize: '22px' }}></i>
               </div>
               <div>
@@ -190,7 +190,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
             {/* Weekly Activity SVG Bar Chart */}
             <div style={styles.card}>
               <h3 style={styles.cardTitle}>
-                <i className="fa-solid fa-calendar-week" style={{ color: '#2563eb', marginRight: '8px' }}></i>
+                <i className="fa-solid fa-calendar-week" style={{ color: '#c96442', marginRight: '8px' }}></i>
                 Weekly Activity (Last 7 Days)
               </h3>
               <p style={styles.cardSub}>Tests taken and practice minutes per day (Asia/Kolkata)</p>
@@ -199,7 +199,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                 <div style={{ marginTop: '1rem' }}>
                   <svg viewBox="0 0 420 180" style={{ width: '100%', height: 'auto', maxHeight: '200px' }}>
                     {/* Baseline */}
-                    <line x1="20" y1="140" x2="400" y2="140" stroke="#e5e7eb" strokeWidth="1" />
+                    <line x1="20" y1="140" x2="400" y2="140" stroke="#e8e6dc" strokeWidth="1" />
                     {weeklyActivity.map((day, idx) => {
                       const x = 35 + idx * 54;
                       // Height proportional to time or tests (scale max 60 min to 100px)
@@ -215,7 +215,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                             width="28"
                             height={barHeight}
                             rx="4"
-                            fill={hasActivity ? '#3b82f6' : '#f3f4f6'}
+                            fill={hasActivity ? '#d97757' : '#f0eee6'}
                           />
                           {/* Value above bar */}
                           {hasActivity && (
@@ -224,7 +224,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                               y={y - 6}
                               textAnchor="middle"
                               fontSize="10"
-                              fill="#1e40af"
+                              fill="#9a4a31"
                               fontWeight="bold"
                             >
                               {day.testsCount}t
@@ -236,7 +236,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                             y="158"
                             textAnchor="middle"
                             fontSize="11"
-                            fill="#6b7280"
+                            fill="#6f6c63"
                             fontWeight="500"
                           >
                             {day.day}
@@ -247,7 +247,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                             y="172"
                             textAnchor="middle"
                             fontSize="9"
-                            fill="#9ca3af"
+                            fill="#a6a399"
                           >
                             {day.date.slice(5)}
                           </text>
@@ -256,8 +256,8 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                     })}
                   </svg>
                   <div style={styles.chartLegend}>
-                    <span style={{ fontSize: '12px', color: '#6b7280' }}>
-                      <span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#3b82f6', borderRadius: '2px', marginRight: '4px' }}></span>
+                    <span style={{ fontSize: '12px', color: '#6f6c63' }}>
+                      <span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#d97757', borderRadius: '2px', marginRight: '4px' }}></span>
                       Active Study Day ({'t'} = tests taken)
                     </span>
                   </div>
@@ -279,14 +279,14 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                 <div style={{ marginTop: '1rem' }}>
                   <svg viewBox="0 0 440 180" style={{ width: '100%', height: 'auto', maxHeight: '200px' }}>
                     {/* Horizontal Gridlines */}
-                    <line x1="30" y1="20" x2="420" y2="20" stroke="#f3f4f6" strokeWidth="1" />
-                    <text x="25" y="24" textAnchor="end" fontSize="10" fill="#9ca3af">100%</text>
-                    <line x1="30" y1="60" x2="420" y2="60" stroke="#f3f4f6" strokeWidth="1" />
-                    <text x="25" y="64" textAnchor="end" fontSize="10" fill="#9ca3af">70%</text>
-                    <line x1="30" y1="100" x2="420" y2="100" stroke="#f3f4f6" strokeWidth="1" />
-                    <text x="25" y="104" textAnchor="end" fontSize="10" fill="#9ca3af">40%</text>
-                    <line x1="30" y1="140" x2="420" y2="140" stroke="#e5e7eb" strokeWidth="1" />
-                    <text x="25" y="144" textAnchor="end" fontSize="10" fill="#9ca3af">0%</text>
+                    <line x1="30" y1="20" x2="420" y2="20" stroke="#f0eee6" strokeWidth="1" />
+                    <text x="25" y="24" textAnchor="end" fontSize="10" fill="#a6a399">100%</text>
+                    <line x1="30" y1="60" x2="420" y2="60" stroke="#f0eee6" strokeWidth="1" />
+                    <text x="25" y="64" textAnchor="end" fontSize="10" fill="#a6a399">70%</text>
+                    <line x1="30" y1="100" x2="420" y2="100" stroke="#f0eee6" strokeWidth="1" />
+                    <text x="25" y="104" textAnchor="end" fontSize="10" fill="#a6a399">40%</text>
+                    <line x1="30" y1="140" x2="420" y2="140" stroke="#e8e6dc" strokeWidth="1" />
+                    <text x="25" y="144" textAnchor="end" fontSize="10" fill="#a6a399">0%</text>
 
                     {/* Plot Points & Lines */}
                     {(() => {
@@ -308,7 +308,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                         <g>
                           {count > 1 && (
                             <>
-                              <polyline fill="none" stroke="#2563eb" strokeWidth="2.5" points={pointsScore} />
+                              <polyline fill="none" stroke="#c96442" strokeWidth="2.5" points={pointsScore} />
                               <polyline fill="none" stroke="#10b981" strokeWidth="2" strokeDasharray="4,4" points={pointsAcc} />
                             </>
                           )}
@@ -318,9 +318,9 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                             const pyAcc = 140 - (Math.max(0, Math.min(100, pt.accuracy)) * 1.2);
                             return (
                               <g key={pt.attemptId}>
-                                <circle cx={px} cy={pyScore} r="4" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
+                                <circle cx={px} cy={pyScore} r="4" fill="#c96442" stroke="#ffffff" strokeWidth="2" />
                                 <circle cx={px} cy={pyAcc} r="3" fill="#10b981" stroke="#ffffff" strokeWidth="1.5" />
-                                <text x={px} y="156" textAnchor="middle" fontSize="9" fill="#6b7280">
+                                <text x={px} y="156" textAnchor="middle" fontSize="9" fill="#6f6c63">
                                   #{i + 1}
                                 </text>
                               </g>
@@ -331,8 +331,8 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                     })()}
                   </svg>
                   <div style={styles.chartLegend}>
-                    <span style={{ fontSize: '12px', color: '#1e40af', marginRight: '16px' }}>
-                      <span style={{ display: 'inline-block', width: '12px', height: '3px', backgroundColor: '#2563eb', verticalAlign: 'middle', marginRight: '4px' }}></span>
+                    <span style={{ fontSize: '12px', color: '#9a4a31', marginRight: '16px' }}>
+                      <span style={{ display: 'inline-block', width: '12px', height: '3px', backgroundColor: '#c96442', verticalAlign: 'middle', marginRight: '4px' }}></span>
                       Score %
                     </span>
                     <span style={{ fontSize: '12px', color: '#065f46' }}>
@@ -403,7 +403,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
           {/* Section: Subject-Wise Breakdown Table */}
           <div style={styles.card}>
             <h3 style={styles.cardTitle}>
-              <i className="fa-solid fa-book-open" style={{ color: '#2563eb', marginRight: '8px' }}></i>
+              <i className="fa-solid fa-book-open" style={{ color: '#c96442', marginRight: '8px' }}></i>
               Subject Breakdown
             </h3>
             <p style={styles.cardSub}>Aggregated performance across all submitted attempts</p>
@@ -430,7 +430,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                         <td style={styles.tdCenter}>{s.attempted} ({s.correct} ✓ / {s.incorrect} ✗)</td>
                         <td style={styles.tdCenter}>
                           <div style={styles.progressContainer}>
-                            <div style={{ ...styles.progressBar, width: `${s.attemptRate}%`, backgroundColor: '#3b82f6' }}></div>
+                            <div style={{ ...styles.progressBar, width: `${s.attemptRate}%`, backgroundColor: '#d97757' }}></div>
                           </div>
                           <span style={styles.progressText}>{s.attemptRate}%</span>
                         </td>
@@ -487,18 +487,18 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                         <tr key={imp.testId} style={styles.tr}>
                           <td style={styles.tdBold}>
                             {imp.testTitle}
-                            <div style={{ fontSize: '11px', color: '#9ca3af', fontWeight: 'normal' }}>{imp.testId}</div>
+                            <div style={{ fontSize: '11px', color: '#a6a399', fontWeight: 'normal' }}>{imp.testId}</div>
                           </td>
                           <td style={styles.tdCenter}>
                             <span style={styles.pillBadge}>{imp.attemptsCount} attempts</span>
                           </td>
                           <td style={styles.tdCenter}>
                             <div>{imp.firstScore} pts ({imp.firstPct}%)</div>
-                            <div style={{ fontSize: '11px', color: '#9ca3af' }}>{imp.firstDate}</div>
+                            <div style={{ fontSize: '11px', color: '#a6a399' }}>{imp.firstDate}</div>
                           </td>
                           <td style={styles.tdCenter}>
                             <div style={{ fontWeight: '600' }}>{imp.latestScore} pts ({imp.latestPct}%)</div>
-                            <div style={{ fontSize: '11px', color: '#9ca3af' }}>{imp.latestDate}</div>
+                            <div style={{ fontSize: '11px', color: '#a6a399' }}>{imp.latestDate}</div>
                           </td>
                           <td style={styles.tdCenter}>
                             <span style={isPositive ? styles.badgeSuccess : isNeutral ? styles.badgeNeutral : styles.badgeDanger}>
@@ -534,7 +534,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                     <i className="fa-solid fa-users" style={{ marginRight: '8px' }}></i>
                     Study Group Benchmark
                   </h3>
-                  <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#3b82f6' }}>
+                  <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#d97757' }}>
                     Calculated using each member's single best attempt per mock
                   </p>
                 </div>
@@ -547,7 +547,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
               <div style={styles.benchmarkMetricsGrid}>
                 <div style={styles.metricItem}>
                   <div style={styles.metricLabel}>Your Average Score</div>
-                  <div style={{ ...styles.metricVal, color: '#2563eb' }}>{meVsGroupData.myAvgPct}%</div>
+                  <div style={{ ...styles.metricVal, color: '#c96442' }}>{meVsGroupData.myAvgPct}%</div>
                 </div>
                 <div style={styles.metricItem}>
                   <div style={styles.metricLabel}>Group Average</div>
@@ -572,10 +572,10 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                       const diff = sc.myAccuracy !== null ? Number((sc.myAccuracy - sc.groupAccuracy).toFixed(1)) : null;
                       return (
                         <div key={sc.subject} style={styles.subjectCompareCard}>
-                          <div style={{ fontWeight: '600', color: '#1f2937', fontSize: '13px' }}>{sc.subject}</div>
+                          <div style={{ fontWeight: '600', color: '#2b2a27', fontSize: '13px' }}>{sc.subject}</div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '12px' }}>
                             <span>You: <strong>{sc.myAccuracy !== null ? `${sc.myAccuracy}%` : 'N/A'}</strong></span>
-                            <span style={{ color: '#6b7280' }}>Group: {sc.groupAccuracy}%</span>
+                            <span style={{ color: '#6f6c63' }}>Group: {sc.groupAccuracy}%</span>
                           </div>
                           {diff !== null && (
                             <div style={{ marginTop: '4px', fontSize: '11px', color: diff >= 0 ? '#059669' : '#dc2626' }}>
@@ -603,7 +603,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
               </div>
 
               <div style={styles.filterGroup}>
-                <label style={{ fontSize: '13px', color: '#4b5563', marginRight: '8px' }}>Minimum Tests:</label>
+                <label style={{ fontSize: '13px', color: '#5c5a52', marginRight: '8px' }}>Minimum Tests:</label>
                 <select
                   value={minTests}
                   onChange={(e) => setMinTests(Number(e.target.value))}
@@ -633,7 +633,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                   <tbody>
                     {leaderboardData.map((cand, idx) => {
                       const isTop3 = cand.rank <= 3;
-                      const badgeColor = cand.rank === 1 ? '#fbbf24' : cand.rank === 2 ? '#9ca3af' : cand.rank === 3 ? '#d97706' : '#e5e7eb';
+                      const badgeColor = cand.rank === 1 ? '#fbbf24' : cand.rank === 2 ? '#a6a399' : cand.rank === 3 ? '#d97706' : '#e8e6dc';
                       return (
                         <tr key={`${cand.displayName}_${idx}`} style={styles.tr}>
                           <td style={styles.tdCenter}>
@@ -645,7 +645,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                               height: '28px',
                               borderRadius: '50%',
                               backgroundColor: badgeColor,
-                              color: isTop3 ? '#1f2937' : '#4b5563',
+                              color: isTop3 ? '#2b2a27' : '#5c5a52',
                               fontWeight: 'bold',
                               fontSize: '13px',
                             }}>
@@ -653,11 +653,11 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                             </span>
                           </td>
                           <td style={styles.tdBold}>
-                            {cand.displayName} {cand.isMe && <span style={{ color: '#2563eb', fontSize: '11px' }}>(You)</span>}
+                            {cand.displayName} {cand.isMe && <span style={{ color: '#c96442', fontSize: '11px' }}>(You)</span>}
                           </td>
                           <td style={styles.tdCenter}>{cand.testsCompleted}</td>
                           <td style={styles.tdCenter}>
-                            <span style={{ fontWeight: 'bold', color: '#1e40af' }}>{cand.avgPercentage}%</span>
+                            <span style={{ fontWeight: 'bold', color: '#9a4a31' }}>{cand.avgPercentage}%</span>
                           </td>
                           <td style={styles.tdCenter}>
                             <span style={cand.avgAccuracy >= 70 ? styles.badgeSuccess : styles.badgeNeutral}>
@@ -683,7 +683,7 @@ export default function AnalyticsPage({ onBackToLibrary }) {
           {/* Per-Mock Leaderboard Lookup */}
           <div style={styles.card}>
             <h3 style={styles.cardTitle}>
-              <i className="fa-solid fa-list-ol" style={{ color: '#2563eb', marginRight: '8px' }}></i>
+              <i className="fa-solid fa-list-ol" style={{ color: '#c96442', marginRight: '8px' }}></i>
               Per-Mock Leaderboard Lookup
             </h3>
             <p style={styles.cardSub}>Inspect candidate standings for any specific mock test</p>
@@ -724,11 +724,11 @@ export default function AnalyticsPage({ onBackToLibrary }) {
                           <strong>#{m.rank}</strong>
                         </td>
                         <td style={styles.tdBold}>
-                          {m.displayName} {m.isMe && <span style={{ color: '#2563eb', fontSize: '11px' }}>(You)</span>}
+                          {m.displayName} {m.isMe && <span style={{ color: '#c96442', fontSize: '11px' }}>(You)</span>}
                         </td>
                         <td style={styles.tdCenter}>{m.total_score} / {m.max_possible_score}</td>
                         <td style={styles.tdCenter}>
-                          <span style={{ fontWeight: 'bold', color: '#2563eb' }}>{m.percentage}%</span>
+                          <span style={{ fontWeight: 'bold', color: '#c96442' }}>{m.percentage}%</span>
                         </td>
                         <td style={styles.tdCenter}>{m.accuracy_pct}%</td>
                         <td style={styles.tdCenter}>{Math.round(m.time_taken_seconds / 60)} min</td>
@@ -765,28 +765,28 @@ const styles = {
   pageTitle: {
     fontSize: '22px',
     fontWeight: '700',
-    color: '#1f2937',
+    color: '#2b2a27',
     margin: 0,
   },
   pageSubtitle: {
     fontSize: '14px',
-    color: '#6b7280',
+    color: '#6f6c63',
     margin: '4px 0 0',
   },
   tabBar: {
     display: 'flex',
     gap: '8px',
-    borderBottom: '2px solid #e5e7eb',
+    borderBottom: '2px solid #e8e6dc',
     marginBottom: '1.5rem',
   },
   tabActive: {
     padding: '10px 18px',
     fontSize: '14px',
     fontWeight: '600',
-    color: '#2563eb',
-    backgroundColor: '#eff6ff',
+    color: '#c96442',
+    backgroundColor: '#fbeee8',
     border: 'none',
-    borderBottom: '2px solid #2563eb',
+    borderBottom: '2px solid #c96442',
     cursor: 'pointer',
     borderRadius: '6px 6px 0 0',
   },
@@ -794,7 +794,7 @@ const styles = {
     padding: '10px 18px',
     fontSize: '14px',
     fontWeight: '500',
-    color: '#4b5563',
+    color: '#5c5a52',
     backgroundColor: 'transparent',
     border: 'none',
     cursor: 'pointer',
@@ -818,7 +818,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '14px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   kpiIconBox: (bg, color) => ({
     width: '48px',
@@ -834,16 +834,16 @@ const styles = {
   kpiValue: {
     fontSize: '22px',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
   },
   kpiLabel: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
   kpiSub: {
     fontSize: '11px',
-    color: '#9ca3af',
+    color: '#a6a399',
     marginTop: '2px',
   },
   chartsGrid: {
@@ -856,17 +856,17 @@ const styles = {
     padding: '1.25rem',
     borderRadius: '8px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   cardTitle: {
     fontSize: '16px',
     fontWeight: '600',
-    color: '#1f2937',
+    color: '#2b2a27',
     margin: 0,
   },
   cardSub: {
     fontSize: '12px',
-    color: '#6b7280',
+    color: '#6f6c63',
     margin: '3px 0 0',
   },
   chartLegend: {
@@ -878,10 +878,10 @@ const styles = {
   infoBadge: {
     marginTop: '8px',
     padding: '6px 10px',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#f0eee6',
     borderRadius: '4px',
     fontSize: '11px',
-    color: '#6b7280',
+    color: '#6f6c63',
     textAlign: 'center',
   },
   highlightGrid: {
@@ -894,21 +894,21 @@ const styles = {
     padding: '1rem',
     borderRadius: '6px',
     boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   highlightHeader: {
     fontSize: '12px',
-    color: '#6b7280',
+    color: '#6f6c63',
     marginBottom: '6px',
   },
   highlightTitle: {
     fontSize: '15px',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
   },
   highlightSubject: {
     fontSize: '12px',
-    color: '#4b5563',
+    color: '#5c5a52',
     marginBottom: '6px',
   },
   highlightStat: {
@@ -926,36 +926,36 @@ const styles = {
   th: {
     textAlign: 'left',
     padding: '10px 12px',
-    backgroundColor: '#f9fafb',
-    color: '#4b5563',
+    backgroundColor: '#faf9f5',
+    color: '#5c5a52',
     fontWeight: '600',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid #e8e6dc',
   },
   thCenter: {
     textAlign: 'center',
     padding: '10px 12px',
-    backgroundColor: '#f9fafb',
-    color: '#4b5563',
+    backgroundColor: '#faf9f5',
+    color: '#5c5a52',
     fontWeight: '600',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid #e8e6dc',
   },
   tr: {
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid #f0eee6',
   },
   tdBold: {
     padding: '10px 12px',
     fontWeight: '600',
-    color: '#1f2937',
+    color: '#2b2a27',
   },
   tdCenter: {
     padding: '10px 12px',
     textAlign: 'center',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
   progressContainer: {
     width: '60px',
     height: '6px',
-    backgroundColor: '#e5e7eb',
+    backgroundColor: '#e8e6dc',
     borderRadius: '3px',
     display: 'inline-block',
     verticalAlign: 'middle',
@@ -967,7 +967,7 @@ const styles = {
   },
   progressText: {
     fontSize: '11px',
-    color: '#6b7280',
+    color: '#6f6c63',
   },
   badgeSuccess: {
     padding: '3px 8px',
@@ -996,8 +996,8 @@ const styles = {
   badgeNeutral: {
     padding: '3px 8px',
     borderRadius: '4px',
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     fontSize: '12px',
   },
   badgeReliable: {
@@ -1019,12 +1019,12 @@ const styles = {
   pillBadge: {
     padding: '2px 8px',
     borderRadius: '12px',
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     fontSize: '11px',
   },
   benchmarkBanner: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: '#fbeee8',
     borderRadius: '8px',
     padding: '1.25rem',
     border: '1px solid #bfdbfe',
@@ -1039,7 +1039,7 @@ const styles = {
   },
   percentilePill: {
     padding: '6px 14px',
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     borderRadius: '20px',
     fontSize: '14px',
@@ -1058,12 +1058,12 @@ const styles = {
   },
   metricLabel: {
     fontSize: '11px',
-    color: '#6b7280',
+    color: '#6f6c63',
   },
   metricVal: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#1f2937',
+    color: '#2b2a27',
     marginTop: '2px',
   },
   subjectCompareGrid: {
@@ -1075,7 +1075,7 @@ const styles = {
     backgroundColor: '#ffffff',
     padding: '8px 12px',
     borderRadius: '6px',
-    border: '1px solid #dbeafe',
+    border: '1px solid #f5dcd0',
   },
   leaderboardToolbar: {
     display: 'flex',
@@ -1092,7 +1092,7 @@ const styles = {
   selectInput: {
     padding: '6px 10px',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     fontSize: '13px',
     backgroundColor: '#ffffff',
   },
@@ -1100,12 +1100,12 @@ const styles = {
     flex: 1,
     padding: '8px 12px',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     fontSize: '13px',
   },
   btnPrimary: {
     padding: '8px 14px',
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -1115,9 +1115,9 @@ const styles = {
   },
   btnSecondary: {
     padding: '8px 14px',
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     fontSize: '13px',
     fontWeight: '500',
@@ -1141,7 +1141,7 @@ const styles = {
   emptyState: {
     padding: '2rem',
     textAlign: 'center',
-    color: '#9ca3af',
+    color: '#a6a399',
     fontSize: '13px',
   },
 };

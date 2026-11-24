@@ -87,7 +87,7 @@ const styles = {
   title: {
     fontSize: '1.5rem',
     fontWeight: '700',
-    color: '#0f172a',
+    color: '#1f1e1d',
     margin: '0 0 0.75rem 0',
   },
   message: {
@@ -114,7 +114,7 @@ const styles = {
     justifyContent: 'center',
   },
   btnPrimary: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     padding: '0.65rem 1.25rem',
     borderRadius: '6px',

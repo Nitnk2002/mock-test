@@ -187,7 +187,7 @@ const styles = {
     width: '100%',
     maxWidth: '440px',
     padding: '2rem',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     boxSizing: 'border-box',
   },
   header: {
@@ -206,12 +206,12 @@ const styles = {
   title: {
     fontSize: '1.35rem',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
     margin: '0 0 0.25rem 0',
   },
   subtitle: {
     fontSize: '0.85rem',
-    color: '#6b7280',
+    color: '#6f6c63',
     margin: 0,
     lineHeight: 1.4,
   },
@@ -250,14 +250,14 @@ const styles = {
   label: {
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#374151',
+    color: '#3d3b36',
   },
   input: {
     width: '100%',
     padding: '0.625rem 0.75rem',
     fontSize: '0.95rem',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     outline: 'none',
     boxSizing: 'border-box',
   },
@@ -268,7 +268,7 @@ const styles = {
     marginTop: '0.75rem',
   },
   submitBtn: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -280,9 +280,9 @@ const styles = {
     justifyContent: 'center',
   },
   cancelBtn: {
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.55rem 1rem',
     fontSize: '0.9rem',
@@ -290,7 +290,7 @@ const styles = {
   },
   logoutBtn: {
     backgroundColor: 'transparent',
-    color: '#6b7280',
+    color: '#6f6c63',
     border: 'none',
     padding: '0.55rem 1rem',
     fontSize: '0.85rem',

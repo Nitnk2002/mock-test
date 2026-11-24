@@ -154,7 +154,7 @@ export default function AdminSectionalTimingPage({ onBack, showSuccess, showErro
       <div style={styles.headerRow}>
         <div>
           <h1 style={styles.pageTitle}>
-            <i className="fa-solid fa-stopwatch-20" style={{ color: '#2563eb', marginRight: '10px' }}></i>
+            <i className="fa-solid fa-stopwatch-20" style={{ color: '#c96442', marginRight: '10px' }}></i>
             Sectional Timing Administration
           </h1>
           <p style={styles.pageSubtitle}>
@@ -170,7 +170,7 @@ export default function AdminSectionalTimingPage({ onBack, showSuccess, showErro
         {/* Left Column: Single Test Editor */}
         <div style={styles.card}>
           <h3 style={styles.cardTitle}>
-            <i className="fa-solid fa-sliders" style={{ color: '#2563eb', marginRight: '8px' }}></i>
+            <i className="fa-solid fa-sliders" style={{ color: '#c96442', marginRight: '8px' }}></i>
             Single Test Timing Editor
           </h3>
           <p style={styles.cardSub}>Search any mock test to configure or override its sectional timings.</p>
@@ -334,7 +334,7 @@ export default function AdminSectionalTimingPage({ onBack, showSuccess, showErro
         {/* Right Column: Bulk Timing Controls */}
         <div style={styles.card}>
           <h3 style={styles.cardTitle}>
-            <i className="fa-solid fa-boxes-stacked" style={{ color: '#2563eb', marginRight: '8px' }}></i>
+            <i className="fa-solid fa-boxes-stacked" style={{ color: '#c96442', marginRight: '8px' }}></i>
             Bulk Timing Configuration
           </h3>
           <p style={styles.cardSub}>

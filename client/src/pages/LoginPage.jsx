@@ -32,7 +32,7 @@ export default function LoginPage() {
       <div style={styles.card}>
         <div style={styles.header}>
           <div style={styles.iconCircle}>
-            <i className="fa-solid fa-graduation-cap" style={{ fontSize: '28px', color: '#1e40af' }}></i>
+            <i className="fa-solid fa-graduation-cap" style={{ fontSize: '28px', color: '#9a4a31' }}></i>
           </div>
           <h2 style={styles.title}>SSC CBT Mock Portal</h2>
           <p style={styles.subtitle}>Private Examination & Study Group System</p>
@@ -108,7 +108,7 @@ export default function LoginPage() {
 
         <div style={styles.footerNote}>
           <p style={{ margin: 0 }}>
-            <i className="fa-solid fa-shield-halved" style={{ marginRight: '6px', color: '#6b7280' }}></i>
+            <i className="fa-solid fa-shield-halved" style={{ marginRight: '6px', color: '#6f6c63' }}></i>
             Authorized student group access only. Contact your study administrator for credentials.
           </p>
         </div>
@@ -123,7 +123,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#f0eee6',
     padding: '1rem',
     boxSizing: 'border-box',
   },
@@ -134,7 +134,7 @@ const styles = {
     width: '100%',
     maxWidth: '420px',
     padding: '2rem',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     boxSizing: 'border-box',
   },
   header: {
@@ -145,7 +145,7 @@ const styles = {
     width: '60px',
     height: '60px',
     borderRadius: '50%',
-    backgroundColor: '#dbeafe',
+    backgroundColor: '#f5dcd0',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -154,12 +154,12 @@ const styles = {
   title: {
     fontSize: '1.5rem',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
     margin: '0 0 0.25rem 0',
   },
   subtitle: {
     fontSize: '0.875rem',
-    color: '#6b7280',
+    color: '#6f6c63',
     margin: 0,
   },
   alert: {
@@ -187,7 +187,7 @@ const styles = {
   label: {
     fontSize: '0.875rem',
     fontWeight: '600',
-    color: '#374151',
+    color: '#3d3b36',
   },
   inputWrapper: {
     position: 'relative',
@@ -197,7 +197,7 @@ const styles = {
   inputIcon: {
     position: 'absolute',
     left: '12px',
-    color: '#9ca3af',
+    color: '#a6a399',
     fontSize: '15px',
   },
   input: {
@@ -205,13 +205,13 @@ const styles = {
     padding: '0.625rem 0.75rem 0.625rem 2.25rem',
     fontSize: '0.95rem',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     outline: 'none',
     boxSizing: 'border-box',
     transition: 'border-color 0.15s ease-in-out',
   },
   submitBtn: {
-    backgroundColor: '#1d4ed8',
+    backgroundColor: '#b5573a',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -227,10 +227,10 @@ const styles = {
   footerNote: {
     marginTop: '1.75rem',
     paddingTop: '1rem',
-    borderTop: '1px solid #f3f4f6',
+    borderTop: '1px solid #f0eee6',
     textAlign: 'center',
     fontSize: '0.75rem',
-    color: '#6b7280',
+    color: '#6f6c63',
     lineHeight: 1.5,
   },
 };

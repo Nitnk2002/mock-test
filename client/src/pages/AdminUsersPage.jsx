@@ -205,11 +205,11 @@ export default function AdminUsersPage({ onBack }) {
             <i className="fa-solid fa-arrow-left" style={{ marginRight: '6px' }}></i>
             Back to Mock Tests
           </button>
-          <h2 style={{ margin: '0.5rem 0 0.25rem 0', color: '#111827' }}>
-            <i className="fa-solid fa-users-gear" style={{ marginRight: '10px', color: '#2563eb' }}></i>
+          <h2 style={{ margin: '0.5rem 0 0.25rem 0', color: '#1f1e1d' }}>
+            <i className="fa-solid fa-users-gear" style={{ marginRight: '10px', color: '#c96442' }}></i>
             User & Study Group Management
           </h2>
-          <p style={{ margin: 0, color: '#6b7280', fontSize: '0.9rem' }}>
+          <p style={{ margin: 0, color: '#6f6c63', fontSize: '0.9rem' }}>
             Manage candidate accounts, credentials, and access permissions.
           </p>
         </div>
@@ -262,7 +262,7 @@ export default function AdminUsersPage({ onBack }) {
       {/* User Table */}
       <div style={styles.tableCard}>
         {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: '#6b7280' }}>
+          <div style={{ padding: '2rem', textAlign: 'center', color: '#6f6c63' }}>
             <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
             Loading user list...
           </div>
@@ -425,8 +425,8 @@ export default function AdminUsersPage({ onBack }) {
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>
             <div style={styles.modalHeader}>
-              <h3 style={{ margin: 0, color: '#111827' }}>
-                <i className="fa-solid fa-user-plus" style={{ marginRight: '8px', color: '#2563eb' }}></i>
+              <h3 style={{ margin: 0, color: '#1f1e1d' }}>
+                <i className="fa-solid fa-user-plus" style={{ marginRight: '8px', color: '#c96442' }}></i>
                 Create Candidate Account
               </h3>
               <button onClick={() => setShowCreateModal(false)} style={styles.modalCloseBtn}>
@@ -446,7 +446,7 @@ export default function AdminUsersPage({ onBack }) {
                   required
                   autoFocus
                 />
-                <small style={{ color: '#6b7280', fontSize: '0.75rem' }}>Letters, numbers, hyphens, and underscores.</small>
+                <small style={{ color: '#6f6c63', fontSize: '0.75rem' }}>Letters, numbers, hyphens, and underscores.</small>
               </div>
 
               <div>
@@ -482,7 +482,7 @@ export default function AdminUsersPage({ onBack }) {
                   onChange={(e) => setNewPassword(e.target.value)}
                   style={styles.modalInput}
                 />
-                <small style={{ color: '#6b7280', fontSize: '0.75rem' }}>Must be at least 8 characters if provided.</small>
+                <small style={{ color: '#6f6c63', fontSize: '0.75rem' }}>Must be at least 8 characters if provided.</small>
               </div>
 
               <div style={styles.modalActions}>
@@ -503,7 +503,7 @@ export default function AdminUsersPage({ onBack }) {
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>
             <div style={styles.modalHeader}>
-              <h3 style={{ margin: 0, color: '#111827' }}>
+              <h3 style={{ margin: 0, color: '#1f1e1d' }}>
                 <i className="fa-solid fa-key" style={{ marginRight: '8px', color: '#d97706' }}></i>
                 Reset Password for {resettingUser.username}
               </h3>
@@ -513,7 +513,7 @@ export default function AdminUsersPage({ onBack }) {
             </div>
 
             <form onSubmit={handleResetPassword} style={styles.modalForm}>
-              <p style={{ margin: '0 0 1rem 0', fontSize: '0.875rem', color: '#4b5563' }}>
+              <p style={{ margin: '0 0 1rem 0', fontSize: '0.875rem', color: '#5c5a52' }}>
                 Setting a new temporary password will invalidate all current active sessions for <strong>{resettingUser.username}</strong> and force them to choose a new password upon login.
               </p>
 
@@ -561,7 +561,7 @@ const styles = {
   backBtn: {
     background: 'none',
     border: 'none',
-    color: '#2563eb',
+    color: '#c96442',
     fontSize: '0.875rem',
     cursor: 'pointer',
     padding: '0 0 0.25rem 0',
@@ -570,7 +570,7 @@ const styles = {
     fontWeight: '500',
   },
   createBtn: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -618,7 +618,7 @@ const styles = {
   tableCard: {
     backgroundColor: 'var(--bg-surface, #ffffff)',
     borderRadius: '8px',
-    border: '1px solid var(--border-color, #e5e7eb)',
+    border: '1px solid var(--border-color, #e8e6dc)',
     boxShadow: 'var(--shadow-sm, 0 1px 3px 0 rgba(0, 0, 0, 0.05))',
     overflowX: 'auto',
   },
@@ -629,20 +629,20 @@ const styles = {
     fontSize: '0.875rem',
   },
   thRow: {
-    backgroundColor: 'var(--bg-subtle, #f9fafb)',
-    borderBottom: '1px solid var(--border-color, #e5e7eb)',
+    backgroundColor: 'var(--bg-subtle, #faf9f5)',
+    borderBottom: '1px solid var(--border-color, #e8e6dc)',
   },
   th: {
     padding: '0.75rem 1rem',
     fontWeight: '600',
-    color: 'var(--text-muted, #374151)',
+    color: 'var(--text-muted, #3d3b36)',
   },
   tr: {
-    borderBottom: '1px solid var(--border-color, #f3f4f6)',
+    borderBottom: '1px solid var(--border-color, #f0eee6)',
   },
   td: {
     padding: '0.75rem 1rem',
-    color: 'var(--text-main, #1f2937)',
+    color: 'var(--text-main, #2b2a27)',
     verticalAlign: 'middle',
   },
   inlineInput: {
@@ -651,7 +651,7 @@ const styles = {
     borderRadius: '4px',
     border: '1px solid var(--accent, #4f46e5)',
     backgroundColor: 'var(--bg-surface, #ffffff)',
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
     width: '100%',
     minWidth: '140px',
     boxSizing: 'border-box',
@@ -662,26 +662,26 @@ const styles = {
     borderRadius: '4px',
     border: '1px solid var(--accent, #4f46e5)',
     backgroundColor: 'var(--bg-surface, #ffffff)',
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
     boxSizing: 'border-box',
   },
   selfBadge: {
     marginLeft: '6px',
     fontSize: '0.75rem',
-    color: '#2563eb',
+    color: '#c96442',
     fontWeight: '500',
   },
   adminBadge: {
-    backgroundColor: '#dbeafe',
-    color: '#1e40af',
+    backgroundColor: '#f5dcd0',
+    color: '#9a4a31',
     padding: '0.2rem 0.5rem',
     borderRadius: '4px',
     fontSize: '0.75rem',
     fontWeight: '600',
   },
   memberBadge: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     padding: '0.2rem 0.5rem',
     borderRadius: '4px',
     fontSize: '0.75rem',
@@ -717,9 +717,9 @@ const styles = {
     gap: '0.35rem',
   },
   actionBtn: {
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '4px',
     padding: '0.35rem 0.5rem',
     fontSize: '0.8rem',
@@ -779,14 +779,14 @@ const styles = {
     alignItems: 'center',
     marginBottom: '1rem',
     paddingBottom: '0.75rem',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid #e8e6dc',
   },
   modalCloseBtn: {
     background: 'none',
     border: 'none',
     fontSize: '1.25rem',
     cursor: 'pointer',
-    color: '#9ca3af',
+    color: '#a6a399',
   },
   modalForm: {
     display: 'flex',
@@ -797,7 +797,7 @@ const styles = {
     display: 'block',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#374151',
+    color: '#3d3b36',
     marginBottom: '0.25rem',
   },
   modalInput: {
@@ -805,7 +805,7 @@ const styles = {
     padding: '0.55rem 0.75rem',
     fontSize: '0.9rem',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     outline: 'none',
     boxSizing: 'border-box',
   },
@@ -814,7 +814,7 @@ const styles = {
     padding: '0.55rem 0.75rem',
     fontSize: '0.9rem',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     outline: 'none',
     boxSizing: 'border-box',
     backgroundColor: '#ffffff',
@@ -825,19 +825,19 @@ const styles = {
     gap: '0.5rem',
     marginTop: '0.5rem',
     paddingTop: '0.75rem',
-    borderTop: '1px solid #f3f4f6',
+    borderTop: '1px solid #f0eee6',
   },
   modalCancelBtn: {
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.5rem 1rem',
     fontSize: '0.875rem',
     cursor: 'pointer',
   },
   modalSubmitBtn: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',

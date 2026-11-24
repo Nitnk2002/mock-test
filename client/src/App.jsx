@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import LoginPage from './pages/LoginPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
-import AdminUsersPage from './pages/AdminUsersPage';
+const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
 import HomePage from './pages/HomePage';
 import CategoryPage from './pages/CategoryPage';
 import TestGridPage from './pages/TestGridPage';
 import InstructionsModal from './components/InstructionsModal';
-import ExamPage from './pages/ExamPage';
-import ResultPage from './pages/ResultPage';
-import AttemptsHistoryPage from './pages/AttemptsHistoryPage';
-import BookmarksPage from './pages/BookmarksPage';
-import AnalyticsPage from './pages/AnalyticsPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import AdminSectionalTimingPage from './pages/AdminSectionalTimingPage';
+const ExamPage = lazy(() => import('./pages/ExamPage'));
+const ResultPage = lazy(() => import('./pages/ResultPage'));
+const AttemptsHistoryPage = lazy(() => import('./pages/AttemptsHistoryPage'));
+const BookmarksPage = lazy(() => import('./pages/BookmarksPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const AdminSectionalTimingPage = lazy(() => import('./pages/AdminSectionalTimingPage'));
 import Navbar from './components/Navbar';
 import Toast from './components/Toast';
 
@@ -419,7 +419,9 @@ export default function App() {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <AppContent />
+        <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', color: 'var(--text-muted)' }}><i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: 'var(--accent)' }}></i></div>}>
+          <AppContent />
+        </Suspense>
       </ThemeProvider>
     </AuthProvider>
   );

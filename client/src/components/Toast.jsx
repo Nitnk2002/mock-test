@@ -14,9 +14,9 @@ export default function Toast({ message, type = 'error', onClose, duration = 500
   const isError = type === 'error';
   const isSuccess = type === 'success';
 
-  const bgColor = isError ? '#fef2f2' : isSuccess ? '#f0fdf4' : '#eff6ff';
+  const bgColor = isError ? '#fef2f2' : isSuccess ? '#f0fdf4' : '#fbeee8';
   const borderColor = isError ? '#f87171' : isSuccess ? '#4ade80' : '#60a5fa';
-  const textColor = isError ? '#991b1b' : isSuccess ? '#166534' : '#1e40af';
+  const textColor = isError ? '#991b1b' : isSuccess ? '#166534' : '#9a4a31';
   const icon = isError ? 'fa-circle-exclamation' : isSuccess ? 'fa-circle-check' : 'fa-circle-info';
 
   return (

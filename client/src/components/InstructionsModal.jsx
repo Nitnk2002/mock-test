@@ -37,7 +37,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
         {/* Header */}
         <div style={styles.header}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <i className="fa-solid fa-file-signature" style={{ fontSize: '22px', color: '#1d4ed8' }}></i>
+            <i className="fa-solid fa-file-signature" style={{ fontSize: '22px', color: '#b5573a' }}></i>
             <h2 style={styles.title}>Examination Instructions</h2>
           </div>
           <button onClick={onCancel} style={styles.closeBtn}>
@@ -70,7 +70,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
           {/* Palette Legend */}
           <div style={styles.legendGrid}>
             <div style={styles.legendItem}>
-              <span style={{ ...styles.legendBadge, backgroundColor: '#e5e7eb', color: '#374151' }}>01</span>
+              <span style={{ ...styles.legendBadge, backgroundColor: '#e8e6dc', color: '#3d3b36' }}>01</span>
               <span>You have not visited the question yet.</span>
             </div>
             <div style={styles.legendItem}>
@@ -102,7 +102,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
           </ul>
 
           <h4 style={styles.sectionHeading}>Marking Scheme:</h4>
-          <p style={{ margin: '0.25rem 0 1rem 0', fontSize: '0.875rem', color: '#4b5563' }}>
+          <p style={{ margin: '0.25rem 0 1rem 0', fontSize: '0.875rem', color: '#5c5a52' }}>
             Questions carry <strong>+{test.marks_per_question || 2}</strong> marks for correct response and <strong>-{test.negative_marks_per_question || 0.5}</strong> marks for incorrect response. Unattempted questions carry zero marks.
           </p>
         </div>
@@ -112,7 +112,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
           <div style={styles.langSelectRow}>
             {isBilingual ? (
               <>
-                <label htmlFor="instruction-lang-select" style={{ fontSize: '0.85rem', fontWeight: '600', color: '#374151' }}>
+                <label htmlFor="instruction-lang-select" style={{ fontSize: '0.85rem', fontWeight: '600', color: '#3d3b36' }}>
                   Choose your default language:
                 </label>
                 <select
@@ -127,8 +127,8 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
               </>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem' }}>
-                <span style={{ fontWeight: '600', color: '#4b5563' }}>Test Language:</span>
-                <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '0.2rem 0.55rem', borderRadius: '4px', fontWeight: '600' }}>
+                <span style={{ fontWeight: '600', color: '#5c5a52' }}>Test Language:</span>
+                <span style={{ backgroundColor: '#fbeee8', color: '#b5573a', padding: '0.2rem 0.55rem', borderRadius: '4px', fontWeight: '600' }}>
                   {initialDefaultLang === 'hi' ? 'Hindi (हिंदी)' : 'English'}
                 </span>
               </div>
@@ -143,7 +143,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
               onChange={(e) => setAgreed(e.target.checked)}
               style={{ width: '18px', height: '18px', cursor: 'pointer', flexShrink: 0 }}
             />
-            <span style={{ fontSize: '0.85rem', color: '#1f2937' }}>
+            <span style={{ fontSize: '0.85rem', color: '#2b2a27' }}>
               I have read and understood all the instructions. I understand that my test will be submitted automatically when time expires.
             </span>
           </label>
@@ -187,7 +187,7 @@ const styles = {
   },
   modal: {
     backgroundColor: 'var(--bg-surface, #ffffff)',
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
     borderRadius: '12px',
     width: '100%',
     maxWidth: '800px',
@@ -202,12 +202,12 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '1.25rem 1.5rem',
-    borderBottom: '1px solid var(--border-color, #e5e7eb)',
+    borderBottom: '1px solid var(--border-color, #e8e6dc)',
   },
   title: {
     fontSize: '1.25rem',
     fontWeight: '700',
-    color: 'var(--text-main, #111827)',
+    color: 'var(--text-main, #1f1e1d)',
     margin: 0,
   },
   closeBtn: {
@@ -215,7 +215,7 @@ const styles = {
     border: 'none',
     fontSize: '1.25rem',
     cursor: 'pointer',
-    color: 'var(--text-muted, #9ca3af)',
+    color: 'var(--text-muted, #a6a399)',
   },
   testMeta: {
     backgroundColor: 'var(--bg-subtle, #f8fafc)',
@@ -231,7 +231,7 @@ const styles = {
   },
   metaVal: {
     fontSize: '1rem',
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
   },
   metaRow: {
     display: 'flex',
@@ -244,7 +244,7 @@ const styles = {
     padding: '1.5rem',
     overflowY: 'auto',
     flex: 1,
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
   },
   sectionHeading: {
     fontSize: '0.95rem',
@@ -299,8 +299,8 @@ const styles = {
   },
   footer: {
     padding: '1.25rem 1.5rem',
-    borderTop: '1px solid var(--border-color, #e5e7eb)',
-    backgroundColor: 'var(--bg-subtle, #f9fafb)',
+    borderTop: '1px solid var(--border-color, #e8e6dc)',
+    backgroundColor: 'var(--bg-subtle, #faf9f5)',
     borderRadius: '0 0 12px 12px',
     display: 'flex',
     flexDirection: 'column',
@@ -319,14 +319,14 @@ const styles = {
     border: '1px solid var(--border-color, #cbd5e1)',
     fontSize: '0.85rem',
     backgroundColor: 'var(--bg-surface, #ffffff)',
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
   },
   checkboxLabel: {
     display: 'flex',
     alignItems: 'flex-start',
     gap: '0.65rem',
     cursor: 'pointer',
-    color: 'var(--text-main, #0f172a)',
+    color: 'var(--text-main, #1f1e1d)',
   },
   actionRow: {
     display: 'flex',
@@ -345,7 +345,7 @@ const styles = {
     cursor: 'pointer',
   },
   startBtn: {
-    backgroundColor: '#1d4ed8',
+    backgroundColor: '#b5573a',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',

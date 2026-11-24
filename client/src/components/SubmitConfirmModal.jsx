@@ -50,7 +50,7 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
       <div style={styles.modal}>
         <div style={styles.header}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-clipboard-check" style={{ fontSize: '20px', color: '#1d4ed8' }}></i>
+            <i className="fa-solid fa-clipboard-check" style={{ fontSize: '20px', color: '#b5573a' }}></i>
             <h3 style={styles.title}>Examination Summary</h3>
           </div>
           <button onClick={onCancel} style={styles.closeBtn} disabled={submitting}>

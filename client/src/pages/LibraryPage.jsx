@@ -244,7 +244,7 @@ export default function LibraryPage({ user, onStartTest }) {
                 onChange={(e) => handleFilterChange(setShowHidden, e.target.checked)}
                 style={{ cursor: 'pointer' }}
               />
-              <span style={{ fontSize: '0.85rem', color: showHidden ? '#b91c1c' : '#4b5563', fontWeight: '500' }}>
+              <span style={{ fontSize: '0.85rem', color: showHidden ? '#b91c1c' : '#5c5a52', fontWeight: '500' }}>
                 <i className="fa-solid fa-eye-slash" style={{ marginRight: '6px' }}></i>
                 Show Hidden Tests Only ({showHidden ? 'Active' : 'Off'})
               </span>
@@ -256,14 +256,14 @@ export default function LibraryPage({ user, onStartTest }) {
       {/* Tests Grid */}
       {loading ? (
         <div style={styles.loaderBox}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#2563eb' }}></i>
-          <p style={{ marginTop: '0.75rem', color: '#6b7280' }}>Loading test library...</p>
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#c96442' }}></i>
+          <p style={{ marginTop: '0.75rem', color: '#6f6c63' }}>Loading test library...</p>
         </div>
       ) : tests.length === 0 ? (
         <div style={styles.emptyBox}>
-          <i className="fa-regular fa-folder-open" style={{ fontSize: '40px', color: '#9ca3af', marginBottom: '1rem' }}></i>
-          <h3 style={{ margin: '0 0 0.5rem 0', color: '#374151' }}>No Mock Tests Found</h3>
-          <p style={{ color: '#6b7280', fontSize: '0.9rem', maxWidth: '400px', margin: '0 auto' }}>
+          <i className="fa-regular fa-folder-open" style={{ fontSize: '40px', color: '#a6a399', marginBottom: '1rem' }}></i>
+          <h3 style={{ margin: '0 0 0.5rem 0', color: '#3d3b36' }}>No Mock Tests Found</h3>
+          <p style={{ color: '#6f6c63', fontSize: '0.9rem', maxWidth: '400px', margin: '0 auto' }}>
             No tests matched your current filter criteria. Try resetting filters or clearing the search query.
           </p>
           {(selectedCategory || selectedType || selectedSubject || selectedLanguage || attemptedFilter !== 'all' || search) && (
@@ -339,7 +339,7 @@ const styles = {
     backgroundColor: '#ffffff',
     padding: '1.25rem',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
     marginBottom: '1.5rem',
   },
@@ -359,14 +359,14 @@ const styles = {
   searchIcon: {
     position: 'absolute',
     left: '12px',
-    color: '#9ca3af',
+    color: '#a6a399',
   },
   searchInput: {
     width: '100%',
     padding: '0.625rem 2.25rem 0.625rem 2.25rem',
     fontSize: '0.95rem',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     outline: 'none',
     boxSizing: 'border-box',
   },
@@ -376,7 +376,7 @@ const styles = {
     background: 'none',
     border: 'none',
     cursor: 'pointer',
-    color: '#9ca3af',
+    color: '#a6a399',
     padding: '4px',
   },
   sortWrapper: {
@@ -386,7 +386,7 @@ const styles = {
   },
   sortLabel: {
     fontSize: '0.85rem',
-    color: '#4b5563',
+    color: '#5c5a52',
     fontWeight: '500',
   },
   filtersGrid: {
@@ -394,7 +394,7 @@ const styles = {
     gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
     gap: '0.75rem',
     paddingTop: '0.75rem',
-    borderTop: '1px solid #f3f4f6',
+    borderTop: '1px solid #f0eee6',
   },
   filterBox: {
     display: 'flex',
@@ -404,17 +404,17 @@ const styles = {
   filterLabel: {
     fontSize: '0.75rem',
     fontWeight: '600',
-    color: '#6b7280',
+    color: '#6f6c63',
     textTransform: 'uppercase',
   },
   select: {
     padding: '0.5rem 0.65rem',
     fontSize: '0.875rem',
     borderRadius: '6px',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     backgroundColor: '#ffffff',
     outline: 'none',
-    color: '#1f2937',
+    color: '#2b2a27',
     cursor: 'pointer',
   },
   summaryBar: {
@@ -423,24 +423,24 @@ const styles = {
     alignItems: 'center',
     marginTop: '1rem',
     paddingTop: '0.75rem',
-    borderTop: '1px solid #f3f4f6',
+    borderTop: '1px solid #f0eee6',
     flexWrap: 'wrap',
     gap: '0.75rem',
   },
   countInfo: {
     fontSize: '0.875rem',
-    color: '#4b5563',
+    color: '#5c5a52',
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
   },
   speedPill: {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#f0eee6',
     padding: '0.15rem 0.45rem',
     borderRadius: '4px',
     fontSize: '0.75rem',
     fontFamily: 'monospace',
-    color: '#374151',
+    color: '#3d3b36',
   },
   adminToggle: {
     display: 'flex',
@@ -462,20 +462,20 @@ const styles = {
     padding: '4rem 1rem',
     backgroundColor: '#ffffff',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   emptyBox: {
     textAlign: 'center',
     padding: '4rem 1rem',
     backgroundColor: '#ffffff',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   resetBtn: {
     marginTop: '1rem',
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.5rem 1rem',
     fontSize: '0.85rem',
@@ -491,8 +491,8 @@ const styles = {
   },
   pageBtn: {
     backgroundColor: '#ffffff',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.5rem 0.875rem',
     fontSize: '0.875rem',
@@ -503,6 +503,6 @@ const styles = {
   },
   pageIndicator: {
     fontSize: '0.9rem',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
 };

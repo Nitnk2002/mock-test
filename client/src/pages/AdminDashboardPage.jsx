@@ -40,8 +40,8 @@ export default function AdminDashboardPage({ onBack }) {
   if (loading) {
     return (
       <div style={styles.centerContainer}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#2563eb' }}></i>
-        <p style={{ marginTop: '1rem', color: '#4b5563' }}>Loading admin intelligence dashboard...</p>
+        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#c96442' }}></i>
+        <p style={{ marginTop: '1rem', color: '#5c5a52' }}>Loading admin intelligence dashboard...</p>
       </div>
     );
   }
@@ -70,7 +70,7 @@ export default function AdminDashboardPage({ onBack }) {
       <div style={styles.headerRow}>
         <div>
           <h1 style={styles.pageTitle}>
-            <i className="fa-solid fa-gauge-high" style={{ color: '#2563eb', marginRight: '10px' }}></i>
+            <i className="fa-solid fa-gauge-high" style={{ color: '#c96442', marginRight: '10px' }}></i>
             Study Group Administration & Intelligence
           </h1>
           <p style={styles.pageSubtitle}>
@@ -87,7 +87,7 @@ export default function AdminDashboardPage({ onBack }) {
       {/* KPI Cards: Coverage & Total Candidates */}
       <div style={styles.kpiGrid}>
         <div style={styles.kpiCard}>
-          <div style={styles.kpiIconBox('#eff6ff', '#2563eb')}>
+          <div style={styles.kpiIconBox('#fbeee8', '#c96442')}>
             <i className="fa-solid fa-layer-group" style={{ fontSize: '22px' }}></i>
           </div>
           <div>
@@ -140,7 +140,7 @@ export default function AdminDashboardPage({ onBack }) {
       {/* Candidate Activity Table */}
       <div style={styles.card}>
         <h3 style={styles.cardTitle}>
-          <i className="fa-solid fa-user-check" style={{ color: '#2563eb', marginRight: '8px' }}></i>
+          <i className="fa-solid fa-user-check" style={{ color: '#c96442', marginRight: '8px' }}></i>
           Candidate Activity & Performance Overview
         </h3>
         <p style={styles.cardSub}>Aggregated test volume and average metrics per student</p>
@@ -180,7 +180,7 @@ export default function AdminDashboardPage({ onBack }) {
                       <span style={{ fontWeight: '500' }}>{u.completionRate}%</span>
                     </td>
                     <td style={styles.tdCenter}>
-                      <span style={{ fontWeight: '600', color: '#1e40af' }}>{u.avgScore}</span>
+                      <span style={{ fontWeight: '600', color: '#9a4a31' }}>{u.avgScore}</span>
                     </td>
                     <td style={styles.tdCenter}>
                       <span style={u.avgAccuracy >= 70 ? styles.badgeSuccess : styles.badgeNeutral}>
@@ -226,7 +226,7 @@ export default function AdminDashboardPage({ onBack }) {
                       <td style={styles.tdCenter}>Q{q.questionIndex + 1}</td>
                       <td style={styles.td}>
                         <div>{q.topic}</div>
-                        <div style={{ fontSize: '11px', color: '#9ca3af' }}>{q.subject} ({q.sectionName})</div>
+                        <div style={{ fontSize: '11px', color: '#a6a399' }}>{q.subject} ({q.sectionName})</div>
                       </td>
                       <td style={styles.tdCenter}>{q.attempts} ({q.incorrect} wrong)</td>
                       <td style={styles.tdCenter}>
@@ -269,7 +269,7 @@ export default function AdminDashboardPage({ onBack }) {
                       <td style={styles.tdCenter}>Q{q.questionIndex + 1}</td>
                       <td style={styles.td}>
                         <div>{q.topic}</div>
-                        <div style={{ fontSize: '11px', color: '#9ca3af' }}>{q.subject} ({q.sectionName})</div>
+                        <div style={{ fontSize: '11px', color: '#a6a399' }}>{q.subject} ({q.sectionName})</div>
                       </td>
                       <td style={styles.tdCenter}>{q.impressions} ({q.skipped} skipped)</td>
                       <td style={styles.tdCenter}>
@@ -306,12 +306,12 @@ const styles = {
   pageTitle: {
     fontSize: '22px',
     fontWeight: '700',
-    color: '#1f2937',
+    color: '#2b2a27',
     margin: 0,
   },
   pageSubtitle: {
     fontSize: '14px',
-    color: '#6b7280',
+    color: '#6f6c63',
     margin: '4px 0 0',
   },
   kpiGrid: {
@@ -328,7 +328,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '14px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   kpiIconBox: (bg, color) => ({
     width: '48px',
@@ -344,22 +344,22 @@ const styles = {
   kpiValue: {
     fontSize: '22px',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
   },
   kpiLabel: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
   kpiSub: {
     fontSize: '11px',
-    color: '#9ca3af',
+    color: '#a6a399',
     marginTop: '2px',
   },
   exportPillBtn: {
     padding: '4px 8px',
-    backgroundColor: '#eff6ff',
-    color: '#2563eb',
+    backgroundColor: '#fbeee8',
+    color: '#c96442',
     border: '1px solid #bfdbfe',
     borderRadius: '4px',
     fontSize: '11px',
@@ -371,18 +371,18 @@ const styles = {
     padding: '1.25rem',
     borderRadius: '8px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     marginBottom: '1.5rem',
   },
   cardTitle: {
     fontSize: '16px',
     fontWeight: '600',
-    color: '#1f2937',
+    color: '#2b2a27',
     margin: 0,
   },
   cardSub: {
     fontSize: '12px',
-    color: '#6b7280',
+    color: '#6f6c63',
     margin: '3px 0 0',
   },
   tableWrapper: {
@@ -397,35 +397,35 @@ const styles = {
   th: {
     textAlign: 'left',
     padding: '10px 12px',
-    backgroundColor: '#f9fafb',
-    color: '#4b5563',
+    backgroundColor: '#faf9f5',
+    color: '#5c5a52',
     fontWeight: '600',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid #e8e6dc',
   },
   thCenter: {
     textAlign: 'center',
     padding: '10px 12px',
-    backgroundColor: '#f9fafb',
-    color: '#4b5563',
+    backgroundColor: '#faf9f5',
+    color: '#5c5a52',
     fontWeight: '600',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid #e8e6dc',
   },
   tr: {
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid #f0eee6',
   },
   td: {
     padding: '10px 12px',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
   tdBold: {
     padding: '10px 12px',
     fontWeight: '600',
-    color: '#1f2937',
+    color: '#2b2a27',
   },
   tdCenter: {
     padding: '10px 12px',
     textAlign: 'center',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
   badgeSuccess: {
     padding: '3px 8px',
@@ -454,8 +454,8 @@ const styles = {
   badgeNeutral: {
     padding: '3px 8px',
     borderRadius: '4px',
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     fontSize: '12px',
   },
   adminBadge: {
@@ -469,8 +469,8 @@ const styles = {
   memberBadge: {
     padding: '2px 8px',
     borderRadius: '12px',
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     fontSize: '11px',
   },
   difficultyGrid: {
@@ -480,7 +480,7 @@ const styles = {
   },
   btnPrimary: {
     padding: '8px 14px',
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -490,9 +490,9 @@ const styles = {
   },
   btnSecondary: {
     padding: '8px 14px',
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#3d3b36',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     fontSize: '13px',
     fontWeight: '500',
@@ -516,7 +516,7 @@ const styles = {
   emptyState: {
     padding: '2rem',
     textAlign: 'center',
-    color: '#9ca3af',
+    color: '#a6a399',
     fontSize: '13px',
   },
 };

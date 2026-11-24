@@ -138,8 +138,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
   if (loading) {
     return (
       <div style={styles.loadingContainer}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#2563eb' }}></i>
-        <p style={{ marginTop: '1rem', color: '#4b5563' }}>Computing Scorecard & Analysis...</p>
+        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#c96442' }}></i>
+        <p style={{ marginTop: '1rem', color: '#5c5a52' }}>Computing Scorecard & Analysis...</p>
       </div>
     );
   }
@@ -148,8 +148,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
     return (
       <div style={styles.errorContainer}>
         <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: '36px', color: '#dc2626' }}></i>
-        <h3 style={{ margin: '1rem 0 0.5rem 0', color: '#111827' }}>Unable to Load Scorecard</h3>
-        <p style={{ color: '#4b5563', maxWidth: '420px', textAlign: 'center' }}>{error}</p>
+        <h3 style={{ margin: '1rem 0 0.5rem 0', color: '#1f1e1d' }}>Unable to Load Scorecard</h3>
+        <p style={{ color: '#5c5a52', maxWidth: '420px', textAlign: 'center' }}>{error}</p>
         <button onClick={onBackToLibrary} style={styles.backBtn}>
           Back to Test Library
         </button>
@@ -229,7 +229,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
               {/* Group Benchmark */}
               <div style={styles.benchmarkBox}>
                 <h4 style={styles.benchmarkHeading}>
-                  <i className="fa-solid fa-users" style={{ marginRight: '6px', color: '#2563eb' }}></i>
+                  <i className="fa-solid fa-users" style={{ marginRight: '6px', color: '#c96442' }}></i>
                   Study Group Benchmark
                 </h4>
                 <div style={styles.benchmarkGrid}>
@@ -258,7 +258,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
             {/* Quick Metrics Grid */}
             <div style={styles.metricsGrid}>
               <div style={styles.metricCard}>
-                <div style={{ ...styles.metricIconWrap, backgroundColor: '#dbeafe', color: '#1d4ed8' }}>
+                <div style={{ ...styles.metricIconWrap, backgroundColor: '#f5dcd0', color: '#b5573a' }}>
                   <i className="fa-solid fa-bullseye"></i>
                 </div>
                 <div>
@@ -318,7 +318,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
             {/* Section-Wise Breakdown Table */}
             <div style={styles.sectionCard}>
               <h3 style={styles.sectionTitle}>
-                <i className="fa-solid fa-layer-group" style={{ marginRight: '8px', color: '#2563eb' }}></i>
+                <i className="fa-solid fa-layer-group" style={{ marginRight: '8px', color: '#c96442' }}></i>
                 Section-wise Performance Analysis
               </h3>
               <div style={styles.tableResponsive}>
@@ -353,7 +353,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                           <td style={{ ...styles.tdCenter, color: '#dc2626', fontWeight: '600' }}>
                             {sec.incorrect}
                           </td>
-                          <td style={{ ...styles.tdCenter, color: '#6b7280' }}>
+                          <td style={{ ...styles.tdCenter, color: '#6f6c63' }}>
                             {sec.unattempted}
                           </td>
                           <td style={{ ...styles.tdCenter, fontWeight: '600' }}>
@@ -366,7 +366,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="7" style={{ textAlign: 'center', padding: '1rem', color: '#6b7280' }}>
+                        <td colSpan="7" style={{ textAlign: 'center', padding: '1rem', color: '#6f6c63' }}>
                           No section breakdown available for this mock test.
                         </td>
                       </tr>
@@ -406,8 +406,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
               <div style={styles.reviewPaletteBox}>
                 <div style={styles.paletteHeader}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-table-cells" style={{ color: '#2563eb', fontSize: '18px' }}></i>
-                    <strong style={{ fontSize: '0.95rem', color: '#111827' }}>Question Review Palette</strong>
+                    <i className="fa-solid fa-table-cells" style={{ color: '#c96442', fontSize: '18px' }}></i>
+                    <strong style={{ fontSize: '0.95rem', color: '#1f1e1d' }}>Question Review Palette</strong>
                   </div>
                   <div style={styles.paletteLegendRow}>
                     <span style={styles.legendDotGreen}>● Correct</span>
@@ -418,8 +418,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                 </div>
                 <div style={styles.paletteButtonsGrid}>
                   {reviewData.palette.map((p) => {
-                    let btnBg = '#e5e7eb';
-                    let btnColor = '#374151';
+                    let btnBg = '#e8e6dc';
+                    let btnColor = '#3d3b36';
                     if (p.isCorrect === 1) {
                       btnBg = '#16a34a';
                       btnColor = '#ffffff';
@@ -528,8 +528,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
             {/* Questions List */}
             {reviewLoading ? (
               <div style={styles.reviewLoading}>
-                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#2563eb' }}></i>
-                <p style={{ marginTop: '0.75rem', color: '#6b7280' }}>Loading questions & explanations...</p>
+                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#c96442' }}></i>
+                <p style={{ marginTop: '0.75rem', color: '#6f6c63' }}>Loading questions & explanations...</p>
               </div>
             ) : reviewData && reviewData.questions && reviewData.questions.length > 0 ? (
               <div style={styles.questionsList}>
@@ -573,7 +573,7 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
                             style={styles.bookmarkToggleBtn}
                             title={q.isBookmarked ? "Remove Bookmark" : "Bookmark Question"}
                           >
-                            <i className={q.isBookmarked ? "fa-solid fa-bookmark" : "fa-regular fa-bookmark"} style={{ color: q.isBookmarked ? '#eab308' : '#9ca3af', fontSize: '18px' }}></i>
+                            <i className={q.isBookmarked ? "fa-solid fa-bookmark" : "fa-regular fa-bookmark"} style={{ color: q.isBookmarked ? '#eab308' : '#a6a399', fontSize: '18px' }}></i>
                           </button>
                         </div>
                       </div>
@@ -662,8 +662,8 @@ export default function ResultPage({ attemptId, onBackToLibrary, onRetakeTest })
               </div>
             ) : (
               <div style={styles.emptyQuestions}>
-                <i className="fa-solid fa-filter" style={{ fontSize: '32px', color: '#9ca3af' }}></i>
-                <p style={{ marginTop: '0.75rem', color: '#4b5563' }}>No questions match the selected filter.</p>
+                <i className="fa-solid fa-filter" style={{ fontSize: '32px', color: '#a6a399' }}></i>
+                <p style={{ marginTop: '0.75rem', color: '#5c5a52' }}>No questions match the selected filter.</p>
               </div>
             )}
 
@@ -1122,8 +1122,8 @@ const styles = {
     cursor: 'pointer',
   },
   filterBtnActiveGray: {
-    backgroundColor: '#4b5563',
-    border: '1px solid #4b5563',
+    backgroundColor: '#5c5a52',
+    border: '1px solid #5c5a52',
     borderRadius: '6px',
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
@@ -1174,7 +1174,7 @@ const styles = {
   },
   legendDotGreen: { color: '#16a34a' },
   legendDotRed: { color: '#dc2626' },
-  legendDotGray: { color: '#6b7280' },
+  legendDotGray: { color: '#6f6c63' },
   legendDotYellow: { color: '#ca8a04' },
   paletteButtonsGrid: {
     display: 'grid',
@@ -1484,19 +1484,19 @@ const styles = {
     alignItems: 'center',
   },
   pageNavDisabled: {
-    backgroundColor: '#f3f4f6',
-    border: '1px solid #e5e7eb',
+    backgroundColor: '#f0eee6',
+    border: '1px solid #e8e6dc',
     borderRadius: '6px',
     padding: '0.4rem 0.85rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#9ca3af',
+    color: '#a6a399',
     cursor: 'not-allowed',
     display: 'inline-flex',
     alignItems: 'center',
   },
   pageInfo: {
     fontSize: '0.9rem',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
 };

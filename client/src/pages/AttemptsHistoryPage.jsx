@@ -53,8 +53,8 @@ export default function AttemptsHistoryPage({ onSelectAttempt, onBackToLibrary }
       {/* Main Content */}
       {loading ? (
         <div style={styles.loadingBox}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#2563eb' }}></i>
-          <p style={{ marginTop: '0.75rem', color: '#4b5563' }}>Loading your test history...</p>
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#c96442' }}></i>
+          <p style={{ marginTop: '0.75rem', color: '#5c5a52' }}>Loading your test history...</p>
         </div>
       ) : error ? (
         <div style={styles.errorBox}>
@@ -64,9 +64,9 @@ export default function AttemptsHistoryPage({ onSelectAttempt, onBackToLibrary }
         </div>
       ) : attempts.length === 0 ? (
         <div style={styles.emptyBox}>
-          <i className="fa-solid fa-clipboard-question" style={{ fontSize: '40px', color: '#9ca3af' }}></i>
-          <h3 style={{ margin: '1rem 0 0.5rem 0', color: '#111827' }}>No Tests Attempted Yet</h3>
-          <p style={{ color: '#6b7280', margin: '0 0 1.25rem 0' }}>Take your first mock examination from the library to see your analytics here.</p>
+          <i className="fa-solid fa-clipboard-question" style={{ fontSize: '40px', color: '#a6a399' }}></i>
+          <h3 style={{ margin: '1rem 0 0.5rem 0', color: '#1f1e1d' }}>No Tests Attempted Yet</h3>
+          <p style={{ color: '#6f6c63', margin: '0 0 1.25rem 0' }}>Take your first mock examination from the library to see your analytics here.</p>
           <button onClick={onBackToLibrary} style={styles.startBtn}>
             Browse Mock Tests
           </button>
@@ -95,7 +95,7 @@ export default function AttemptsHistoryPage({ onSelectAttempt, onBackToLibrary }
                   return (
                     <tr key={att.id} style={styles.tr}>
                       <td style={styles.tdTitle}>
-                        <div style={{ fontWeight: '600', color: '#111827' }}>{att.testTitle}</div>
+                        <div style={{ fontWeight: '600', color: '#1f1e1d' }}>{att.testTitle}</div>
                         <div style={styles.metaSub}>
                           <span>{att.category}</span>
                           {att.testType && <span> • {att.testType.replace('_', ' ')}</span>}
@@ -103,23 +103,23 @@ export default function AttemptsHistoryPage({ onSelectAttempt, onBackToLibrary }
                       </td>
                       <td style={styles.tdDate}>
                         <div>{dateStr}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{timeStr}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#a6a399' }}>{timeStr}</div>
                       </td>
                       <td style={styles.tdCenter}>
                         {isSubmitted ? (
                           <div>
-                            <strong style={{ color: '#1d4ed8', fontSize: '1rem' }}>{att.totalScore}</strong>
-                            <span style={{ color: '#9ca3af', fontSize: '0.8rem' }}> / {att.maxPossibleScore}</span>
+                            <strong style={{ color: '#b5573a', fontSize: '1rem' }}>{att.totalScore}</strong>
+                            <span style={{ color: '#a6a399', fontSize: '0.8rem' }}> / {att.maxPossibleScore}</span>
                           </div>
                         ) : (
-                          <span style={{ color: '#9ca3af' }}>In Progress</span>
+                          <span style={{ color: '#a6a399' }}>In Progress</span>
                         )}
                       </td>
                       <td style={styles.tdCenter}>
                         {isSubmitted ? (
                           <strong style={{ color: '#15803d' }}>{att.accuracyPct}%</strong>
                         ) : (
-                          <span style={{ color: '#9ca3af' }}>-</span>
+                          <span style={{ color: '#a6a399' }}>-</span>
                         )}
                       </td>
                       <td style={styles.tdCenter}>
@@ -197,7 +197,7 @@ const styles = {
   backBtn: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#2563eb',
+    color: '#c96442',
     fontSize: '0.85rem',
     fontWeight: '600',
     cursor: 'pointer',
@@ -209,19 +209,19 @@ const styles = {
     margin: '0 0 0.25rem 0',
     fontSize: '1.5rem',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
   },
   subtitle: {
     margin: 0,
     fontSize: '0.9rem',
-    color: '#6b7280',
+    color: '#6f6c63',
   },
   loadingBox: {
     textAlign: 'center',
     padding: '3rem',
     backgroundColor: '#ffffff',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   errorBox: {
     padding: '1.5rem',
@@ -243,10 +243,10 @@ const styles = {
     padding: '3.5rem 1rem',
     backgroundColor: '#ffffff',
     borderRadius: '12px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   startBtn: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -258,7 +258,7 @@ const styles = {
   tableCard: {
     backgroundColor: '#ffffff',
     borderRadius: '12px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
     overflow: 'hidden',
   },
@@ -271,14 +271,14 @@ const styles = {
     fontSize: '0.9rem',
   },
   tableHead: {
-    backgroundColor: '#f9fafb',
-    borderBottom: '1px solid #e5e7eb',
+    backgroundColor: '#faf9f5',
+    borderBottom: '1px solid #e8e6dc',
   },
   th: {
     textAlign: 'left',
     padding: '0.85rem 1.25rem',
     fontWeight: '600',
-    color: '#4b5563',
+    color: '#5c5a52',
     fontSize: '0.825rem',
     textTransform: 'uppercase',
   },
@@ -286,7 +286,7 @@ const styles = {
     textAlign: 'center',
     padding: '0.85rem 1rem',
     fontWeight: '600',
-    color: '#4b5563',
+    color: '#5c5a52',
     fontSize: '0.825rem',
     textTransform: 'uppercase',
   },
@@ -294,12 +294,12 @@ const styles = {
     textAlign: 'right',
     padding: '0.85rem 1.25rem',
     fontWeight: '600',
-    color: '#4b5563',
+    color: '#5c5a52',
     fontSize: '0.825rem',
     textTransform: 'uppercase',
   },
   tr: {
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid #f0eee6',
   },
   tdTitle: {
     padding: '1rem 1.25rem',
@@ -307,13 +307,13 @@ const styles = {
   },
   metaSub: {
     fontSize: '0.75rem',
-    color: '#6b7280',
+    color: '#6f6c63',
     marginTop: '0.2rem',
   },
   tdDate: {
     padding: '1rem',
     fontSize: '0.85rem',
-    color: '#374151',
+    color: '#3d3b36',
     whiteSpace: 'nowrap',
   },
   tdCenter: {
@@ -344,7 +344,7 @@ const styles = {
     textTransform: 'capitalize',
   },
   viewResultBtn: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -370,30 +370,30 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '0.85rem 1.25rem',
-    borderTop: '1px solid #e5e7eb',
+    borderTop: '1px solid #e8e6dc',
   },
   pageBtn: {
     backgroundColor: '#ffffff',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.35rem 0.8rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#374151',
+    color: '#3d3b36',
     cursor: 'pointer',
   },
   pageBtnDisabled: {
-    backgroundColor: '#f3f4f6',
-    border: '1px solid #e5e7eb',
+    backgroundColor: '#f0eee6',
+    border: '1px solid #e8e6dc',
     borderRadius: '6px',
     padding: '0.35rem 0.8rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#9ca3af',
+    color: '#a6a399',
     cursor: 'not-allowed',
   },
   pageText: {
     fontSize: '0.85rem',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
 };

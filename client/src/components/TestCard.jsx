@@ -130,7 +130,7 @@ const styles = {
   card: {
     backgroundColor: '#ffffff',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
     padding: '1.25rem',
     display: 'flex',
@@ -145,8 +145,8 @@ const styles = {
     marginBottom: '0.75rem',
   },
   categoryBadge: {
-    backgroundColor: '#eff6ff',
-    color: '#1d4ed8',
+    backgroundColor: '#fbeee8',
+    color: '#b5573a',
     fontSize: '0.75rem',
     fontWeight: '600',
     padding: '0.2rem 0.5rem',
@@ -159,8 +159,8 @@ const styles = {
     gap: '0.35rem',
   },
   typeBadge: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     fontSize: '0.75rem',
     fontWeight: '500',
     padding: '0.2rem 0.45rem',
@@ -178,7 +178,7 @@ const styles = {
   title: {
     fontSize: '1rem',
     fontWeight: '600',
-    color: '#111827',
+    color: '#1f1e1d',
     margin: '0 0 0.875rem 0',
     lineHeight: '1.4',
     display: '-webkit-box',
@@ -190,12 +190,12 @@ const styles = {
   metaRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#faf9f5',
     padding: '0.5rem 0.75rem',
     borderRadius: '6px',
     marginBottom: '0.875rem',
     fontSize: '0.85rem',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
   metaItem: {
     display: 'flex',
@@ -203,7 +203,7 @@ const styles = {
     gap: '0.35rem',
   },
   metaIcon: {
-    color: '#6b7280',
+    color: '#6f6c63',
     fontSize: '14px',
   },
   badgesBar: {
@@ -246,8 +246,8 @@ const styles = {
     alignItems: 'center',
   },
   unattemptedBadge: {
-    backgroundColor: '#f3f4f6',
-    color: '#6b7280',
+    backgroundColor: '#f0eee6',
+    color: '#6f6c63',
     fontSize: '0.725rem',
     padding: '0.15rem 0.4rem',
     borderRadius: '4px',
@@ -261,7 +261,7 @@ const styles = {
   },
   startBtn: {
     flex: 1,
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -275,9 +275,9 @@ const styles = {
     transition: 'background-color 0.15s ease',
   },
   hideBtn: {
-    backgroundColor: '#f3f4f6',
-    color: '#6b7280',
-    border: '1px solid #d1d5db',
+    backgroundColor: '#f0eee6',
+    color: '#6f6c63',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.55rem 0.75rem',
     fontSize: '0.8rem',
@@ -286,8 +286,8 @@ const styles = {
     alignItems: 'center',
   },
   unhideBtn: {
-    backgroundColor: '#dbeafe',
-    color: '#1e40af',
+    backgroundColor: '#f5dcd0',
+    color: '#9a4a31',
     border: '1px solid #bfdbfe',
     borderRadius: '6px',
     padding: '0.55rem 0.75rem',

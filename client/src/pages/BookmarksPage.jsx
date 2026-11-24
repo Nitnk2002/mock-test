@@ -81,8 +81,8 @@ export default function BookmarksPage({ onBackToLibrary, onSelectTest }) {
       {/* Main Content */}
       {loading ? (
         <div style={styles.loadingBox}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#2563eb' }}></i>
-          <p style={{ marginTop: '0.75rem', color: '#4b5563' }}>Loading your bookmarked questions...</p>
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#c96442' }}></i>
+          <p style={{ marginTop: '0.75rem', color: '#5c5a52' }}>Loading your bookmarked questions...</p>
         </div>
       ) : error ? (
         <div style={styles.errorBox}>
@@ -91,9 +91,9 @@ export default function BookmarksPage({ onBackToLibrary, onSelectTest }) {
         </div>
       ) : bookmarks.length === 0 ? (
         <div style={styles.emptyBox}>
-          <i className="fa-solid fa-bookmark" style={{ fontSize: '40px', color: '#9ca3af' }}></i>
-          <h3 style={{ margin: '1rem 0 0.5rem 0', color: '#111827' }}>No Bookmarks Saved Yet</h3>
-          <p style={{ color: '#6b7280', margin: '0 0 1.25rem 0' }}>
+          <i className="fa-solid fa-bookmark" style={{ fontSize: '40px', color: '#a6a399' }}></i>
+          <h3 style={{ margin: '1rem 0 0.5rem 0', color: '#1f1e1d' }}>No Bookmarks Saved Yet</h3>
+          <p style={{ color: '#6f6c63', margin: '0 0 1.25rem 0' }}>
             Click the bookmark icon on any question during test review to save it here for revision.
           </p>
           <button onClick={onBackToLibrary} style={styles.browseBtn}>
@@ -216,7 +216,7 @@ const styles = {
   backBtn: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#2563eb',
+    color: '#c96442',
     fontSize: '0.85rem',
     fontWeight: '600',
     cursor: 'pointer',
@@ -228,16 +228,16 @@ const styles = {
     margin: '0 0 0.25rem 0',
     fontSize: '1.5rem',
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
   },
   subtitle: {
     margin: 0,
     fontSize: '0.9rem',
-    color: '#6b7280',
+    color: '#6f6c63',
   },
   langToggle: {
     display: 'flex',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     overflow: 'hidden',
   },
@@ -247,11 +247,11 @@ const styles = {
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#6b7280',
+    color: '#6f6c63',
     cursor: 'pointer',
   },
   langBtnActive: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     border: 'none',
     padding: '0.4rem 0.75rem',
     fontSize: '0.85rem',
@@ -264,7 +264,7 @@ const styles = {
     padding: '3rem',
     backgroundColor: '#ffffff',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   errorBox: {
     padding: '1.5rem',
@@ -286,10 +286,10 @@ const styles = {
     padding: '3.5rem 1rem',
     backgroundColor: '#ffffff',
     borderRadius: '12px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   browseBtn: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c96442',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',
@@ -306,7 +306,7 @@ const styles = {
   questionCard: {
     backgroundColor: '#ffffff',
     borderRadius: '10px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     padding: '1.5rem',
     boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
   },
@@ -316,7 +316,7 @@ const styles = {
     alignItems: 'center',
     marginBottom: '1rem',
     paddingBottom: '0.75rem',
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid #f0eee6',
     flexWrap: 'wrap',
     gap: '0.5rem',
   },
@@ -331,13 +331,13 @@ const styles = {
   },
   qIndexBadge: {
     fontWeight: '700',
-    color: '#111827',
+    color: '#1f1e1d',
     fontSize: '0.95rem',
     marginRight: '8px',
   },
   sectionBadge: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: '#f0eee6',
+    color: '#5c5a52',
     padding: '0.15rem 0.45rem',
     borderRadius: '4px',
     fontSize: '0.75rem',
@@ -357,7 +357,7 @@ const styles = {
   qStem: {
     fontSize: '1rem',
     lineHeight: '1.6',
-    color: '#1f2937',
+    color: '#2b2a27',
     marginBottom: '1rem',
   },
   optionsList: {
@@ -368,7 +368,7 @@ const styles = {
   },
   optionNeutral: {
     backgroundColor: '#ffffff',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
     borderRadius: '8px',
     padding: '0.6rem 0.9rem',
     display: 'flex',
@@ -390,7 +390,7 @@ const styles = {
     width: '22px',
     height: '22px',
     borderRadius: '50%',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#f0eee6',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -418,12 +418,12 @@ const styles = {
     color: '#92400e',
   },
   noSolutionBox: {
-    backgroundColor: '#f9fafb',
-    border: '1px solid #e5e7eb',
+    backgroundColor: '#faf9f5',
+    border: '1px solid #e8e6dc',
     borderRadius: '6px',
     padding: '0.6rem 0.9rem',
     fontSize: '0.85rem',
-    color: '#6b7280',
+    color: '#6f6c63',
   },
   paginationBar: {
     display: 'flex',
@@ -432,30 +432,30 @@ const styles = {
     backgroundColor: '#ffffff',
     padding: '0.75rem 1rem',
     borderRadius: '8px',
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e8e6dc',
   },
   pageNav: {
     backgroundColor: '#ffffff',
-    border: '1px solid #d1d5db',
+    border: '1px solid #d6d3c6',
     borderRadius: '6px',
     padding: '0.4rem 0.85rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#374151',
+    color: '#3d3b36',
     cursor: 'pointer',
   },
   pageNavDisabled: {
-    backgroundColor: '#f3f4f6',
-    border: '1px solid #e5e7eb',
+    backgroundColor: '#f0eee6',
+    border: '1px solid #e8e6dc',
     borderRadius: '6px',
     padding: '0.4rem 0.85rem',
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#9ca3af',
+    color: '#a6a399',
     cursor: 'not-allowed',
   },
   pageInfo: {
     fontSize: '0.85rem',
-    color: '#4b5563',
+    color: '#5c5a52',
   },
 };

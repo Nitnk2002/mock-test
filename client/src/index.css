@@ -7,30 +7,31 @@
 :root,
 [data-theme="light"] {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, Cambria, 'Times New Roman', serif;
   
   /* Surfaces & Backgrounds */
-  --bg-app: #f8fafc;
-  --bg-surface: #ffffff;
+  --bg-app: #faf9f5;
+  --bg-surface: #fffefb;
   --bg-surface-elevated: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-hover: #f8fafc;
+  --bg-subtle: #f0eee6;
+  --bg-hover: #f5f3ec;
 
   /* Typography */
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --text-subtle: #94a3b8;
+  --text-main: #29261f;
+  --text-muted: #6f6c63;
+  --text-subtle: #a09d92;
   --text-inverse: #ffffff;
 
   /* Borders */
-  --border-color: #e2e8f0;
-  --border-subtle: #f1f5f9;
-  --border-hover: #cbd5e1;
+  --border-color: #e8e6dc;
+  --border-subtle: #f0eee6;
+  --border-hover: #d6d3c6;
 
   /* Accent (Calm Indigo) */
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-subtle: #eef2ff;
-  --accent-text: #4338ca;
+  --accent: #c96442;
+  --accent-hover: #b5573a;
+  --accent-subtle: #f9ece6;
+  --accent-text: #a8502f;
   --accent-contrast: #ffffff;
 
   /* Status Colors */
@@ -51,45 +52,45 @@
   --info-text: #0369a1;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
-  --shadow-hover: 0 12px 20px -3px rgb(0 0 0 / 0.12), 0 6px 8px -3px rgb(0 0 0 / 0.06);
+  --shadow-sm: 0 1px 2px 0 rgb(60 40 20 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(60 40 20 / 0.08);
+  --shadow-lg: 0 12px 28px -6px rgb(60 40 20 / 0.12);
+  --shadow-hover: 0 10px 24px -6px rgb(60 40 20 / 0.14);
 
   /* Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   --radius-full: 9999px;
 
   /* CBT Palette Standard Colors */
   --cbt-answered: #10b981;
   --cbt-not-answered: #ef4444;
-  --cbt-marked: #8b5cf6;
-  --cbt-answered-marked: #6366f1;
-  --cbt-not-visited: #cbd5e1;
+  --cbt-marked: #8a6bb8;
+  --cbt-answered-marked: #d97757;
+  --cbt-not-visited: #d6d3c6;
 }
 
 [data-theme="dark"] {
-  --bg-app: #0b0f19;
-  --bg-surface: #111827;
-  --bg-surface-elevated: #1f2937;
-  --bg-subtle: #1e293b;
-  --bg-hover: #1f293d;
+  --bg-app: #1f1e1d;
+  --bg-surface: #2b2a27;
+  --bg-surface-elevated: #33312d;
+  --bg-subtle: #3a3833;
+  --bg-hover: #353430;
 
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
-  --text-inverse: #0f172a;
+  --text-main: #f0eee6;
+  --text-muted: #b5b1a4;
+  --text-subtle: #8a867b;
+  --text-inverse: #1f1e1d;
 
-  --border-color: #1e293b;
-  --border-subtle: #1e293b;
-  --border-hover: #334155;
+  --border-color: #3d3b36;
+  --border-subtle: #34322e;
+  --border-hover: #54514a;
 
-  --accent: #6366f1;
-  --accent-hover: #818cf8;
-  --accent-subtle: rgba(99, 102, 241, 0.15);
-  --accent-text: #a5b4fc;
+  --accent: #d97757;
+  --accent-hover: #e48a6c;
+  --accent-subtle: rgba(217, 119, 87, 0.16);
+  --accent-text: #eba88f;
   --accent-contrast: #ffffff;
 
   --success: #34d399;
@@ -116,8 +117,8 @@
   --cbt-answered: #059669;
   --cbt-not-answered: #dc2626;
   --cbt-marked: #7c3aed;
-  --cbt-answered-marked: #4f46e5;
-  --cbt-not-visited: #334155;
+  --cbt-answered-marked: #c96442;
+  --cbt-not-visited: #4a4741;
 }
 
 /* ==========================================================================
@@ -373,6 +374,22 @@ button, input, select, textarea {
 }
 
 [data-theme="dark"] .cbt-option-item.selected {
-  background-color: rgba(99, 102, 241, 0.2) !important;
-  border-color: #818cf8 !important;
+  background-color: rgba(217, 119, 87, 0.2) !important;
+  border-color: #d97757 !important;
 }
+
+
+/* Claude-style typography & polish */
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+
+button { transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
+button:active:not(:disabled) { transform: scale(0.98); }
