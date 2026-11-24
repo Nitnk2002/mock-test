@@ -239,7 +239,8 @@ async function main() {
 
     for (const f of fields) {
       if (!f.text) continue;
-      const matches = f.text.match(/<img[^>]+src=["'](https?:\/\/[^"'\s>]+)/g);
+      const scanText = f.name === 'options_json' ? f.text.replace(/\\"/g, '"') : f.text;
+      const matches = scanText.match(/<img[^>]+src=["'](https?:\/\/[^"'\s>]+)/g);
       if (matches) {
         for (const m of matches) {
           const urlMatch = m.match(/src=["'](https?:\/\/[^"'\s>]+)/);
@@ -317,7 +318,7 @@ async function main() {
 
     const updateQuestionStmt = db.prepare(`
       UPDATE questions
-      SET question_en = ?, question_hi = ?, options_json = ?, solution_html = ?, media_missing = ?
+      SET question_en = ?, question_hi = ?, options_json = ?, solution_html = ?, media_missing = ?, unplayable_reason = ?
       WHERE test_id = ? AND question_index = ?
     `);
 
@@ -346,15 +347,29 @@ async function main() {
 
         const newEn = replaceUrlInText(en);
         const newHi = replaceUrlInText(hi);
-        const newOpt = replaceUrlInText(opt);
+        let newOpt = opt;
+        try {
+          const parsedOpts = JSON.parse(opt);
+          if (Array.isArray(parsedOpts)) {
+            for (const o of parsedOpts) {
+              if (o.text) o.text = replaceUrlInText(o.text);
+              if (o.en) o.en = replaceUrlInText(o.en);
+              if (o.hi) o.hi = replaceUrlInText(o.hi);
+            }
+            newOpt = JSON.stringify(parsedOpts);
+          }
+        } catch {
+          newOpt = replaceUrlInText(opt);
+        }
         const newSol = replaceUrlInText(sol);
 
         const newMediaMissing = questionHasFailedImage ? 1 : q.media_missing;
+        const newUnplayableReason = questionHasFailedImage ? 'dead_image' : q.unplayable_reason;
         if (!q.media_missing && newMediaMissing === 1) {
           questionsFlaggedMissing++;
         }
 
-        updateQuestionStmt.run(newEn, newHi, newOpt, newSol, newMediaMissing, q.test_id, q.question_index);
+        updateQuestionStmt.run(newEn, newHi, newOpt, newSol, newMediaMissing, newUnplayableReason, q.test_id, q.question_index);
       }
     });
 
@@ -375,8 +390,8 @@ async function main() {
 
       const statsStmt = db.prepare(`
         SELECT 
-          COUNT(CASE WHEN media_missing = 0 THEN 1 END) as playable_q,
-          COALESCE(SUM(CASE WHEN media_missing = 0 AND is_qualifying = 0 THEN marks ELSE 0 END), 0) as playable_m
+          COUNT(CASE WHEN media_missing = 0 AND unplayable_reason IS NULL THEN 1 END) as playable_q,
+          COALESCE(SUM(CASE WHEN media_missing = 0 AND unplayable_reason IS NULL AND is_qualifying = 0 THEN marks ELSE 0 END), 0) as playable_m
         FROM questions
         WHERE test_id = ?
       `);

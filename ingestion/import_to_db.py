@@ -138,8 +138,8 @@ def main():
         test_id, test_version, question_index, question_id_original, section_name,
         marks, negative_marks, is_qualifying, question_en, question_hi,
         options_json, correct_option_id, answer_source, no_key, media_missing,
-        solution_html, subject, subject_source, topic
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        unplayable_reason, solution_html, subject, subject_source, topic
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
 
     print("Importing tests, sections, and questions into SQLite...")
@@ -257,6 +257,7 @@ def main():
                 q.get("answer_source", ""),
                 is_no_key,
                 1 if q.get("media_missing") else 0,
+                q.get("unplayable_reason"),
                 str(q.get("solution") or ""),
                 subj,
                 q.get("subject_source", ""),

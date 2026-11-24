@@ -137,7 +137,8 @@ if (require.main === module) {
     .catch((err) => console.error('Failed to auto-seed admin:', err))
     .finally(() => {
       const server = app.listen(config.PORT, config.HOST, () => {
-        console.log(`Server listening on http://${config.HOST}:${config.PORT} [${config.NODE_ENV}]`);
+        console.log(`Server listening on http://${config.HOST}:${config.PORT} [${config.NODE_ENV}] [Profile: ${config.RESOURCE_PROFILE.toUpperCase()}]`);
+        console.log(`Active Resource Profile: ${config.RESOURCE_PROFILE} (contentCache: ${config.SQLITE_CONTENT_CACHE_KB}KB, mmap: ${config.SQLITE_CONTENT_MMAP_BYTES / (1024 * 1024)}MB, usersCache: ${config.SQLITE_USERS_CACHE_KB}KB)`);
       });
       server.keepAliveTimeout = 65 * 1000; // > proxy idle timeout to avoid 502s
       server.headersTimeout = 66 * 1000;

@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS tests (
   has_sections INTEGER DEFAULT 0,
   sections_source TEXT,
   sections_unknown INTEGER DEFAULT 0,
+  dead_image_count INTEGER DEFAULT 0,
   is_current INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL,
   PRIMARY KEY (id, version)
@@ -82,6 +83,7 @@ CREATE TABLE IF NOT EXISTS questions (
   answer_source TEXT,
   no_key INTEGER DEFAULT 0,
   media_missing INTEGER DEFAULT 0,
+  unplayable_reason TEXT,
   solution_html TEXT,
   subject TEXT,
   subject_source TEXT,

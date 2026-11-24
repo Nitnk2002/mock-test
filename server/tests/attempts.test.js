@@ -47,7 +47,7 @@ test.before(async () => {
 
   // Pick a real test ID from content.db
   const contentDb = getContentDb();
-  const sampleTest = contentDb.prepare("SELECT id FROM tests WHERE is_current = 1 AND is_hidden = 0 AND total_questions = 25 LIMIT 1").get();
+  const sampleTest = contentDb.prepare("SELECT id FROM tests WHERE is_current = 1 AND is_hidden = 0 AND total_questions = 25 AND playable_questions = 25 LIMIT 1").get();
   sampleTestId = sampleTest ? sampleTest.id : 'OLIVEBOARD_1380__the_solvers_Computer_Knowledge_1_13_20260524_080800_230473';
 
   await new Promise((resolve) => {

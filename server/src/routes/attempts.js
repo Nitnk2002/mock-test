@@ -217,7 +217,7 @@ router.post('/', (req, res) => {
   const playableQuestions = contentDb.prepare(`
     SELECT question_index, section_name
     FROM questions
-    WHERE test_id = ? AND test_version = ? AND media_missing = 0
+    WHERE test_id = ? AND test_version = ? AND media_missing = 0 AND unplayable_reason IS NULL
     ORDER BY question_index ASC
   `).all(test.id, test.version);
 

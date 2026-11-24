@@ -9,9 +9,10 @@ def main():
     
     exclude_dirs = {
         'node_modules', '.git', '__pycache__', '.venv', 'venv',
-        'scratch', 'screenshots', '.vscode', '.idea', 'RBE MOCKS', 'test_restore_sandbox'
+        'scratch', 'screenshots', '.vscode', '.idea', 'RBE MOCKS', 'test_restore_sandbox',
+        'tests', 'server/tests', 'test'
     }
-    exclude_exts = {'.bak', '.pyc', '.log', '.db-wal', '.db-shm'}
+    exclude_exts = {'.bak', '.pyc', '.log', '.db-wal', '.db-shm', '.db'}
     exclude_root_files = {
         'mock-test.zip', 'content_db.zip', 'parsed_mock_tests.zip',
         'parsed_mock_tests_json.zip', 'audit_report.json'

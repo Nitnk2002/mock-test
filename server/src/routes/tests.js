@@ -359,7 +359,7 @@ router.get('/', (req, res) => {
            is_hidden, marks_per_question, negative_marks_per_question,
            duration_seconds, original_duration_seconds, duration_source,
            has_external_images, has_mathjax, has_sections, sections_source, created_at,
-           display_number, display_title, original_title
+           display_number, display_title, original_title, dead_image_count
     FROM tests
     ${whereSql}
     ${orderSql}
@@ -378,10 +378,10 @@ router.get('/', (req, res) => {
     const originalTitle = t.original_title || t.title;
     const effectiveTitle = ov && ov.custom_title ? ov.custom_title : t.title;
 
-    // Badges
-    const missingCount = t.total_questions - t.playable_questions;
-    const missingPct = t.total_questions > 0 ? (missingCount / t.total_questions) * 100 : 0;
-    const hasMissingImagesBadge = missingPct > 10;
+    // Badges: missingImages badge counts dead_image only
+    const deadImageCount = t.dead_image_count || 0;
+    const deadImagePct = t.total_questions > 0 ? (deadImageCount / t.total_questions) * 100 : 0;
+    const hasMissingImagesBadge = deadImagePct > 10;
     const hasEstimatedTimeBadge = t.duration_source === 'estimated';
 
     // User attempt history
@@ -415,8 +415,8 @@ router.get('/', (req, res) => {
       // Computed badges
       badges: {
         missingImages: hasMissingImagesBadge,
-        missingQuestionsCount: missingCount,
-        missingPercentage: Math.round(missingPct),
+        missingQuestionsCount: deadImageCount,
+        missingPercentage: Math.round(deadImagePct),
         estimatedTime: hasEstimatedTimeBadge,
         attempted: isAttempted,
       },
