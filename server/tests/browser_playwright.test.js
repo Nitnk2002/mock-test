@@ -36,6 +36,18 @@ async function takeScreenshot(targetPage, name) {
   } catch {}
 }
 
+async function submitExamFromCurrentState(targetPage) {
+  while (await targetPage.locator('#submit-section-btn').isVisible().catch(() => false)) {
+    await targetPage.click('#submit-section-btn');
+    await targetPage.waitForSelector('button:has-text("Submit Section & Proceed")', { timeout: 5000 });
+    await targetPage.click('button:has-text("Submit Section & Proceed")');
+    await targetPage.waitForTimeout(400);
+  }
+  await targetPage.click('button:has-text("Submit Test")');
+  await targetPage.waitForSelector('h3:has-text("Examination Summary")', { timeout: 5000 });
+  await targetPage.click('button:has-text("Submit Examination")');
+}
+
 test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> Test Grid -> Exam -> Result -> Analytics', async () => {
   const PORT = 3366;
   const server = await new Promise((resolve) => {
@@ -261,9 +273,7 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
 
     // Step 11: Submit Exam
     console.log('[Step 11] Submitting exam...');
-    await page.click('button:has-text("Submit Test")');
-    await page.waitForSelector('h3:has-text("Examination Summary")', { timeout: 5000 });
-    await page.click('button:has-text("Submit Examination")');
+    await submitExamFromCurrentState(page);
 
     // Step 12: Scorecard & Result Page
     console.log('[Step 12] Waiting for Result Scorecard...');
@@ -355,9 +365,7 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     if (await closeBtn.isVisible()) await closeBtn.click();
 
     await mobilePage.locator('label[for^="q_"]').nth(0).click();
-    await mobilePage.click('button:has-text("Submit Test")');
-    await mobilePage.waitForSelector('h3:has-text("Examination Summary")', { timeout: 5000 });
-    await mobilePage.click('button:has-text("Submit Examination")');
+    await submitExamFromCurrentState(mobilePage);
 
     await mobilePage.waitForSelector('text=Total Score', { timeout: 10000 });
     await takeScreenshot(mobilePage, 'result-mobile-light.png');
@@ -416,9 +424,7 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     console.log('         [PASS] Options show full mathematical set texts, not just empty (A)(B)(C)(D)!');
 
     await duyjuPage.locator('label[for^="q_"]').nth(0).click();
-    await duyjuPage.click('button:has-text("Submit Test")');
-    await duyjuPage.waitForSelector('h3:has-text("Examination Summary")', { timeout: 5000 });
-    await duyjuPage.click('button:has-text("Submit Examination")');
+    await submitExamFromCurrentState(duyjuPage);
     await duyjuPage.waitForSelector('text=Total Score', { timeout: 10000 });
     await duyjuContext.close();
 
@@ -436,10 +442,13 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     `).get();
 
     if (multiSecTest) {
+      const secRows = getContentDb().prepare('SELECT name FROM test_sections WHERE test_id = ? ORDER BY section_index').all(multiSecTest.id);
+      const durMap = {};
+      for (const s of secRows) durMap[s.name] = 120;
       usersDb.prepare(`
         INSERT OR REPLACE INTO test_overrides (test_id, timing_mode, section_durations_json, updated_at)
-        VALUES (?, 'sectional', '{"Section 1": 120, "Section 2": 120}', datetime('now'))
-      `).run(multiSecTest.id);
+        VALUES (?, 'sectional', ?, datetime('now'))
+      `).run(multiSecTest.id, JSON.stringify(durMap));
 
       const secContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
       const secPage = await secContext.newPage();

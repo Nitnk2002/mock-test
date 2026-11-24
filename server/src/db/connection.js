@@ -60,6 +60,9 @@ try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN current_section_idx INTEGER 
 try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN section_started_at TEXT;`); } catch (e) {}
 try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN section_deadline TEXT;`); } catch (e) {}
 try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN section_timings_json TEXT;`); } catch (e) {}
+// Grace tracking for the most recently auto-closed (expired) section; NULL when it was closed by "Submit Section"
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN prev_section_idx INTEGER;`); } catch (e) {}
+try { usersDb.exec(`ALTER TABLE attempts ADD COLUMN prev_section_closed_at TEXT;`); } catch (e) {}
 
 // Ensure question_bookmarks table exists
 usersDb.exec(`

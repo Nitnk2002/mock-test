@@ -1,0 +1,22 @@
+{
+  "_readme": "Exact per-section minutes for known official layouts. Edit freely. A rule applies when ALL 'match' fields match, optional 'section_question_counts' matches the playable question counts per section, and section count matches 'sections_minutes' (or all section names appear in 'sections_minutes_by_name'). Set 'enabled': true to activate a rule. Admin overrides in users.db always win at runtime.",
+  "overrides": [
+    {
+      "name": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "enabled": true,
+      "match": {
+        "category": "SSC CGL",
+        "tier": "Tier-2",
+        "titleRegex": "tier[\\s-]*2|tier[\\s-]*ii|\\bt[\\s-]*2\\b|mains"
+      },
+      "section_question_counts": [30, 30, 45, 25, 20],
+      "sections_minutes": [30, 30, 39, 21, 15]
+    },
+    {
+      "name": "EXAMPLE (disabled): Custom CGL Tier-1 four-section override",
+      "enabled": false,
+      "match": { "category": "SSC CGL", "tier": "Tier-1" },
+      "sections_minutes": [15, 15, 15, 15]
+    }
+  ]
+}

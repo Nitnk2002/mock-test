@@ -14,8 +14,12 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
     let marked = 0;
     let notVisited = 0;
 
-    for (const q of sec.questions) {
-      const resp = responses[q.index];
+    const qIndices = (sec.questions && sec.questions.length > 0)
+      ? sec.questions.map((q) => q.index)
+      : (sec.questionIndexes || []);
+
+    for (const qIdx of qIndices) {
+      const resp = responses[qIdx];
       const status = resp ? resp.status : 'not_visited';
 
       if (status === 'answered' || status === 'answered_marked') {
@@ -29,7 +33,7 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
       }
     }
 
-    totalAll += sec.questions.length;
+    totalAll += qIndices.length;
     answeredAll += answered;
     notAnsweredAll += notAnswered;
     markedAll += marked;
@@ -37,7 +41,7 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
 
     return {
       name: sec.name,
-      total: sec.questions.length,
+      total: qIndices.length,
       answered,
       notAnswered,
       marked,

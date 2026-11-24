@@ -11,7 +11,7 @@ router.use(requireAuth);
  * Helper to fetch all test overrides from users.db (is_hidden, custom duration, custom title)
  */
 function getTestOverridesMap() {
-  const rows = usersDb.prepare('SELECT test_id, is_hidden, duration_seconds, custom_title FROM test_overrides').all();
+  const rows = usersDb.prepare('SELECT test_id, is_hidden, duration_seconds, custom_title, timing_mode FROM test_overrides').all();
   const map = new Map();
   for (const r of rows) {
     map.set(r.test_id, r);
@@ -359,7 +359,7 @@ router.get('/', (req, res) => {
            is_hidden, marks_per_question, negative_marks_per_question,
            duration_seconds, original_duration_seconds, duration_source,
            has_external_images, has_mathjax, has_sections, sections_source, created_at,
-           display_number, display_title, original_title, dead_image_count
+           display_number, display_title, original_title, dead_image_count, timing_mode
     FROM tests
     ${whereSql}
     ${orderSql}
@@ -408,6 +408,7 @@ router.get('/', (req, res) => {
       playableMarks: t.playable_marks,
       durationSeconds: effectiveDuration,
       durationSource: t.duration_source,
+      timingMode: (ov && ov.timing_mode) || t.timing_mode || 'overall',
       sectionsSource: t.sections_source,
       hasSections: Boolean(t.has_sections),
       hasMathjax: Boolean(t.has_mathjax),
@@ -618,13 +619,35 @@ router.get('/:id/sections', (req, res) => {
 
   const isSingleSection = sections.length <= 1 || (sections.length === 1 && sections[0].name.toLowerCase() === 'general');
 
-  const override = usersDb.prepare('SELECT timing_mode, section_durations_json FROM test_overrides WHERE test_id = ?').get(testId);
+  const override = usersDb.prepare('SELECT duration_seconds, timing_mode, section_durations_json FROM test_overrides WHERE test_id = ?').get(testId);
   let overrideDurations = {};
   if (override && override.section_durations_json) {
     try { overrideDurations = JSON.parse(override.section_durations_json); } catch {}
   }
 
   const effectiveTimingMode = (override && override.timing_mode) || test.timing_mode || 'overall';
+  const effectiveDuration = (override && override.duration_seconds) ? override.duration_seconds : test.duration_seconds;
+
+  // Playable question count per section (what the candidate will actually see); sections with none are dropped
+  const countStmt = contentDb.prepare(`
+    SELECT COUNT(*) AS n FROM questions
+    WHERE test_id = ? AND question_index BETWEEN ? AND ? AND media_missing = 0 AND unplayable_reason IS NULL
+  `);
+  const withCounts = sections.map((s) => ({
+    ...s,
+    questionCount: (s.first_q !== null && s.first_q !== undefined) ? countStmt.get(testId, s.first_q, s.last_q).n : null,
+  }));
+  const shownSections = withCounts.filter((s) => s.questionCount === null || s.questionCount > 0);
+
+  // Proportional fallback so Instructions Modal matches POST /api/attempts when any shown section lacks a stored duration
+  const needProp = shownSections.some((s) => !(overrideDurations[s.name] || s.duration_seconds));
+  let propDurs = null;
+  if (needProp && effectiveDuration && shownSections.length > 0) {
+    const weights = shownSections.map((s) => s.questionCount || 1);
+    const sumW = weights.reduce((a, b) => a + b, 0);
+    propDurs = weights.map((w) => Math.round((effectiveDuration * w) / sumW));
+    propDurs[propDurs.length - 1] = effectiveDuration - propDurs.slice(0, -1).reduce((a, b) => a + b, 0);
+  }
 
   res.json({
     testId,
@@ -633,11 +656,15 @@ router.get('/:id/sections', (req, res) => {
     testType: test.test_type,
     timingMode: effectiveTimingMode,
     isSingleSection,
-    sections: sections.map(s => ({
-      name: s.name,
-      durationSeconds: overrideDurations[s.name] || s.duration_seconds || 900,
-      defaultDurationSeconds: s.duration_seconds || 900
-    }))
+    sections: shownSections.map((s, idx) => {
+      const defDur = s.duration_seconds || (propDurs ? propDurs[idx] : 900);
+      return {
+        name: s.name,
+        questionCount: s.questionCount,
+        durationSeconds: overrideDurations[s.name] || defDur,
+        defaultDurationSeconds: defDur,
+      };
+    })
   });
 });
 

@@ -115,11 +115,22 @@ export default function TestTile({
           </div>
         </div>
 
-        {/* Chips Column: Language Chip & Status Chip */}
+        {/* Chips Column: Sectional + Language Chips & Status Chip */}
         <div style={styles.badgeColumn}>
-          <span style={styles.langChip} title={`Language: ${langLabel}`}>
-            {langLabel}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            {test.timingMode === 'sectional' && (
+              <span
+                className="test-sectional-chip"
+                style={styles.sectionalChip}
+                title="Strict sectional timing enabled"
+              >
+                Sectional
+              </span>
+            )}
+            <span style={styles.langChip} title={`Language: ${langLabel}`}>
+              {langLabel}
+            </span>
+          </div>
           <span
             style={{
               ...styles.statusChip,
@@ -326,6 +337,16 @@ const styles = {
     color: 'var(--text-main)',
     border: '1px solid var(--border-color)',
     letterSpacing: '0.04em',
+  },
+  sectionalChip: {
+    fontSize: '10px',
+    fontWeight: 700,
+    padding: '2px 6px',
+    borderRadius: '4px',
+    backgroundColor: 'var(--accent-subtle)',
+    color: 'var(--accent-text)',
+    border: '1px solid var(--accent)',
+    letterSpacing: '0.03em',
   },
   statusChip: {
     fontSize: '11px',

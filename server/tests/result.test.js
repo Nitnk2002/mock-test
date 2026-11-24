@@ -272,6 +272,43 @@ test('4. Crafted Scoring Cases (All Correct, All Wrong, All Skipped, Mixed, Medi
   const testInfo = contentDb.prepare('SELECT id, playable_questions, playable_marks, marks_per_question, negative_marks_per_question FROM tests WHERE id = ?').get(sampleTestId);
   const qList = contentDb.prepare('SELECT question_index, correct_option_id, marks, negative_marks FROM questions WHERE test_id = ? ORDER BY question_index ASC').all(sampleTestId);
 
+  // Save responses cleanly whether sampleTestId is overall or sectional (no assertion relaxed)
+  async function saveAllBySectionAndSubmit(attemptId, batch) {
+    const qRes = await makeRequest(`/api/attempts/${attemptId}/questions`, { cookie: userACookie });
+    assert.strictEqual(qRes.status, 200);
+    if (qRes.data.timingMode !== 'sectional') {
+      const saveRes = await makeRequest(`/api/attempts/${attemptId}/responses`, { method: 'PUT', cookie: userACookie, body: { responses: batch } });
+      assert.strictEqual(saveRes.status, 200);
+      return makeRequest(`/api/attempts/${attemptId}/submit`, { method: 'POST', cookie: userACookie });
+    }
+    const batchMap = new Map(batch.map((r) => [r.questionIndex, r]));
+    let lastSub = null;
+    for (let sIdx = 0; sIdx < qRes.data.sections.length; sIdx++) {
+      const sec = qRes.data.sections[sIdx];
+      const qIdxSet = new Set(sec.questionIndexes || sec.questions.map((q) => q.index));
+      const secBatch = batch.filter((r) => qIdxSet.has(r.questionIndex));
+      if (secBatch.length > 0) {
+        const saveRes = await makeRequest(`/api/attempts/${attemptId}/responses`, {
+          method: 'PUT',
+          cookie: userACookie,
+          body: { responses: secBatch.filter((r) => batchMap.has(r.questionIndex)) },
+        });
+        assert.strictEqual(saveRes.status, 200);
+      }
+      if (sIdx < qRes.data.sections.length - 1) {
+        const secSub = await makeRequest(`/api/attempts/${attemptId}/section-submit`, {
+          method: 'POST',
+          cookie: userACookie,
+          body: { sectionIdx: sIdx },
+        });
+        assert.strictEqual(secSub.status, 200);
+      } else {
+        lastSub = await makeRequest(`/api/attempts/${attemptId}/submit`, { method: 'POST', cookie: userACookie });
+      }
+    }
+    return lastSub;
+  }
+
   // Case A: All Correct
   const startAllCorrect = await makeRequest('/api/attempts', { method: 'POST', cookie: userACookie, body: { testId: sampleTestId } });
   const attAllCorrectId = startAllCorrect.data.attemptId;
@@ -282,8 +319,7 @@ test('4. Crafted Scoring Cases (All Correct, All Wrong, All Skipped, Mixed, Medi
     timeSpentDelta: 5,
     seq: i + 1,
   }));
-  await makeRequest(`/api/attempts/${attAllCorrectId}/responses`, { method: 'PUT', cookie: userACookie, body: { responses: correctBatch } });
-  const subAllCorrect = await makeRequest(`/api/attempts/${attAllCorrectId}/submit`, { method: 'POST', cookie: userACookie });
+  const subAllCorrect = await saveAllBySectionAndSubmit(attAllCorrectId, correctBatch);
   const qualifyingMarks = testInfo.qualifying_marks || 60;
   const expectedMeritMarks = testInfo.playable_marks - qualifyingMarks;
   assert.strictEqual(subAllCorrect.data.totalScore, expectedMeritMarks, 'All correct merit score must exclude qualifying section');
@@ -298,8 +334,7 @@ test('4. Crafted Scoring Cases (All Correct, All Wrong, All Skipped, Mixed, Medi
     timeSpentDelta: 5,
     seq: i + 1,
   }));
-  await makeRequest(`/api/attempts/${attAllWrongId}/responses`, { method: 'PUT', cookie: userACookie, body: { responses: wrongBatch } });
-  const subAllWrong = await makeRequest(`/api/attempts/${attAllWrongId}/submit`, { method: 'POST', cookie: userACookie });
+  const subAllWrong = await saveAllBySectionAndSubmit(attAllWrongId, wrongBatch);
   // Non-qualifying merit questions only for negative score
   const meritQuestionsCount = qList.length - 20;
   const expectedNegative = -Number((meritQuestionsCount * (testInfo.negative_marks_per_question || 1.0)).toFixed(2));

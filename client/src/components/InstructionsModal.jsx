@@ -1,7 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function InstructionsModal({ test, onStart, onCancel }) {
   const [agreed, setAgreed] = useState(false);
+  const [secInfo, setSecInfo] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    if (!test?.id) return;
+    fetch(`/api/tests/${encodeURIComponent(test.id)}/sections`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && d) setSecInfo(d); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [test?.id]);
+
+  const isSectional = (secInfo?.timingMode || test.timingMode) === 'sectional';
+
+  const formatSecDuration = (secs) => {
+    if (!secs) return '-';
+    if (secs % 60 === 0) return `${secs / 60} mins`;
+    if (secs < 60) return `${secs} secs`;
+    return `${Math.floor(secs / 60)}m ${secs % 60}s`;
+  };
 
   // Derive languages and bilingual status
   let parsedLangs = [];
@@ -60,6 +80,46 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
 
         {/* Instructions Body */}
         <div style={styles.content}>
+          {isSectional && (
+            <div id="sectional-instructions-box" style={styles.sectionalBox}>
+              <div style={styles.sectionalBoxTitle}>
+                <i className="fa-solid fa-stopwatch" style={{ marginRight: '8px' }}></i>
+                Sectional Timed Examination
+              </div>
+              <p style={{ margin: '0.35rem 0 0.65rem 0', fontSize: '0.85rem', color: 'var(--text-main)' }}>
+                This test uses strict <strong>sectional timing</strong>. Each section has a separate countdown timer and unlocks sequentially.
+              </p>
+              {secInfo?.sections?.length > 0 && (
+                <table id="sectional-sections-table" style={styles.secTable}>
+                  <thead>
+                    <tr>
+                      <th style={styles.secTh}>#</th>
+                      <th style={styles.secTh}>Section</th>
+                      <th style={styles.secThNum}>Questions</th>
+                      <th style={styles.secThNum}>Time Limit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {secInfo.sections.map((s, idx) => (
+                      <tr key={s.name} style={styles.secTr}>
+                        <td style={styles.secTd}>{idx + 1}</td>
+                        <td style={styles.secTd}><strong>{s.name}</strong></td>
+                        <td style={styles.secTdNum}>{s.questionCount ?? '-'}</td>
+                        <td style={styles.secTdNum}><strong>{formatSecDuration(s.durationSeconds)}</strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <ul style={{ ...styles.list, marginTop: '0.5rem' }}>
+                <li>Only the current active section is open; other sections remain locked until reached.</li>
+                <li>When a section&apos;s time ends, your selected answer is saved automatically and the exam moves to the next section.</li>
+                <li>Using &quot;Submit Section&quot; advances early without carrying over unused time.</li>
+                <li><strong>Switching back to a completed or previous section is not allowed.</strong></li>
+              </ul>
+            </div>
+          )}
+
           <h4 style={styles.sectionHeading}>General Instructions:</h4>
           <ol style={styles.list}>
             <li>The clock will be set at the server. The countdown timer in the top right corner of the screen will display the remaining time available for you to complete the examination.</li>
@@ -102,7 +162,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
           </ul>
 
           <h4 style={styles.sectionHeading}>Marking Scheme:</h4>
-          <p style={{ margin: '0.25rem 0 1rem 0', fontSize: '0.875rem', color: '#5c5a52' }}>
+          <p style={{ margin: '0.25rem 0 1rem 0', fontSize: '0.875rem', color: 'var(--text-muted, #5c5a52)' }}>
             Questions carry <strong>+{test.marks_per_question || 2}</strong> marks for correct response and <strong>-{test.negative_marks_per_question || 0.5}</strong> marks for incorrect response. Unattempted questions carry zero marks.
           </p>
         </div>
@@ -112,7 +172,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
           <div style={styles.langSelectRow}>
             {isBilingual ? (
               <>
-                <label htmlFor="instruction-lang-select" style={{ fontSize: '0.85rem', fontWeight: '600', color: '#3d3b36' }}>
+                <label htmlFor="instruction-lang-select" style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-main, #3d3b36)' }}>
                   Choose your default language:
                 </label>
                 <select
@@ -127,8 +187,8 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
               </>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem' }}>
-                <span style={{ fontWeight: '600', color: '#5c5a52' }}>Test Language:</span>
-                <span style={{ backgroundColor: '#fbeee8', color: '#b5573a', padding: '0.2rem 0.55rem', borderRadius: '4px', fontWeight: '600' }}>
+                <span style={{ fontWeight: '600', color: 'var(--text-muted, #5c5a52)' }}>Test Language:</span>
+                <span style={{ backgroundColor: 'var(--accent-subtle, #fbeee8)', color: 'var(--accent-text, #b5573a)', padding: '0.2rem 0.55rem', borderRadius: '4px', fontWeight: '600' }}>
                   {initialDefaultLang === 'hi' ? 'Hindi (हिंदी)' : 'English'}
                 </span>
               </div>
@@ -143,7 +203,7 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
               onChange={(e) => setAgreed(e.target.checked)}
               style={{ width: '18px', height: '18px', cursor: 'pointer', flexShrink: 0 }}
             />
-            <span style={{ fontSize: '0.85rem', color: '#2b2a27' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-main, #2b2a27)' }}>
               I have read and understood all the instructions. I understand that my test will be submitted automatically when time expires.
             </span>
           </label>
@@ -354,5 +414,54 @@ const styles = {
     fontWeight: '600',
     display: 'flex',
     alignItems: 'center',
+  },
+  sectionalBox: {
+    backgroundColor: 'var(--accent-subtle)',
+    border: '1px solid var(--accent)',
+    borderRadius: '8px',
+    padding: '0.85rem 1rem',
+    marginBottom: '1rem',
+  },
+  sectionalBoxTitle: {
+    fontSize: '0.95rem',
+    fontWeight: '700',
+    color: 'var(--accent-text)',
+    display: 'flex',
+    alignItems: 'center',
+  },
+  secTable: {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: '0.8rem',
+    backgroundColor: 'var(--bg-surface)',
+    borderRadius: '6px',
+    overflow: 'hidden',
+    border: '1px solid var(--border-color)',
+  },
+  secTh: {
+    padding: '0.4rem 0.65rem',
+    textAlign: 'left',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-muted)',
+    borderBottom: '1px solid var(--border-color)',
+  },
+  secThNum: {
+    padding: '0.4rem 0.65rem',
+    textAlign: 'right',
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-muted)',
+    borderBottom: '1px solid var(--border-color)',
+  },
+  secTr: {
+    borderBottom: '1px solid var(--border-subtle)',
+  },
+  secTd: {
+    padding: '0.4rem 0.65rem',
+    color: 'var(--text-main)',
+  },
+  secTdNum: {
+    padding: '0.4rem 0.65rem',
+    textAlign: 'right',
+    color: 'var(--text-main)',
   },
 };

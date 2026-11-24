@@ -38,6 +38,25 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   const seqCounterRef = useRef(0);
   const lastTickTimeRef = useRef(Date.now());
   const activeQuestionTimerRef = useRef(null);
+  const responsesRef = useRef({});
+  const currentQuestionIdxRef = useRef(1);
+  const currentSectionIdxRef = useRef(0);
+  const expiryHandlingRef = useRef(false);
+  const noticeTimeoutRef = useRef(null);
+
+  useEffect(() => { responsesRef.current = responses; }, [responses]);
+  useEffect(() => { currentQuestionIdxRef.current = currentQuestionIdx; }, [currentQuestionIdx]);
+  useEffect(() => { currentSectionIdxRef.current = currentSectionIdx; }, [currentSectionIdx]);
+
+  const announceSectionStart = useCallback((secIdx, secName) => {
+    const label = secName ? `Section ${secIdx + 1} started: ${secName}` : `Section ${secIdx + 1} started`;
+    setSectionSwitchNotice(label);
+    try {
+      sessionStorage.setItem(`exam_last_sec_${attemptId}`, String(secIdx));
+    } catch {}
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+    noticeTimeoutRef.current = setTimeout(() => setSectionSwitchNotice(null), 6000);
+  }, [attemptId]);
 
   // Persist queue to localStorage (never store correct answers)
   const persistQueue = useCallback(() => {
@@ -126,9 +145,21 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         const curSecIdx = qJson.currentSectionIdx || 0;
         setCurrentSectionIdx(curSecIdx);
         setActiveSectionIdx(curSecIdx);
+        currentSectionIdxRef.current = curSecIdx;
 
         setSectionSecondsRemaining(qJson.sectionSecondsRemaining ?? null);
         setSecondsRemaining(qJson.totalSecondsRemaining ?? att.secondsRemaining);
+
+        if (resolvedTimingMode === 'sectional') {
+          try {
+            const key = `exam_last_sec_${attemptId}`;
+            const prevStored = sessionStorage.getItem(key);
+            if ((prevStored !== null && Number(prevStored) < curSecIdx) || (prevStored === null && curSecIdx > 0 && att.prevSectionClosedAt)) {
+              announceSectionStart(curSecIdx, qJson.sections?.[curSecIdx]?.name);
+            }
+            sessionStorage.setItem(key, String(curSecIdx));
+          } catch {}
+        }
 
         // Language resolution: if test is not bilingual or has specific defaultLanguage
         if (qJson.defaultLanguage && (!qJson.isBilingual || !initialLang)) {
@@ -208,8 +239,9 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     };
   }, [attemptId]);
 
-  // 2. Countdown Timer (Overall)
+  // 2. Countdown Timer (Overall; in sectional mode total is informational and section timer drives auto-advance)
   useEffect(() => {
+    if (timingMode === 'sectional') return;
     if (secondsRemaining === null || secondsRemaining === undefined) return;
 
     if (secondsRemaining <= 0) {
@@ -233,14 +265,14 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [secondsRemaining]);
+  }, [timingMode, secondsRemaining]);
 
-  // 2b. Countdown Timer (Sectional)
+  // 2b. Countdown Timer (Sectional) -> saves selected option first, then syncs server auto-advance
   useEffect(() => {
     if (timingMode !== 'sectional' || sectionSecondsRemaining === null || sectionSecondsRemaining === undefined) return;
 
     if (sectionSecondsRemaining <= 0) {
-      handleSectionSubmit(true);
+      handleSectionExpiry();
       return;
     }
 
@@ -248,7 +280,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       setSectionSecondsRemaining((prev) => {
         if (prev === null || prev <= 1) {
           clearInterval(interval);
-          handleSectionSubmit(true);
+          handleSectionExpiry();
           return 0;
         }
         return prev - 1;
@@ -304,22 +336,39 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       if (!res.ok) throw new Error('Autosave failed');
 
       const data = await res.json();
+      if (data.autoSubmitted) {
+        try {
+          localStorage.removeItem(queueKey);
+          pendingUpdatesRef.current.clear();
+        } catch {}
+        if (onSubmitted) onSubmitted({ id: attemptId, status: data.status });
+        return;
+      }
+
       if (data.secondsRemaining !== null && data.secondsRemaining !== undefined) {
         setSecondsRemaining(data.secondsRemaining);
+      }
+      if (data.totalSecondsRemaining !== null && data.totalSecondsRemaining !== undefined) {
+        setSecondsRemaining(data.totalSecondsRemaining);
       }
       if (data.timingMode === 'sectional') {
         if (data.sectionSecondsRemaining !== undefined) {
           setSectionSecondsRemaining(data.sectionSecondsRemaining);
         }
-        if (data.currentSectionIdx !== undefined && data.currentSectionIdx !== currentSectionIdx) {
-          setCurrentSectionIdx(data.currentSectionIdx);
-          setActiveSectionIdx(data.currentSectionIdx);
+        if (data.currentSectionIdx !== undefined && data.currentSectionIdx !== currentSectionIdxRef.current) {
+          const nextIdx = data.currentSectionIdx;
+          setCurrentSectionIdx(nextIdx);
+          setActiveSectionIdx(nextIdx);
+          currentSectionIdxRef.current = nextIdx;
           const qRes = await fetch(`/api/attempts/${attemptId}/questions`);
           if (qRes.ok) {
             const qJson = await qRes.json();
             setTestData(qJson);
-            const firstQ = qJson.sections?.[data.currentSectionIdx]?.questions?.[0];
+            const firstQ = qJson.sections?.[nextIdx]?.questions?.[0];
             if (firstQ) setCurrentQuestionIdx(firstQ.index);
+            announceSectionStart(nextIdx, qJson.sections?.[nextIdx]?.name || data.sectionName);
+          } else {
+            announceSectionStart(nextIdx, data.sectionName);
           }
         }
       }
@@ -339,7 +388,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       persistQueue();
       setSaveStatus('offline');
     }
-  }, [attemptId, currentQuestionIdx, currentSectionIdx, onSubmitted, queueKey, persistQueue]);
+  }, [attemptId, currentQuestionIdx, onSubmitted, queueKey, persistQueue, announceSectionStart]);
 
   // Restore queued updates on mount (page load) and flush immediately
   useEffect(() => {
@@ -550,6 +599,81 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
     }
   };
 
+  /**
+   * Called when section timer hits 0: flush any selected answer on the current question first,
+   * then let the server's auto-advance / auto-submit state transition us cleanly.
+   */
+  const handleSectionExpiry = async () => {
+    if (expiryHandlingRef.current) return;
+    expiryHandlingRef.current = true;
+    try {
+      const qIdx = currentQuestionIdxRef.current;
+      const curResp = responsesRef.current[qIdx];
+      if (curResp && curResp.chosenOption !== null && curResp.chosenOption !== undefined) {
+        const finalStatus = (curResp.status === 'marked' || curResp.status === 'answered_marked')
+          ? 'answered_marked'
+          : 'answered';
+        setResponses((prev) => ({
+          ...prev,
+          [qIdx]: { ...prev[qIdx], status: finalStatus },
+        }));
+        queueUpdate(qIdx, {
+          chosenOption: curResp.chosenOption,
+          status: finalStatus,
+        });
+      }
+      await flushAutosave();
+
+      // Poll up to ~2.7s in case client 1s tick hit 0 slightly ahead of server section_deadline
+      const prevIdx = currentSectionIdxRef.current;
+      for (let attemptNum = 0; attemptNum < 6; attemptNum++) {
+        const attRes = await fetch(`/api/attempts/${attemptId}`);
+        if (attRes.ok) {
+          const attJson = await attRes.json();
+          const att = attJson.attempt;
+          if (att.status === 'submitted' || att.status === 'auto_submitted') {
+            try {
+              localStorage.removeItem(queueKey);
+              pendingUpdatesRef.current.clear();
+            } catch {}
+            if (onSubmitted) onSubmitted(att);
+            return;
+          }
+          if ((att.currentSectionIdx || 0) > prevIdx) {
+            const nextIdx = att.currentSectionIdx;
+            const qRes = await fetch(`/api/attempts/${attemptId}/questions`);
+            if (qRes.ok) {
+              const qJson = await qRes.json();
+              setTestData(qJson);
+              setCurrentSectionIdx(nextIdx);
+              setActiveSectionIdx(nextIdx);
+              currentSectionIdxRef.current = nextIdx;
+              setSectionSecondsRemaining(qJson.sectionSecondsRemaining ?? att.sectionSecondsRemaining);
+              setSecondsRemaining(qJson.totalSecondsRemaining ?? att.totalSecondsRemaining);
+              const firstQ = qJson.sections?.[nextIdx]?.questions?.[0];
+              if (firstQ) {
+                setCurrentQuestionIdx(firstQ.index);
+                setResponses((prev) => {
+                  if (prev[firstQ.index] && prev[firstQ.index].status !== 'not_visited') return prev;
+                  return {
+                    ...prev,
+                    [firstQ.index]: { chosenOption: null, status: 'not_answered', timeSpent: 0, visitCount: 1 },
+                  };
+                });
+              }
+              setShowSectionSubmitModal(false);
+              announceSectionStart(nextIdx, qJson.sections?.[nextIdx]?.name);
+            }
+            return;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 450));
+      }
+    } finally {
+      expiryHandlingRef.current = false;
+    }
+  };
+
   const handleSectionSubmit = async (auto = false) => {
     if (submitting) return;
     setSubmitting(true);
@@ -559,7 +683,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
       const res = await fetch(`/api/attempts/${attemptId}/section-submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ autoSubmit: auto }),
+        body: JSON.stringify({ autoSubmit: auto, sectionIdx: currentSectionIdxRef.current }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to submit section');
@@ -571,7 +695,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         } catch (e) {}
 
         if (onSubmitted) {
-          onSubmitted(data.result);
+          onSubmitted(data.result || data);
         } else {
           alert('Examination completed successfully!');
           if (onExit) onExit();
@@ -579,17 +703,17 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         return;
       }
 
-      // Advance section
+      // Advance section (or sync if section-submit was a stale click right after expiry)
       const nextSecIdx = data.currentSectionIdx;
       setCurrentSectionIdx(nextSecIdx);
       setActiveSectionIdx(nextSecIdx);
+      currentSectionIdxRef.current = nextSecIdx;
       setSectionSecondsRemaining(data.sectionSecondsRemaining);
       if (data.totalSecondsRemaining !== undefined) {
         setSecondsRemaining(data.totalSecondsRemaining);
       }
 
-      setSectionSwitchNotice(`Section submitted. Now beginning: ${data.sectionName || `Section ${nextSecIdx + 1}`}`);
-      setTimeout(() => setSectionSwitchNotice(null), 4500);
+      announceSectionStart(nextSecIdx, data.sectionName);
 
       // Refresh questions payload
       const qRes = await fetch(`/api/attempts/${attemptId}/questions`);
@@ -599,6 +723,13 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
         const nextQ = qJson.sections?.[nextSecIdx]?.questions?.[0];
         if (nextQ) {
           setCurrentQuestionIdx(nextQ.index);
+          setResponses((prev) => {
+            if (prev[nextQ.index] && prev[nextQ.index].status !== 'not_visited') return prev;
+            return {
+              ...prev,
+              [nextQ.index]: { chosenOption: null, status: 'not_answered', timeSpent: 0, visitCount: 1 },
+            };
+          });
         }
       }
     } catch (err) {
@@ -714,19 +845,25 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
   const prevQuestion = currentIdxInScope > 0 ? playableScope[currentIdxInScope - 1] : null;
   const isLastSection = timingMode !== 'sectional' || (activeSectionIdx >= testData.sections.length - 1);
   const currentSectionName = testData.sections[activeSectionIdx]?.name || `Section ${activeSectionIdx + 1}`;
+  const futureSectionsSeconds = (timingMode === 'sectional' && testData?.sections)
+    ? testData.sections.slice(currentSectionIdx + 1).reduce((sum, s) => sum + (Number(s.durationSeconds) || 0), 0)
+    : 0;
+  const displayedTotalSeconds = (timingMode === 'sectional' && sectionSecondsRemaining !== null)
+    ? sectionSecondsRemaining + futureSectionsSeconds
+    : secondsRemaining;
 
   return (
     <div style={styles.examWrapper}>
       {/* 1. Header Bar: Title, Candidate Info, Timers, Theme Toggle, Language Toggle */}
-      <header style={styles.header}>
-        <div style={styles.headerLeft}>
+      <header className="cbt-header" style={styles.header}>
+        <div className="cbt-header-left" style={styles.headerLeft}>
           <div style={styles.examBadge}>SSC CBT</div>
           <h1 style={styles.headerTitle} title={testData.title}>
             {testData.title}
           </h1>
         </div>
 
-        <div style={styles.headerRight}>
+        <div className="cbt-header-right" style={styles.headerRight}>
           {/* Theme Toggle Button */}
           <button
             type="button"
@@ -799,7 +936,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
               <div style={styles.totalTimerBox}>
                 <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '600' }}>Total:</span>
                 <span style={{ fontSize: '0.8rem', fontFamily: 'monospace', fontWeight: '700', color: 'var(--text-main)' }}>
-                  {formatTimer(secondsRemaining)}
+                  {formatTimer(displayedTotalSeconds)}
                 </span>
               </div>
             </div>
@@ -857,7 +994,7 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
                 }}
                 title={isCompleted ? "Section Completed" : isLocked ? "Section Locked" : sec.name}
               >
-                {sec.name} ({sec.questions ? sec.questions.length : 0})
+                {sec.name} ({sec.questionCount ?? (sec.questions ? sec.questions.length : 0)})
                 {isCompleted && <i className="fa-solid fa-check" style={{ marginLeft: '4px', fontSize: '0.75rem' }}></i>}
                 {isLocked && !isCompleted && <i className="fa-solid fa-lock" style={{ marginLeft: '4px', fontSize: '0.75rem' }}></i>}
               </button>
@@ -868,14 +1005,14 @@ export default function ExamPage({ attemptId, initialLang = 'en', onSubmitted, o
 
       {/* 2b. Section Switch & Warning Banners */}
       {sectionSwitchNotice && (
-        <div style={styles.sectionNoticeBanner}>
+        <div id="section-switch-notice" style={styles.sectionNoticeBanner}>
           <i className="fa-solid fa-circle-info" style={{ marginRight: '8px' }}></i>
           {sectionSwitchNotice}
         </div>
       )}
 
       {timingMode === 'sectional' && sectionSecondsRemaining !== null && sectionSecondsRemaining <= 60 && sectionSecondsRemaining > 0 && (
-        <div style={styles.sectionWarningBanner}>
+        <div id="section-warning-banner" style={styles.sectionWarningBanner}>
           <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '8px' }}></i>
           <strong>Warning:</strong> Less than 1 minute remaining in this section ({currentSectionName}). Answers will lock and advance automatically when time expires.
         </div>
@@ -1304,7 +1441,7 @@ const styles = {
     color: 'var(--text-subtle)',
     borderColor: 'var(--border-color)',
     cursor: 'not-allowed',
-    opacity: 0.8,
+    opacity: 0.7,
   },
   sectionTabLocked: {
     backgroundColor: 'var(--bg-subtle)',
@@ -1482,7 +1619,7 @@ const styles = {
     alignItems: 'center',
   },
   btnSectionSubmit: {
-    backgroundColor: 'var(--warning-text)',
+    backgroundColor: '#b45309',
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px',

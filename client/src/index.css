@@ -246,6 +246,24 @@ button, input, select, textarea {
   .cbt-palette-aside:not(.cbt-palette-mobile-open) {
     display: none !important;
   }
+
+  .cbt-header {
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .cbt-header-left {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .cbt-header-right {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    gap: 0.4rem !important;
+  }
 }
 
 /* Dark mode math and embedded content */
