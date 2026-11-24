@@ -374,10 +374,17 @@ test('10. Production Startup Safety & Secure Cookie Checks', () => {
 
   // 2. Verify startup succeeds when strong non-default password is provided
   assert.doesNotThrow(() => {
-    execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='SuperCustomProdPassword_999!'; require('${configPath}');"`, {
+    execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='SuperCustomProdPassword_999!'; process.env.SESSION_SECRET='a'.repeat(64); require('${configPath}');"`, {
       stdio: 'pipe',
     });
   }, 'Should start successfully with strong non-default password in production');
+
+  // 3. Weak/missing SESSION_SECRET must be rejected in production
+  assert.throws(() => {
+    execSync(`"${nodeExe}" -e "process.env.NODE_ENV='production'; process.env.ADMIN_PASSWORD='SuperCustomProdPassword_999!'; delete process.env.SESSION_SECRET; require('${configPath}');"`, {
+      stdio: 'pipe',
+    });
+  }, 'Should throw when SESSION_SECRET is missing in production');
 });
 
 test('11. Foreign Key Enforcement & Cascading User Deletion (Attempts, Responses, Bookmarks, Sessions)', async () => {

@@ -13,6 +13,13 @@ if (isProduction) {
       'must be explicitly provided with a strong, non-default value.'
     );
   }
+  const secret = process.env.SESSION_SECRET || '';
+  if (secret.length < 32 || secret.startsWith('REPLACE_WITH')) {
+    throw new Error(
+      'FATAL CONFIGURATION ERROR: In production, SESSION_SECRET must be set to a random string of at least 32 characters ' +
+      '(generate with: openssl rand -hex 32).'
+    );
+  }
 }
 
 module.exports = {
