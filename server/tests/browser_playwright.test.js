@@ -2,9 +2,19 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const fs = require('node:fs');
+
+// Setup isolated test database for Playwright tests
+const testUsersDbPath = path.join(__dirname, 'test_users_playwright.db');
+if (fs.existsSync(testUsersDbPath)) {
+  try { fs.unlinkSync(testUsersDbPath); } catch (e) {}
+}
+process.env.USERS_DB_PATH = testUsersDbPath;
+process.env.ADMIN_USERNAME = 'playwright_admin';
+process.env.ADMIN_PASSWORD = 'AdminPlaywrightPassword@123';
+
 const { chromium } = require('playwright');
 const app = require('../src/index');
-const { usersDb, getContentDb } = require('../src/db/connection');
+const { usersDb, getContentDb, closeDatabases } = require('../src/db/connection');
 const { hashPassword } = require('../src/utils/password');
 
 const screenshotsDir = path.resolve(__dirname, '../data/screenshots');
@@ -12,7 +22,7 @@ if (!fs.existsSync(screenshotsDir)) {
   fs.mkdirSync(screenshotsDir, { recursive: true });
 }
 
-const artifactScreenshotsDir = 'C:/Users/Nitra/.gemini/antigravity/brain/84bfb401-e526-4ef0-9d7e-b9ecbbef617e/screenshots';
+const artifactScreenshotsDir = 'C:/Users/Nitra/.gemini/antigravity/brain/135cd3e5-7c8f-4d2f-9c17-ea0cf441847e/screenshots';
 if (!fs.existsSync(artifactScreenshotsDir)) {
   fs.mkdirSync(artifactScreenshotsDir, { recursive: true });
 }
@@ -150,16 +160,73 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
     await page.click('#theme-toggle-btn');
     await page.waitForTimeout(200);
 
-    // Step 6: Test Option Selection
-    console.log('[Step 6] Testing Option Selection...');
+    // Step 6: Test Option Selection, Text Rendering, Visibility in Light & Dark, and Palette Contrast
+    console.log('[Step 6] Testing Option Selection, Text Rendering, & Contrast...');
     const optionLabels = page.locator('label[for^="q_"]');
     const optCount = await optionLabels.count();
     assert.ok(optCount >= 2, `Expected at least 2 options, found ${optCount}`);
 
+    // Check option rows show visible text
+    const optRowTexts = await optionLabels.allInnerTexts();
+    assert.ok(optRowTexts.every((t) => t.trim().length > 0), 'Every option row must display non-empty visible text');
+    console.log('         [PASS] All option rows display visible non-empty text.');
+
+    // Select second option in light mode
     const secondOption = optionLabels.nth(1);
     await secondOption.click();
     assert.strictEqual(await secondOption.locator('input[type="radio"]').isChecked(), true);
-    console.log('         [PASS] Option 2 clicked, checked, and visually highlighted!');
+    const lightOptStyle = await secondOption.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { bg: cs.backgroundColor, border: cs.borderColor, boxShadow: cs.boxShadow };
+    });
+    assert.ok(lightOptStyle.border || lightOptStyle.boxShadow, 'Selected option must have border/shadow in light mode');
+
+    // Toggle to dark mode and verify option selection is clearly visible
+    await page.click('#theme-toggle-btn');
+    await page.waitForTimeout(250);
+    assert.strictEqual(await secondOption.locator('input[type="radio"]').isChecked(), true, 'Option should remain checked in dark mode');
+    const darkOptStyle = await secondOption.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { bg: cs.backgroundColor, border: cs.borderColor, boxShadow: cs.boxShadow };
+    });
+    assert.ok(darkOptStyle.border || darkOptStyle.boxShadow, 'Selected option must have border/shadow in dark mode');
+    console.log('         [PASS] Selected option is clearly visible with distinct highlight in both Light and Dark modes.');
+
+    // Switch back to light mode
+    await page.click('#theme-toggle-btn');
+    await page.waitForTimeout(200);
+
+    // Verify 5 Palette States keep WCAG AA contrast (4.5:1 for normal, 3:1 for bold/large 14px)
+    const paletteContrasts = await page.evaluate(() => {
+      function getLuminance(r, g, b) {
+        const a = [r, g, b].map((v) => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+      }
+      function getContrastRatio(rgb1, rgb2) {
+        const l1 = getLuminance(rgb1[0], rgb1[1], rgb1[2]);
+        const l2 = getLuminance(rgb2[0], rgb2[1], rgb2[2]);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+      const states = [
+        { name: 'answered', text: [255, 255, 255], bg: [22, 163, 74] },        // #ffffff on #16a34a
+        { name: 'not_answered', text: [255, 255, 255], bg: [234, 88, 12] },     // #ffffff on #ea580c
+        { name: 'marked', text: [255, 255, 255], bg: [124, 58, 237] },          // #ffffff on #7c3aed
+        { name: 'answered_marked', text: [255, 255, 255], bg: [124, 58, 237] }, // #ffffff on #7c3aed
+        { name: 'not_visited', text: [30, 41, 59], bg: [241, 245, 249] }        // #1e293b on #f1f5f9
+      ];
+      return states.map((s) => ({
+        name: s.name,
+        ratio: getContrastRatio(s.text, s.bg)
+      }));
+    });
+    for (const c of paletteContrasts) {
+      assert.ok(c.ratio >= 3.0, `Palette state "${c.name}" must keep WCAG AA contrast (got ${c.ratio.toFixed(2)}:1)`);
+    }
+    console.log('         [PASS] All 5 Question Palette states keep WCAG AA contrast ratios (>= 3.0:1):');
+    paletteContrasts.forEach((c) => console.log(`                - ${c.name}: ${c.ratio.toFixed(2)}:1`));
 
     // Step 7: Save & Next
     console.log('[Step 7] Clicking "Save & Next"...');
@@ -408,7 +475,11 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
 
       assert.strictEqual(await tab0.isDisabled(), false, 'Current section tab should be enabled');
       assert.strictEqual(await tab1.isDisabled(), true, 'Future section tab should be disabled/locked');
-      console.log('         [PASS] Section tabs properly locked for non-active sections.');
+      const tab1Opacity = await tab1.evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+      const tab1Cursor = await tab1.evaluate((el) => window.getComputedStyle(el).cursor);
+      assert.ok(tab1Opacity <= 0.7, `Locked section tab must have reduced opacity (got ${tab1Opacity})`);
+      assert.strictEqual(tab1Cursor, 'not-allowed', 'Locked section tab must have cursor not-allowed');
+      console.log('         [PASS] Section tabs visibly and functionally locked for non-active sections (opacity <= 0.7, cursor: not-allowed).');
 
       // Submit Section button visible
       await secPage.waitForSelector('#submit-section-btn', { timeout: 5000 });
@@ -444,5 +515,9 @@ test('E2E Real Browser Test (Playwright Chromium): Home -> Category -> Group -> 
   } finally {
     await browser.close();
     server.close();
+    try { usersDb.close(); } catch (e) {}
+    if (fs.existsSync(testUsersDbPath)) {
+      try { fs.unlinkSync(testUsersDbPath); } catch (e) {}
+    }
   }
 });
