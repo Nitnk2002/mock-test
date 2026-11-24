@@ -79,18 +79,18 @@ export default function SubmitConfirmModal({ sections, responses, onConfirm, onC
                 <tr key={idx} style={styles.tr}>
                   <td style={styles.td}><strong>{s.name}</strong></td>
                   <td style={styles.tdNum}>{s.total}</td>
-                  <td style={{ ...styles.tdNum, color: '#16a34a', fontWeight: '600' }}>{s.answered}</td>
-                  <td style={{ ...styles.tdNum, color: '#ea580c' }}>{s.notAnswered}</td>
-                  <td style={{ ...styles.tdNum, color: '#7c3aed' }}>{s.marked}</td>
+                  <td style={{ ...styles.tdNum, color: '#15803d', fontWeight: '600' }}>{s.answered}</td>
+                  <td style={{ ...styles.tdNum, color: '#c2410c' }}>{s.notAnswered}</td>
+                  <td style={{ ...styles.tdNum, color: '#6d28d9' }}>{s.marked}</td>
                   <td style={{ ...styles.tdNum, color: 'var(--text-muted)' }}>{s.notVisited}</td>
                 </tr>
               ))}
               <tr style={styles.totalRow}>
                 <td style={styles.td}><strong>TOTAL</strong></td>
                 <td style={styles.tdNum}><strong>{totalAll}</strong></td>
-                <td style={{ ...styles.tdNum, color: '#16a34a' }}><strong>{answeredAll}</strong></td>
-                <td style={{ ...styles.tdNum, color: '#ea580c' }}><strong>{notAnsweredAll}</strong></td>
-                <td style={{ ...styles.tdNum, color: '#7c3aed' }}><strong>{markedAll}</strong></td>
+                <td style={{ ...styles.tdNum, color: '#15803d' }}><strong>{answeredAll}</strong></td>
+                <td style={{ ...styles.tdNum, color: '#c2410c' }}><strong>{notAnsweredAll}</strong></td>
+                <td style={{ ...styles.tdNum, color: '#6d28d9' }}><strong>{markedAll}</strong></td>
                 <td style={{ ...styles.tdNum, color: 'var(--text-muted)' }}><strong>{notVisitedAll}</strong></td>
               </tr>
             </tbody>

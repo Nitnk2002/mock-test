@@ -70,23 +70,23 @@ export default function InstructionsModal({ test, onStart, onCancel }) {
           {/* Palette Legend */}
           <div style={styles.legendGrid}>
             <div style={styles.legendItem}>
-              <span style={{ ...styles.legendBadge, backgroundColor: '#e8e6dc', color: '#3d3b36' }}>01</span>
+              <span style={{ ...styles.legendBadge, backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}>01</span>
               <span>You have not visited the question yet.</span>
             </div>
             <div style={styles.legendItem}>
-              <span style={{ ...styles.legendBadge, backgroundColor: '#ea580c', color: '#ffffff' }}>02</span>
+              <span style={{ ...styles.legendBadge, backgroundColor: '#c2410c', color: '#ffffff' }}>02</span>
               <span>You have not answered the question.</span>
             </div>
             <div style={styles.legendItem}>
-              <span style={{ ...styles.legendBadge, backgroundColor: '#16a34a', color: '#ffffff' }}>03</span>
+              <span style={{ ...styles.legendBadge, backgroundColor: '#15803d', color: '#ffffff' }}>03</span>
               <span>You have answered the question.</span>
             </div>
             <div style={styles.legendItem}>
-              <span style={{ ...styles.legendBadge, backgroundColor: '#7c3aed', color: '#ffffff' }}>04</span>
+              <span style={{ ...styles.legendBadge, backgroundColor: '#6d28d9', color: '#ffffff' }}>04</span>
               <span>You have NOT answered the question, but have marked the question for review.</span>
             </div>
             <div style={styles.legendItem}>
-              <span style={{ ...styles.legendBadge, backgroundColor: '#7c3aed', color: '#ffffff', position: 'relative' }}>
+              <span style={{ ...styles.legendBadge, backgroundColor: '#6d28d9', color: '#ffffff', position: 'relative' }}>
                 05
                 <span style={styles.legendDot}></span>
               </span>
