@@ -48,6 +48,7 @@ def main():
     parser.add_argument("--base-db", type=Path, default=None, help="Existing base content.db for version tracking")
     parser.add_argument("--active-versions", type=Path, default=None, help="Active versions json file")
     parser.add_argument("--excluded", type=Path, default=EXCLUDED_CSV, help="Path to excluded.csv")
+    parser.add_argument("--append", action="store_true", help="Append new tests without wiping existing content.db")
     args = parser.parse_args()
 
     print("==========================================================")
@@ -72,8 +73,15 @@ def main():
         args.report.parent.mkdir(parents=True, exist_ok=True)
 
     # If output exists and no base-db is specified, start fresh
-    if args.output.exists() and not args.base_db:
+    if args.output.exists() and not args.base_db and not args.append:
         args.output.unlink()
+
+    existing_ids = set()
+    if args.append and args.output.exists():
+        check_conn = sqlite3.connect(args.output)
+        existing_ids = set(row[0] for row in check_conn.execute("SELECT id FROM tests").fetchall())
+        check_conn.close()
+        print(f"Incremental mode: {len(existing_ids)} tests already exist in {args.output.name}")
 
     # Load existing versions if base_db provided
     base_versions = {}
@@ -151,6 +159,8 @@ def main():
             test_data = json.load(gf)
 
         test_id = entry["id"]
+        if args.append and test_id in existing_ids:
+            continue
         version = base_versions.get(test_id, 1)
 
         languages_json = json.dumps(test_data.get("languages", ["en"]))

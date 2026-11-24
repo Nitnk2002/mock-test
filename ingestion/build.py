@@ -23,6 +23,7 @@ import gzip
 import re
 import csv
 import html
+import hashlib
 import argparse
 from pathlib import Path
 from collections import Counter, defaultdict
@@ -43,6 +44,7 @@ PARSE_FAILURES_CSV = REPO_ROOT / "ingestion" / "reports" / "parse_failures.csv"
 CLASSIFICATION_CSV = REPO_ROOT / "classification.csv"
 RAW_OLIVEBOARD = REPO_ROOT / "OLIVEBOARD"
 RAW_PUNDIT = REPO_ROOT / "PUNDIT'S PAID MOCKS"
+RAW_RBE = REPO_ROOT / "RBE MOCKS"
 
 IMG_SRC_RE = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.I)
 SOURCE_SRC_RE = re.compile(r'<source[^>]+src=["\']([^"\']+)["\']', re.I)
@@ -51,7 +53,7 @@ CSS_URL_RE = re.compile(r'url\(["\']?([^"\')]+)["\']?\)', re.I)
 
 # --- Text Sanitization & Title Helpers ---
 
-TAG_RE = re.compile(r'<(?:[a-zA-Z][a-zA-Z0-9]*(?:\s+[^<>]*)?|/[a-zA-Z][a-zA-Z0-9]*\s*)>')
+TAG_RE = re.compile(r'<(?:[a-zA-Z][a-zA-Z0-9]*(?:\s*[^<>]*)?|/[a-zA-Z][a-zA-Z0-9]*\s*)>')
 
 EM_CHROME_RE = re.compile(
     r'<p[^>]*style=[\'"]display:\s*none[\'"][^>]*>\s*<img[^>]+englishmadhyam\.info/public/exam-panel/img/(?:reload|check)\.png[^>]*>\s*</p>'
@@ -171,6 +173,7 @@ def sanitize_html(html_str):
     if not html_str:
         return ""
     cleaned = EM_CHROME_RE.sub('', str(html_str))
+    cleaned = re.sub(r'&lt;br\s*/?&gt;', '<br/>', cleaned, flags=re.I)
     safe_input = escape_stray_lt(cleaned)
     parser = DOMSanitizer()
     parser.feed(safe_input)
@@ -208,6 +211,54 @@ def strip_outer_div(val):
     if c > o:
         val = re.sub(r'</div>\s*$', '', val, flags=re.I).strip()
     return val
+
+def has_visible_content(text):
+    if not text:
+        return False
+    if '<img' in text.lower():
+        return True
+    cleaned = re.sub(r'<[^>]+>', '', text).strip()
+    return len(cleaned) > 0
+
+IMG_URL_RE = re.compile(r'https?://[^\s"\'<>]+\.(?:png|jpe?g|gif|webp|svg)', re.I)
+DEV_RE = re.compile(r'[\u0900-\u097F]')
+
+def wrap_bare_image(opt_str):
+    if not opt_str:
+        return ""
+    s = str(opt_str).strip()
+    if IMG_URL_RE.match(s) and '<img' not in s:
+        if s.startswith('http://'):
+            s = 'https://' + s[7:]
+        return f'<img src="{s}" alt="Option Image" />'
+    return s
+
+def split_bilingual_stem(stem_html):
+    if not stem_html:
+        return "", ""
+    if not DEV_RE.search(stem_html):
+        return stem_html, ""
+    p_tags = re.findall(r'<p[^>]*>.*?</p>', stem_html, re.S | re.I)
+    if len(p_tags) >= 2:
+        en_parts, hi_parts = [], []
+        for p in p_tags:
+            if DEV_RE.search(p):
+                hi_parts.append(p)
+            else:
+                en_parts.append(p)
+        if en_parts and hi_parts:
+            return ''.join(en_parts), ''.join(hi_parts)
+    parts = re.split(r'<br\s*/?>\s*<br\s*/?>|\n\n', stem_html, flags=re.I)
+    if len(parts) >= 2:
+        en_parts, hi_parts = [], []
+        for part in parts:
+            if DEV_RE.search(part):
+                hi_parts.append(part)
+            else:
+                en_parts.append(part)
+        if en_parts and hi_parts:
+            return '<br/>'.join(en_parts), '<br/>'.join(hi_parts)
+    return stem_html, stem_html
 
 def split_bilingual(html_str, default_lang="en"):
     if not html_str:
@@ -503,7 +554,103 @@ def classify_sp_questions(questions):
     else:
         return "Mixed Subjects", "Mixed Subjects - Super Practice Drill"
 
+def classify_rbe(filename, questions):
+    fn_lower = filename.lower()
+    q_cnt = len(questions)
+
+    # 1. Exam detection
+    if 'cpo' in fn_lower:
+        exam = 'SSC CPO'
+    elif 'cgl' in fn_lower:
+        exam = 'SSC CGL'
+    elif 'chsl' in fn_lower:
+        exam = 'SSC CHSL'
+    elif 'mts' in fn_lower:
+        exam = 'SSC MTS'
+    elif 'selection' in fn_lower or 'phase' in fn_lower:
+        exam = 'SSC Selection Post'
+    elif 'gd' in fn_lower:
+        exam = 'SSC GD'
+    elif 'delhi' in fn_lower or 'dp' in fn_lower:
+        exam = 'Delhi Police'
+    elif any(k in fn_lower for k in ['rrb', 'ntpc', 'group_d', 'technician', 'railway', 'rpf']):
+        exam = 'Railways'
+    elif 'ib' in fn_lower:
+        exam = 'Intelligence Bureau'
+    else:
+        exam = 'SSC Other'
+
+    # 2. Tier detection
+    if re.search(r'mains|tier[_\s-]*2|t[_\s-]*2|cbt[_\s-]*2', fn_lower):
+        tier = 'Tier-2'
+    elif re.search(r'pre|tier[_\s-]*1|t[_\s-]*1|cbt[_\s-]*1|cbt-i', fn_lower):
+        tier = 'Tier-1'
+    else:
+        tier = 'General'
+
+    # 3. Test Type
+    if 'sectional' in fn_lower or 'section' in fn_lower or 'sec_' in fn_lower:
+        test_type = 'sectional'
+    elif any(k in fn_lower for k in ['full', 'mock', 'memory_based', 'live_mock']) or (q_cnt >= 100):
+        test_type = 'full'
+    elif any(k in fn_lower for k in ['top_', 'best_', 'arithmetic', 'advance', 'geometry', 'mensuration', 'trigonometry', 'algebra', 'number_system', 'percentage', 'ratio', 'profit', 'interest', 'time', 'series', 'analogy', 'coding', 'history', 'geography', 'polity', 'economics', 'science', 'vocab', 'grammar']):
+        test_type = 'topic'
+    elif q_cnt in [20, 25, 30, 50] and any(s in fn_lower for s in ['math', 'reasoning', 'english', 'gk', 'gs', 'awareness']):
+        test_type = 'sectional'
+    elif 'shift' in fn_lower or re.search(r'\d+_(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)', fn_lower):
+        test_type = 'full'
+    else:
+        test_type = 'topic'
+
+    # 4. Subject detection
+    if any(k in fn_lower for k in ['math', 'advance_math', 'arithmetic', 'quant']):
+        subject = 'Quantitative Aptitude'
+    elif any(k in fn_lower for k in ['reasoning', 'intel']):
+        subject = 'Reasoning'
+    elif any(k in fn_lower for k in ['english', 'vocab', 'comprehension']):
+        subject = 'English'
+    elif any(k in fn_lower for k in ['gk', 'gs', 'awareness', 'science', 'polity', 'history', 'geography', 'economics']):
+        subject = 'General Awareness'
+    elif any(k in fn_lower for k in ['computer']):
+        subject = 'Computer Knowledge'
+    else:
+        subject = 'All Subjects' if test_type == 'full' else 'Mixed Subjects'
+
+    topic = f"{subject} Practice Drill" if test_type == 'topic' else None
+
+    # Language
+    if "_hn_" in fn_lower or "_hindi" in fn_lower:
+        lang = "Hindi"
+    elif "_en_" in fn_lower or "_english" in fn_lower or "_eng_" in fn_lower:
+        lang = "English"
+    else:
+        lang = "Bilingual"
+
+    mock_no = None
+    m_no = re.search(r'(?:mock|test|practice)[_\s-]*(\d+)', filename, re.IGNORECASE)
+    if not m_no:
+        m_no = re.search(r'^(\d+)_', filename)
+    if m_no:
+        try:
+            mock_no = int(m_no.group(1))
+        except:
+            pass
+
+    return {
+        "category": "RBE",
+        "test_type": test_type,
+        "subject": subject,
+        "topic": topic,
+        "exam": exam,
+        "tier": tier,
+        "series": "RBE Mocks",
+        "mock_no": mock_no,
+        "lang": lang
+    }
+
 def classify_test(filename, folder, cluster, questions, orig_sections_list=None):
+    if folder == "RBE MOCKS" or cluster == "T6":
+        return classify_rbe(filename, questions)
     fn_clean = clean_title(filename)
     fn_lower = html.unescape(filename).lower()
     q_cnt = len(questions)
@@ -1315,12 +1462,135 @@ def parse_t5(raw_html, meta):
         "questions": questions
     }, None
 
+def parse_t6(raw_html, meta):
+    fn = meta.get("filename", "")
+    if fn.startswith("683_SSC_Selection_Post_P-12_2024_Number_Series_"):
+        return None, "Empty-shell file excluded"
+
+    m = re.search(r'(?:const|var|let)\s+quizData\s*=\s*(\{[\s\S]*?\n\s*\});', raw_html)
+    if not m:
+        m = re.search(r'(?:const|var|let)\s+quizData\s*=\s*(\{[\s\S]*?\});', raw_html)
+    if not m:
+        return None, "Failed to match quizData in HTML"
+
+    raw_json_str = m.group(1).strip()
+    sanitized_json = re.sub(r'\\(?![/"\\bfnrtu])', r'\\\\', raw_json_str)
+
+    try:
+        quiz_data = json.loads(sanitized_json)
+    except Exception as e:
+        return None, f"Strict JSON decode failure: {e}"
+
+    raw_qs = quiz_data.get("questions") or []
+    if not raw_qs:
+        return None, "Empty questions array in quizData"
+
+    time_minutes = quiz_data.get("time_minutes")
+    raw_script_timer = int(time_minutes) * 60 if time_minutes else None
+
+    first_q = raw_qs[0]
+    pos_mark = float(first_q.get("positive_marking") or 2.0)
+    neg_mark = abs(float(first_q.get("negative_marking") or 0.5))
+
+    questions = []
+    for q_idx, q in enumerate(raw_qs, 1):
+        q_pos = float(q.get("positive_marking") or pos_mark)
+        q_neg = abs(float(q.get("negative_marking") or neg_mark))
+
+        raw_stem = str(q.get("question") or "")
+        en_stem, hi_stem = split_bilingual_stem(raw_stem)
+        clean_en_stem = sanitize_html(en_stem) if en_stem else ""
+        clean_hi_stem = sanitize_html(hi_stem) if hi_stem else ""
+
+        if not clean_en_stem and clean_hi_stem:
+            clean_en_stem = clean_hi_stem
+        elif not clean_hi_stem and clean_en_stem:
+            clean_hi_stem = clean_en_stem
+
+        raw_opts = []
+        for i in range(1, 5):
+            val = q.get(f"option{i}")
+            if val is None and "options" in q:
+                if isinstance(q["options"], list) and len(q["options"]) >= i:
+                    val = q["options"][i-1]
+                elif isinstance(q["options"], dict) and str(i) in q["options"]:
+                    val = q["options"][str(i)]
+            raw_opts.append(wrap_bare_image(val))
+
+        options = []
+        valid_opts_count = 0
+        for opt_idx, opt_raw in enumerate(raw_opts):
+            opt_clean = sanitize_html(opt_raw) if opt_raw else ""
+            if has_visible_content(opt_clean):
+                valid_opts_count += 1
+            options.append({
+                "id": opt_idx,
+                "text": opt_clean,
+                "en": opt_clean,
+                "hi": opt_clean
+            })
+
+        raw_ans = str(q.get("answer") or q.get("ans") or "").strip()
+        corr_id = None
+        no_key = False
+        if raw_ans in {"1", "2", "3", "4"}:
+            corr_id = int(raw_ans) - 1
+            if corr_id >= len(options) or not has_visible_content(options[corr_id]["text"]):
+                no_key = True
+                corr_id = None
+        else:
+            no_key = True
+            corr_id = None
+
+        has_stem = has_visible_content(clean_en_stem) or has_visible_content(clean_hi_stem)
+        is_unanswerable = (not has_stem) or (valid_opts_count < 2) or (corr_id is None)
+
+        sol_raw = str(q.get("solution") or "")
+        clean_sol = sanitize_html(sol_raw) if sol_raw else ""
+
+        q_dict = {
+            "id": f"q_{q_idx}",
+            "index": q_idx,
+            "section": "General",
+            "marks": q_pos,
+            "negative_marks": q_neg,
+            "is_qualifying": 0,
+            "question": {"en": clean_en_stem, "hi": clean_hi_stem},
+            "question_en": clean_en_stem,
+            "question_hi": clean_hi_stem,
+            "options": options,
+            "correct_option_id": corr_id,
+            "answer_source": "original" if corr_id is not None else None,
+            "solution": clean_sol,
+            "subject": None,
+            "subject_source": None,
+            "media_missing": 1 if is_unanswerable else 0
+        }
+        if no_key or is_unanswerable:
+            q_dict["no_key"] = True
+
+        questions.append(q_dict)
+
+    return {
+        "raw_script_timer": raw_script_timer,
+        "raw_pos_mark": pos_mark,
+        "raw_neg_mark": neg_mark,
+        "marks_source": "original",
+        "sections": [{
+            "name": "General",
+            "first_q": 1,
+            "last_q": len(questions)
+        }],
+        "questions": questions
+    }, None
+
 PARSERS = {
     'T1': parse_t1,
     'T2': parse_t2,
     'T3': parse_t3,
     'T4': parse_t4,
     'T5': parse_t5,
+    'T6': parse_t6,
 }
 
 # --- Validation ---
@@ -1331,6 +1601,8 @@ def validate_test(test_data):
         return False, "Question count is 0"
         
     for i, q in enumerate(qs):
+        if q.get("media_missing"):
+            continue
         opts = q.get("options", [])
         if len(opts) < 2:
             return False, f"Question {i+1} has < 2 options ({len(opts)})"
@@ -1344,7 +1616,9 @@ def validate_test(test_data):
                 return False, f"Question {i+1} invalid correct_option_id: {corr} for {len(opts)} options"
             
         q_txt = q.get("question", {})
-        has_txt = bool(q_txt.get("en") or q_txt.get("hi"))
+        has_txt = bool(q_txt.get("en") or q_txt.get("hi")) if isinstance(q_txt, dict) else bool(q.get("question_en") or q.get("question_hi"))
+        if not has_txt:
+            return False, f"Question {i+1} has empty text"
         if not has_txt:
             return False, f"Question {i+1} has empty text"
             
@@ -1356,21 +1630,36 @@ def main():
     parser = argparse.ArgumentParser(description="Mock Test Builder")
     parser.add_argument("--slice", type=int, default=None, help="Build a slice of N tests (e.g. 100)")
     parser.add_argument("--all", action="store_true", help="Build all valid unique tests")
+    parser.add_argument("--rbe", action="store_true", help="Build RBE mock tests")
     args = parser.parse_args()
 
     print("==========================================================")
     print("  MOCK TEST STATIC SITE BUILDER (FIX PASS - RECONCILED)")
     print("==========================================================")
 
-    if not AUDIT_REPORT_FILE.exists():
+    if not AUDIT_REPORT_FILE.exists() and not args.rbe:
         print(f"Error: {AUDIT_REPORT_FILE} not found. Run audit.py first.")
         sys.exit(1)
 
-    with open(AUDIT_REPORT_FILE, 'r', encoding='utf-8') as f:
-        audit_data = json.load(f)
-
-    all_files = audit_data.get("files", [])
-    print(f"Loaded {len(all_files)} total files from {AUDIT_REPORT_FILE.name}")
+    if args.rbe:
+        rbe_files = []
+        for p in sorted(RAW_RBE.glob('*.html')):
+            rbe_files.append({
+                "file": f"RBE MOCKS/{p.name}",
+                "folder": "RBE MOCKS",
+                "filename": p.name,
+                "size_bytes": p.stat().st_size,
+                "md5": hashlib.md5(p.read_bytes()).hexdigest(),
+                "template_cluster": "T6",
+                "language": "Bilingual"
+            })
+        all_files = rbe_files
+        print(f"Loaded {len(all_files)} files from {RAW_RBE.name}")
+    else:
+        with open(AUDIT_REPORT_FILE, 'r', encoding='utf-8') as f:
+            audit_data = json.load(f)
+        all_files = audit_data.get("files", [])
+        print(f"Loaded {len(all_files)} total files from {AUDIT_REPORT_FILE.name}")
 
     PUBLIC.mkdir(exist_ok=True)
     DATA_DIR.mkdir(exist_ok=True)
@@ -1400,8 +1689,11 @@ def main():
         if f.get("truncated", False):
             excluded_rows.append([path_str, "truncated_html", md5, "", curr_id, ""])
             continue
-        if c == "T6":
+        if c == "T6" and folder != "RBE MOCKS":
             excluded_rows.append([path_str, "degenerate_cluster_T6", md5, "", curr_id, ""])
+            continue
+        if folder == "RBE MOCKS" and filename.startswith("683_SSC_Selection_Post_P-12_2024_Number_Series_"):
+            excluded_rows.append([path_str, "empty_test_shell_0_questions", md5, "", curr_id, ""])
             continue
 
         if md5 in seen_hashes:
@@ -1427,10 +1719,20 @@ def main():
     print(f"Unique active files after deduplication: {len(valid_unique_files)}")
     print(f"Excluded files (logged to excluded.csv): {len(excluded_rows)}")
 
+    existing_excluded = []
+    if args.rbe and EXCLUDED_CSV.exists():
+        with open(EXCLUDED_CSV, 'r', newline='', encoding='utf-8') as f:
+            reader = csv.reader(f)
+            existing_excluded = list(reader)
+
     with open(EXCLUDED_CSV, 'w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
-        writer.writerow(["file", "reason", "md5", "kept_file", "old_id", "kept_id"])
-        writer.writerows(excluded_rows)
+        if args.rbe and existing_excluded:
+            writer.writerows(existing_excluded)
+            writer.writerows(excluded_rows)
+        else:
+            writer.writerow(["file", "reason", "md5", "kept_file", "old_id", "kept_id"])
+            writer.writerows(excluded_rows)
 
     # 2. Slice handling
     if args.slice is not None:
@@ -1515,6 +1817,11 @@ def main():
             val_ok, val_err = validate_test(test_content)
             if not val_ok:
                 parse_failures.append([rel_path, cluster, f"Validation failed: {val_err}"])
+                continue
+
+            playable_cnt = sum(1 for q in test_content["questions"] if not q.get("media_missing"))
+            if playable_cnt == 0:
+                excluded_rows.append([rel_path, "0_playable_questions", md5, "", curr_id, ""])
                 continue
 
             # Classify with parsed questions and per-question subject tags
@@ -1622,7 +1929,7 @@ def main():
                 # Treat ANY dead image in stem or options as unanswerable
                 stem_dead = check_dead_img(q.get("question"))
                 opts_dead = any(check_dead_img(opt) for opt in q.get("options", []))
-                if stem_dead or opts_dead:
+                if stem_dead or opts_dead or q.get("media_missing"):
                     q["media_missing"] = 1
                     media_missing_count += 1
                 else:
@@ -1720,6 +2027,90 @@ def main():
                     sections_list = []
                     sections_source = "unknown"
                     sections_unknown = True
+            elif cls_info["category"] == "RBE":
+                if q_cnt == 100 and cls_info["test_type"] == "full":
+                    sections_list = [
+                        {"name": "General Intelligence & Reasoning", "first_q": 1, "last_q": 25, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "General Awareness", "first_q": 26, "last_q": 50, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "Quantitative Aptitude", "first_q": 51, "last_q": 75, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "English Comprehension", "first_q": 76, "last_q": 100, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False}
+                    ]
+                    sections_source = "positional_verified"
+                    for idx, q in enumerate(test_content["questions"]):
+                        if idx < 25:
+                            q["section"] = "General Intelligence & Reasoning"
+                            q["subject"] = "Reasoning"
+                        elif idx < 50:
+                            q["section"] = "General Awareness"
+                            q["subject"] = "General Awareness"
+                        elif idx < 75:
+                            q["section"] = "Quantitative Aptitude"
+                            q["subject"] = "Quantitative Aptitude"
+                        else:
+                            q["section"] = "English Comprehension"
+                            q["subject"] = "English"
+                        q["subject_source"] = "positional"
+                elif q_cnt == 200 and cls_info["test_type"] == "full":
+                    sections_list = [
+                        {"name": "General Intelligence & Reasoning", "first_q": 1, "last_q": 50, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "General Awareness", "first_q": 51, "last_q": 100, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "Quantitative Aptitude", "first_q": 101, "last_q": 150, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "English Comprehension", "first_q": 151, "last_q": 200, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False}
+                    ]
+                    sections_source = "positional_verified"
+                    for idx, q in enumerate(test_content["questions"]):
+                        if idx < 50:
+                            q["section"] = "General Intelligence & Reasoning"
+                            q["subject"] = "Reasoning"
+                        elif idx < 100:
+                            q["section"] = "General Awareness"
+                            q["subject"] = "General Awareness"
+                        elif idx < 150:
+                            q["section"] = "Quantitative Aptitude"
+                            q["subject"] = "Quantitative Aptitude"
+                        else:
+                            q["section"] = "English Comprehension"
+                            q["subject"] = "English"
+                        q["subject_source"] = "positional"
+                elif q_cnt == 130 and cls_info["tier"] == "Tier-2":
+                    sections_list = [
+                        {"name": "Section 1: Mathematical Abilities", "first_q": 1, "last_q": 30, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "Section 2: Reasoning and General Intelligence", "first_q": 31, "last_q": 60, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "Section 3: English Language and Comprehension", "first_q": 61, "last_q": 105, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False},
+                        {"name": "Section 4: General Awareness", "first_q": 106, "last_q": 130, "duration_seconds": None, "marks": pos_mark, "negative": neg_mark, "qualifying": False}
+                    ]
+                    sections_source = "positional_verified"
+                    for idx, q in enumerate(test_content["questions"]):
+                        if idx < 30:
+                            q["section"] = "Section 1: Mathematical Abilities"
+                            q["subject"] = "Quantitative Aptitude"
+                        elif idx < 60:
+                            q["section"] = "Section 2: Reasoning and General Intelligence"
+                            q["subject"] = "Reasoning"
+                        elif idx < 105:
+                            q["section"] = "Section 3: English Language and Comprehension"
+                            q["subject"] = "English"
+                        else:
+                            q["section"] = "Section 4: General Awareness"
+                            q["subject"] = "General Awareness"
+                        q["subject_source"] = "positional"
+                else:
+                    sec_title = cls_info["subject"] if cls_info["subject"] != "All Subjects" else "General"
+                    sections_list = [{
+                        "name": sec_title,
+                        "first_q": 1,
+                        "last_q": q_cnt,
+                        "duration_seconds": final_dur,
+                        "marks": pos_mark,
+                        "negative": neg_mark,
+                        "qualifying": False
+                    }]
+                    sections_source = "original"
+                    for q in test_content["questions"]:
+                        q["section"] = sec_title
+                        if not q.get("subject"):
+                            q["subject"] = cls_info["subject"]
+                            q["subject_source"] = "title"
             else:
                 sections_list = []
                 sections_source = "unknown"
@@ -1878,6 +2269,12 @@ def main():
 
     # 5. Write metadata index & per-category indexes & categories.json
     index_file = DATA_DIR / "index.json"
+    if args.rbe and index_file.exists():
+        with open(index_file, 'r', encoding='utf-8') as f:
+            existing_index = json.load(f)
+        existing_ids = {e["id"] for e in existing_index}
+        index_entries = existing_index + [e for e in index_entries if e["id"] not in existing_ids]
+
     with open(index_file, 'w', encoding='utf-8') as f:
         json.dump(index_entries, f, ensure_ascii=False, separators=(',', ':'))
     index_size_kb = index_file.stat().st_size / 1024
@@ -1904,7 +2301,8 @@ def main():
         "SSC_Stenographer": "SSC Stenographer",
         "Other_Exams": "Other Exams",
         "Subject_Practice": "Subject Practice",
-        "Current_Affairs": "Current Affairs"
+        "Current_Affairs": "Current Affairs",
+        "RBE": "RBE"
     }
 
     for cat_slug, cat_tests in sorted(by_category.items()):
