@@ -11,8 +11,8 @@ WorkingDirectory=/var/www/mock-test/server
 # Load production secrets with strict file permissions
 EnvironmentFile=/etc/mocktest/mocktest.env
 
-# Execution with memory limit for 1 GB RAM shapes (limits heap to 512MB)
-ExecStart=/usr/bin/node --max-old-space-size=512 src/index.js
+# Tuned for 2 OCPU / 12 GB RAM (Oracle Ampere A1)
+ExecStart=/usr/bin/node --max-old-space-size=2048 src/index.js
 
 # Auto-restart policy
 Restart=always
@@ -25,8 +25,9 @@ PrivateTmp=true
 NoNewPrivileges=true
 ProtectKernelTunables=true
 ProtectControlGroups=true
-MemoryMax=750M
-MemoryHigh=650M
+MemoryMax=4G
+MemoryHigh=3G
+LimitNOFILE=65535
 
 # Logging to systemd journal
 StandardOutput=journal
