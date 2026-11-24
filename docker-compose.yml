@@ -1,0 +1,53 @@
+# Production stack for Oracle Cloud VPS (2 OCPU / 12 GB RAM).
+#   1) cp deploy/docker.env.example .env   and edit it
+#   2) put content.db in ./data/ (and optional media in ./data/media/)
+#   3) docker compose up -d --build
+services:
+  app:
+    build: .
+    image: mocktest-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      USERS_DB_PATH: /data/users.db
+      CONTENT_DB_PATH: /data/content.db
+    volumes:
+      - ./data:/data
+      - ./data/media:/app/server/data/media:ro
+    expose:
+      - "3000"
+    mem_limit: 4g
+    cpus: 1.5
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  caddy_data:
+  caddy_config:

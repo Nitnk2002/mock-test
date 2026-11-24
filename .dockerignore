@@ -1,0 +1,22 @@
+**/node_modules
+.git
+**/*.db
+**/*.db-wal
+**/*.db-shm
+server/data
+server/tests
+server/scratch
+client/dist
+OLIVEBOARD
+PUNDIT'S PAID MOCKS
+legacy-static
+ingestion
+public
+scripts
+deploy
+*.csv
+*.json.gz
+*.zip
+*.py
+*.md
+.env*
