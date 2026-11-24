@@ -22,6 +22,18 @@ function getGroupKey(t) {
     const top = (t.topic || 'General').trim().toLowerCase().replace(/\s+/g, '_');
     return `${cat}::${type}::${subj}::${top}`;
   }
+  if (t.category === 'RBE') {
+    const exam = (t.exam || 'General').trim().toLowerCase().replace(/\s+/g, '_');
+    const subj = (t.subject || 'All').trim().toLowerCase().replace(/\s+/g, '_');
+    if (type === 'sectional') {
+      return `${cat}::${type}::${exam}::${subj}`;
+    }
+    if (type === 'topic') {
+      const top = (t.topic || 'General').trim().toLowerCase().replace(/\s+/g, '_');
+      return `${cat}::${type}::${subj}::${top}`;
+    }
+    return `${cat}::${type}::${exam}`;
+  }
   return `${cat}::${type}`;
 }
 
@@ -88,8 +100,9 @@ function computeNumbering(dbPath, { dryRun = false } = {}) {
     }
 
     // 4. Load all tests from database
+    const examSelect = colNames.has('exam') ? 'exam,' : 'NULL as exam,';
     const allTests = db.prepare(`
-      SELECT id, title, category, test_type, subject, topic, display_number, original_title
+      SELECT id, title, category, test_type, subject, topic, ${examSelect} display_number, original_title
       FROM tests
     `).all();
 

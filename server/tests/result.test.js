@@ -620,7 +620,7 @@ test('13. Legacy negative convention in input or DB can never raise a score', as
   assert.strictEqual(submitRes.data.totalScore, -Math.abs(Number(q.negative_marks)));
 });
 
-test('14. HTTP-level Option Position A-D (0, 1, 2, 3) End-to-End Verification across T1 to T5', async () => {
+test('14. HTTP-level Option Position A-D (0, 1, 2, 3) End-to-End Verification across T1 to T6', async () => {
   const contentDb = getContentDb();
   const templateTestMap = {
     T1: 'OLIVEBOARD_1000__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_156',
@@ -628,6 +628,7 @@ test('14. HTTP-level Option Position A-D (0, 1, 2, 3) End-to-End Verification ac
     T3: 'PUNDIT_S_PAID_MOCKS_100_a6tmf_hn_mocks_wallah',
     T4: 'OLIVEBOARD_148_EM_CGL_T-1__1',
     T5: 'OLIVEBOARD_10__SSC_CGL_MOCKS_2025_SSC_CGL4',
+    T6: 'RBE_MOCKS_101_Reasoning_Sectional_Mains_Mock_2',
   };
 
   for (const [cluster, testId] of Object.entries(templateTestMap)) {

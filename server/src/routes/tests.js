@@ -47,6 +47,7 @@ router.get('/categories', (req, res) => {
     'Current Affairs': { icon: 'fa-newspaper', description: 'Monthly & weekly news digests with practice tests', order: 3 },
     'SSC Stenographer': { icon: 'fa-keyboard', description: 'Grade C & D mock exams & previous papers', order: 4 },
     'Other Exams': { icon: 'fa-award', description: 'Miscellaneous government recruitment drills', order: 5 },
+    'RBE': { icon: 'fa-layer-group', description: 'RBE Full Length Mocks, Sectional Tests & Topic Drills', order: 6 },
   };
 
   // Attempted tests per category for current user
@@ -110,6 +111,7 @@ router.get('/category-structure', (req, res) => {
     full: 'Full Mocks',
     previous_year: 'Previous Year Papers',
     subject: 'Sectional Tests',
+    sectional: 'Sectional Tests',
     topic: 'Topic Tests',
     current_affairs: 'Current Affairs',
   };
@@ -134,9 +136,9 @@ router.get('/category-structure', (req, res) => {
     attemptedCount: attemptedByType.get(tr.test_type) || 0,
   }));
 
-  // If Subject Practice, also provide subject & topic breakdown
+  // If Subject Practice or RBE, also provide subject breakdown
   let subjects = [];
-  if (category === 'Subject Practice') {
+  if (category === 'Subject Practice' || category === 'RBE') {
     const subjRows = contentDb.prepare(`
       SELECT subject, COUNT(*) as total_tests
       FROM tests
