@@ -4,24 +4,53 @@ This guide walks you through deploying the SSC Mock-Test Platform to an **Oracle
 
 ---
 
+## 0. FASTEST PATH: Docker Deployment (recommended)
+
+Everything (Node app + Caddy HTTPS) runs in containers; no Node install on the host. Do sections 1-3 (instance, firewall, SSH) first, then:
+
+```bash
+# 1. Install Docker + compose plugin
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker ubuntu && newgrp docker
+
+# 2. Upload project (from your PC; excludes heavy/raw data) 
+rsync -avz -P --exclude node_modules --exclude .git --exclude 'server/data' --exclude client/dist \
+  --exclude OLIVEBOARD --exclude "PUNDIT'S PAID MOCKS" --exclude legacy-static --exclude ingestion \
+  -e "ssh -i /path/to/key" ./ ubuntu@YOUR_IP:~/mock-test/
+
+# 3. Upload content DB (+ optional media) into ./data
+sqlite3 server/data/content.db "PRAGMA journal_mode = DELETE; VACUUM;"
+ssh -i /path/to/key ubuntu@YOUR_IP "mkdir -p ~/mock-test/data/media"
+scp -i /path/to/key server/data/content.db ubuntu@YOUR_IP:~/mock-test/data/content.db
+# optional: rsync -avz -P -e "ssh -i /path/to/key" server/data/media/ ubuntu@YOUR_IP:~/mock-test/data/media/
+
+# 4. On the server: configure and start
+cd ~/mock-test
+sudo chown -R 1000:1000 data            # container runs as uid 1000 (node)
+cp deploy/docker.env.example .env && nano .env     # DOMAIN, SESSION_SECRET, ADMIN_PASSWORD
+docker compose up -d --build
+docker compose ps && docker compose exec app curl -s http://127.0.0.1:3000/healthz || docker compose logs app --tail 50
+# Full post-install checks: see DEPLOYMENT_VERIFY.md
+```
+
+- Point your domain/DuckDNS A record at the VM IP **before** step 4 so Caddy can issue HTTPS.
+- Data persists in `~/mock-test/data` (users.db lives there - back it up). 
+- Update later: re-run rsync (step 2) then `docker compose up -d --build`.
+- Logs: `docker compose logs -f app`. Backup users.db: `docker compose exec app node -e "require('better-sqlite3')('/data/users.db').backup('/data/backup-'+Date.now()+'.db').then(()=>console.log('ok'))"`
+- Resource limits are set in docker-compose.yml (app 4 GB / 1.5 CPU, Caddy 256 MB) for the 2 OCPU / 12 GB box.
+
+The sections below describe the alternative **native (systemd + Caddy)** install; use one method or the other, not both.
+
+---
+
 ## 1. Instance Creation & Hardware Sizing
 
-### Recommended Shape Choice
+### Recommended Shape (your VPS: 2 OCPU / 12 GB)
 In the Oracle Cloud Console (**Compute > Instances > Create Instance**):
 1. **Name:** `mocktest-production`
-2. **Placement:** Default Availability Domain
-3. **Image:** **Ubuntu 24.04 LTS** (or Ubuntu 22.04 LTS Minimal)
-4. **Shape Selection:**
-   - **Option A (Recommended): Ampere A1 (ARM64)**
-     - Shape: `VM.Standard.A1.Flex`
-     - CPU: 2 OCPU (or up to 4 OCPU Always Free)
-     - Memory: 12 GB RAM (or up to 24 GB Always Free)
-     - *Why:* Extremely generous RAM and CPU, compiles native Node.js modules effortlessly.
-   - **Option B (Fallback): AMD Micro (x86_64)**
-     - Shape: `VM.Standard.E2.1.Micro`
-     - CPU: 1 OCPU
-     - Memory: 1 GB RAM
-     - *Note:* If using AMD Micro, you **must** configure a 2 GB swap file as documented below.
+2. **Image:** **Ubuntu 24.04 LTS** (aarch64 if on Ampere)
+3. **Shape:** `VM.Standard.A1.Flex` - **2 OCPU, 12 GB RAM** (ARM64). The Dockerfile and all scripts are multi-arch.
+4. **Boot volume:** 100 GB+ (content.db is ~370 MB, media ~1.3 GB, backups grow).
 5. **Networking:**
    - Virtual Cloud Network (VCN): Create new VCN with Internet Connectivity (Default).
    - Assign a Public IPv4 address: **Yes**.
@@ -108,7 +137,7 @@ sudo apt-get update && sudo apt-get install -y \
   curl wget git build-essential python3 sqlite3 gzip libsqlite3-dev
 ```
 
-### Configure 2 GB Swap File (Crucial for 1 GB AMD Micro Instances)
+### Configure 2 GB Swap File (optional safety net on 12 GB)
 ```bash
 if [ ! -f /swapfile ]; then
     sudo fallocate -l 2G /swapfile
