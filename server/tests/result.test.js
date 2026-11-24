@@ -620,4 +620,101 @@ test('13. Legacy negative convention in input or DB can never raise a score', as
   assert.strictEqual(submitRes.data.totalScore, -Math.abs(Number(q.negative_marks)));
 });
 
+test('14. HTTP-level Option Position A-D (0, 1, 2, 3) End-to-End Verification across T1 to T5', async () => {
+  const contentDb = getContentDb();
+  const templateTestMap = {
+    T1: 'OLIVEBOARD_1000__SSC_CGL_MOCKS_2025_SSC_SUPER_PRACTICE_156',
+    T2: 'OLIVEBOARD_111_OLIVEBOARD_CGL_2025_T-2_MOCK_-1',
+    T3: 'PUNDIT_S_PAID_MOCKS_100_a6tmf_hn_mocks_wallah',
+    T4: 'OLIVEBOARD_148_EM_CGL_T-1__1',
+    T5: 'OLIVEBOARD_10__SSC_CGL_MOCKS_2025_SSC_CGL4',
+  };
+
+  for (const [cluster, testId] of Object.entries(templateTestMap)) {
+    // 1. Find questions for positions A (0), B (1), C (2), D (3)
+    const posQuestions = [];
+    for (let pos = 0; pos <= 3; pos++) {
+      const q = contentDb.prepare(`
+        SELECT question_index, correct_option_id, marks, negative_marks, options_json
+        FROM questions
+        WHERE test_id = ? AND correct_option_id = ? AND media_missing = 0
+        LIMIT 1
+      `).get(testId, String(pos));
+      assert.ok(q, `Template ${cluster} must have a playable question for position ${pos}`);
+      posQuestions.push(q);
+    }
+
+    // 2. Start attempt via POST /api/attempts
+    const startRes = await makeRequest('/api/attempts', {
+      method: 'POST',
+      cookie: userACookie,
+      body: { testId },
+    });
+    assert.strictEqual(startRes.status, 201, `Failed to start attempt for ${cluster}`);
+    const attId = startRes.data.attemptId;
+
+    // 3. Fetch questions via GET /api/attempts/:id/questions
+    const questionsRes = await makeRequest(`/api/attempts/${attId}/questions`, { cookie: userACookie });
+    assert.strictEqual(questionsRes.status, 200);
+    const servedQuestions = questionsRes.data.sections.flatMap((s) => s.questions);
+
+    // 4. Submit answers choosing the exact correct_option_id (positions 0, 1, 2, 3)
+    const responsesPayload = [];
+    let expectedTotalMarks = 0;
+
+    for (const q of posQuestions) {
+      const servedQ = servedQuestions.find((sq) => sq.index === q.question_index);
+      assert.ok(servedQ, `Served questions must contain index ${q.question_index}`);
+
+      const chosenOptId = Number(q.correct_option_id);
+      assert.ok(servedQ.options.some((o) => Number(o.id) === chosenOptId), `Option ID ${chosenOptId} must be served`);
+
+      responsesPayload.push({
+        questionIndex: q.question_index,
+        chosenOption: chosenOptId,
+        status: 'answered',
+        timeSpentDelta: 10,
+        seq: responsesPayload.length + 1,
+      });
+      expectedTotalMarks += Number(q.marks);
+    }
+
+    // Autosave responses
+    const saveRes = await makeRequest(`/api/attempts/${attId}/responses`, {
+      method: 'PUT',
+      cookie: userACookie,
+      body: {
+        responses: responsesPayload,
+        currentQuestionIdx: posQuestions[0].question_index,
+      },
+    });
+    assert.strictEqual(saveRes.status, 200);
+
+    // 5. Submit attempt
+    const submitRes = await makeRequest(`/api/attempts/${attId}/submit`, {
+      method: 'POST',
+      cookie: userACookie,
+    });
+    assert.strictEqual(submitRes.status, 200);
+
+    // 6. Assert Scorecard & Review
+    const resultRes = await makeRequest(`/api/attempts/${attId}/result`, { cookie: userACookie });
+    assert.strictEqual(resultRes.status, 200);
+    assert.strictEqual(resultRes.data.correctCount, 4, `All 4 positions (A, B, C, D) must be counted correct for ${cluster}`);
+    assert.strictEqual(resultRes.data.incorrectCount, 0);
+    assert.strictEqual(resultRes.data.totalScore, Number(expectedTotalMarks.toFixed(2)));
+
+    // Review markings check
+    const reviewRes = await makeRequest(`/api/attempts/${attId}/review`, { cookie: userACookie });
+    assert.strictEqual(reviewRes.status, 200);
+    for (const q of posQuestions) {
+      const revQ = reviewRes.data.questions.find((rq) => rq.index === q.question_index);
+      assert.ok(revQ, `Review question ${q.question_index} must exist`);
+      assert.strictEqual(revQ.isCorrect, 1, `Question with position ${q.correct_option_id} must be marked correct in review`);
+      assert.strictEqual(Number(revQ.userSelectedOption), Number(q.correct_option_id));
+      assert.strictEqual(Number(revQ.correctOptionId), Number(q.correct_option_id));
+    }
+  }
+});
+
 
