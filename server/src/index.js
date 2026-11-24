@@ -5,7 +5,8 @@ const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
 const securityHeaders = require('./middleware/securityHeaders');
-const { usersDb, appDb, getContentDb } = require('./db/connection');
+const { usersDb, appDb, getContentDb, closeDatabases } = require('./db/connection');
+const { apiLimiter } = require('./middleware/rateLimiter');
 const { authenticateSession } = require('./middleware/auth');
 const { seedAdmin } = require('./db/seed');
 const authRoutes = require('./routes/auth');
@@ -26,7 +27,7 @@ app.set('trust proxy', config.TRUST_PROXY);
 // Security headers & compression
 app.use(securityHeaders);
 app.use(compression());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 // Authenticate session cookie if present on any request
@@ -82,6 +83,7 @@ app.use('/api', (req, res, next) => {
 });
 
 // API Routes
+app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/tests', testsRoutes);
@@ -134,9 +136,26 @@ if (require.main === module) {
   seedAdmin()
     .catch((err) => console.error('Failed to auto-seed admin:', err))
     .finally(() => {
-      app.listen(config.PORT, config.HOST, () => {
+      const server = app.listen(config.PORT, config.HOST, () => {
         console.log(`Server listening on http://${config.HOST}:${config.PORT} [${config.NODE_ENV}]`);
       });
+      server.keepAliveTimeout = 65 * 1000; // > proxy idle timeout to avoid 502s
+      server.headersTimeout = 66 * 1000;
+
+      // Graceful shutdown: stop accepting, flush WAL, close DBs
+      let shuttingDown = false;
+      const shutdown = (signal) => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        console.log(`${signal} received, shutting down gracefully...`);
+        server.close(() => {
+          closeDatabases();
+          process.exit(0);
+        });
+        setTimeout(() => { closeDatabases(); process.exit(1); }, 10000).unref();
+      };
+      process.on('SIGTERM', () => shutdown('SIGTERM'));
+      process.on('SIGINT', () => shutdown('SIGINT'));
     });
 }
 
