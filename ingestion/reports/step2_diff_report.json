@@ -1,0 +1,367 @@
+{
+  "modified_files": [
+    {
+      "path": "DEPLOYMENT_GUIDE.md",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 23:00",
+      "beginner_time": "2026-11-19 21:19",
+      "deploy_size": 16628,
+      "beginner_size": 14843,
+      "summary": "+44/-15 lines (## 0. FASTEST PATH: Docker Deployment (recommended) | Everyt)"
+    },
+    {
+      "path": "client/index.html",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:56",
+      "beginner_time": "2026-11-19 23:50",
+      "deploy_size": 952,
+      "beginner_size": 847,
+      "summary": "+2/-0 lines (<meta name=\"theme-color\" content=\"#faf9f5\" /> | <meta name=\")"
+    },
+    {
+      "path": "client/package-lock.json",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:48",
+      "beginner_time": "2026-11-19 23:00",
+      "deploy_size": 60294,
+      "beginner_size": 60174,
+      "summary": "+6/-0 lines (\"peer\": true, | \"peer\": true,)"
+    },
+    {
+      "path": "client/src/App.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:56",
+      "beginner_time": "2026-11-20 09:41",
+      "deploy_size": 13981,
+      "beginner_size": 13553,
+      "summary": "+12/-10 lines (import React, { useState, useEffect } from 'react'; | import)"
+    },
+    {
+      "path": "client/src/components/ErrorBoundary.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 22:25",
+      "deploy_size": 3664,
+      "beginner_size": 3664,
+      "summary": "+2/-2 lines (color: '#0f172a', | color: '#1f1e1d',)"
+    },
+    {
+      "path": "client/src/components/InstructionsModal.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-20 00:06",
+      "deploy_size": 12399,
+      "beginner_size": 12399,
+      "summary": "+18/-18 lines (<i className=\"fa-solid fa-file-signature\" style={{ fontSize:)"
+    },
+    {
+      "path": "client/src/components/SubmitConfirmModal.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-20 00:09",
+      "deploy_size": 7920,
+      "beginner_size": 7920,
+      "summary": "+1/-1 lines (<i className=\"fa-solid fa-clipboard-check\" style={{ fontSize)"
+    },
+    {
+      "path": "client/src/components/TestCard.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 18:06",
+      "deploy_size": 8288,
+      "beginner_size": 8288,
+      "summary": "+17/-17 lines (border: '1px solid #e5e7eb', | border: '1px solid #e8e6dc',)"
+    },
+    {
+      "path": "client/src/components/Toast.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 22:25",
+      "deploy_size": 1961,
+      "beginner_size": 1961,
+      "summary": "+2/-2 lines (const bgColor = isError ? '#fef2f2' : isSuccess ? '#f0fdf4' )"
+    },
+    {
+      "path": "client/src/index.css",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:45",
+      "beginner_time": "2026-11-20 09:44",
+      "deploy_size": 12541,
+      "beginner_size": 12100,
+      "summary": "+63/-46 lines (--font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotyp)"
+    },
+    {
+      "path": "client/src/pages/AdminDashboardPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 19:45",
+      "deploy_size": 16738,
+      "beginner_size": 16738,
+      "summary": "+40/-40 lines (<i className=\"fa-solid fa-spinner fa-spin\" style={{ fontSize)"
+    },
+    {
+      "path": "client/src/pages/AdminSectionalTimingPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-20 09:40",
+      "deploy_size": 21740,
+      "beginner_size": 21740,
+      "summary": "+3/-3 lines (<i className=\"fa-solid fa-stopwatch-20\" style={{ color: '#25)"
+    },
+    {
+      "path": "client/src/pages/AdminUsersPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 23:54",
+      "deploy_size": 27611,
+      "beginner_size": 27611,
+      "summary": "+38/-38 lines (<h2 style={{ margin: '0.5rem 0 0.25rem 0', color: '#111827' )"
+    },
+    {
+      "path": "client/src/pages/AnalyticsPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 20:21",
+      "deploy_size": 44714,
+      "beginner_size": 44714,
+      "summary": "+90/-90 lines (<i className=\"fa-solid fa-spinner fa-spin\" style={{ fontSize)"
+    },
+    {
+      "path": "client/src/pages/AttemptsHistoryPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 19:25",
+      "deploy_size": 12521,
+      "beginner_size": 12521,
+      "summary": "+34/-34 lines (<i className=\"fa-solid fa-spinner fa-spin\" style={{ fontSize)"
+    },
+    {
+      "path": "client/src/pages/BookmarksPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 19:35",
+      "deploy_size": 13612,
+      "beginner_size": 13612,
+      "summary": "+32/-32 lines (<i className=\"fa-solid fa-spinner fa-spin\" style={{ fontSize)"
+    },
+    {
+      "path": "client/src/pages/ChangePasswordPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 17:44",
+      "deploy_size": 8212,
+      "beginner_size": 8212,
+      "summary": "+10/-10 lines (border: '1px solid #e5e7eb', | border: '1px solid #e8e6dc',)"
+    },
+    {
+      "path": "client/src/pages/LibraryPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 18:06",
+      "deploy_size": 15985,
+      "beginner_size": 15985,
+      "summary": "+27/-27 lines (<span style={{ fontSize: '0.85rem', color: showHidden ? '#b9)"
+    },
+    {
+      "path": "client/src/pages/LoginPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-19 22:34",
+      "deploy_size": 6522,
+      "beginner_size": 6522,
+      "summary": "+13/-13 lines (<i className=\"fa-solid fa-graduation-cap\" style={{ fontSize:)"
+    },
+    {
+      "path": "client/src/pages/ResultPage.jsx",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:44",
+      "beginner_time": "2026-11-20 09:57",
+      "deploy_size": 51288,
+      "beginner_size": 51288,
+      "summary": "+25/-25 lines (<i className=\"fa-solid fa-spinner fa-spin\" style={{ fontSize)"
+    },
+    {
+      "path": "deploy/mocktest.service",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:58",
+      "beginner_time": "2026-11-19 20:29",
+      "deploy_size": 786,
+      "beginner_size": 794,
+      "summary": "+5/-4 lines (# Execution with memory limit for 1 GB RAM shapes (limits he)"
+    },
+    {
+      "path": "server/src/config.js",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:56",
+      "beginner_time": "2026-11-19 21:16",
+      "deploy_size": 1949,
+      "beginner_size": 1629,
+      "summary": "+7/-0 lines (); | })"
+    },
+    {
+      "path": "server/src/db/connection.js",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:56",
+      "beginner_time": "2026-11-20 09:27",
+      "deploy_size": 6565,
+      "beginner_size": 5689,
+      "summary": "+19/-0 lines (// Performance tuning (safe with WAL): wait on lock instead )"
+    },
+    {
+      "path": "server/src/index.js",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:58",
+      "beginner_time": "2026-11-19 22:54",
+      "deploy_size": 5252,
+      "beginner_size": 4428,
+      "summary": "+22/-3 lines (const { usersDb, appDb, getContentDb } = require('./db/conne)"
+    },
+    {
+      "path": "server/src/middleware/rateLimiter.js",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:58",
+      "beginner_time": "2026-11-19 17:34",
+      "deploy_size": 881,
+      "beginner_size": 818,
+      "summary": "+1/-1 lines (max: 120, // 120 req/min | max: 600, // 600 req/min per IP ()"
+    },
+    {
+      "path": "server/tests/auth.test.js",
+      "newer": "Deploy",
+      "deploy_time": "2026-11-20 22:58",
+      "beginner_time": "2026-11-19 21:18",
+      "deploy_size": 17859,
+      "beginner_size": 17437,
+      "summary": "+8/-1 lines (execSync(`\"${nodeExe}\" -e \"process.env.NODE_ENV='production')"
+    }
+  ],
+  "only_in_deploy": [
+    [
+      ".dockerignore",
+      "2026-11-20 22:56",
+      220
+    ],
+    [
+      "DEPLOYMENT_VERIFY.md",
+      "2026-11-20 23:06",
+      10843
+    ],
+    [
+      "Dockerfile",
+      "2026-11-20 22:56",
+      1684
+    ],
+    [
+      "deploy/Caddyfile.docker",
+      "2026-11-20 22:56",
+      672
+    ],
+    [
+      "deploy/docker.env.example",
+      "2026-11-20 22:56",
+      479
+    ],
+    [
+      "docker-compose.yml",
+      "2026-11-20 22:56",
+      1294
+    ],
+    [
+      "index.css",
+      "2026-11-20 22:45",
+      410
+    ],
+    [
+      "ingestion/reports/rbe_audit_report.json",
+      "2026-11-24 10:38",
+      464874
+    ],
+    [
+      "ingestion/reports/rbe_host_probe_results.json",
+      "2026-11-24 11:02",
+      619
+    ],
+    [
+      "scripts/audit_rbe.py",
+      "2026-11-24 10:35",
+      2980
+    ],
+    [
+      "scripts/audit_rbe_comprehensive.py",
+      "2026-11-24 10:38",
+      14521
+    ],
+    [
+      "scripts/check_defective_files.py",
+      "2026-11-24 10:41",
+      812
+    ],
+    [
+      "scripts/check_overlap.py",
+      "2026-11-24 10:39",
+      2035
+    ],
+    [
+      "scripts/check_rbe_durations.py",
+      "2026-11-24 10:39",
+      840
+    ],
+    [
+      "scripts/detailed_diff.py",
+      "2026-11-24 11:22",
+      4919
+    ],
+    [
+      "scripts/fast_backup.py",
+      "2026-11-24 11:11",
+      1627
+    ],
+    [
+      "scripts/inspect_bilingual.py",
+      "2026-11-24 11:04",
+      2688
+    ],
+    [
+      "scripts/inspect_empty_rbe.py",
+      "2026-11-24 10:37",
+      848
+    ],
+    [
+      "scripts/inspect_representatives.py",
+      "2026-11-24 10:39",
+      2243
+    ],
+    [
+      "scripts/make_safety_backups.py",
+      "2026-11-24 11:09",
+      1377
+    ],
+    [
+      "scripts/probe_rbe_hosts.py",
+      "2026-11-24 11:01",
+      3395
+    ]
+  ],
+  "only_in_beginner": [],
+  "git_frontend_diff": [
+    "M\tclient/index.html",
+    "M\tclient/package-lock.json",
+    "M\tclient/src/App.jsx",
+    "M\tclient/src/components/ErrorBoundary.jsx",
+    "M\tclient/src/components/InstructionsModal.jsx",
+    "M\tclient/src/components/SubmitConfirmModal.jsx",
+    "M\tclient/src/components/TestCard.jsx",
+    "M\tclient/src/components/Toast.jsx",
+    "M\tclient/src/index.css",
+    "M\tclient/src/pages/AdminDashboardPage.jsx",
+    "M\tclient/src/pages/AdminSectionalTimingPage.jsx",
+    "M\tclient/src/pages/AdminUsersPage.jsx",
+    "M\tclient/src/pages/AnalyticsPage.jsx",
+    "M\tclient/src/pages/AttemptsHistoryPage.jsx",
+    "M\tclient/src/pages/BookmarksPage.jsx",
+    "M\tclient/src/pages/ChangePasswordPage.jsx",
+    "M\tclient/src/pages/LibraryPage.jsx",
+    "M\tclient/src/pages/LoginPage.jsx",
+    "M\tclient/src/pages/ResultPage.jsx"
+  ]
+}

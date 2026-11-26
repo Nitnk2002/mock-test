@@ -1,0 +1,71 @@
+{
+  "static-appxdb-v2.akamai.net.in": {
+    "total_sampled": 50,
+    "stats": {
+      "200_ok": 50,
+      "403_forbidden": 0,
+      "404_not_found": 0,
+      "other_error": 0
+    },
+    "samples": [
+      [
+        "https://static-appxdb-v2.akamai.net.in/website/bulk_uploader",
+        200
+      ],
+      [
+        "https://static-appxdb-v2.akamai.net.in/website/bulk_uploader",
+        200
+      ],
+      [
+        "https://static-appxdb-v2.akamai.net.in/website/bulk_uploader",
+        200
+      ]
+    ]
+  },
+  "appx-db.akamai.net.in": {
+    "total_sampled": 50,
+    "stats": {
+      "200_ok": 50,
+      "403_forbidden": 0,
+      "404_not_found": 0,
+      "other_error": 0
+    },
+    "samples": [
+      [
+        "https://appx-db.akamai.net.in/bulk_uploader_images/170799063",
+        200
+      ],
+      [
+        "https://appx-db.akamai.net.in/bulk_uploader_images/172355332",
+        200
+      ],
+      [
+        "https://appx-db.akamai.net.in/bulk_uploader_images/171151935",
+        200
+      ]
+    ]
+  },
+  "appxcontent.kaxa.in": {
+    "total_sampled": 50,
+    "stats": {
+      "200_ok": 50,
+      "403_forbidden": 0,
+      "404_not_found": 0,
+      "other_error": 0
+    },
+    "samples": [
+      [
+        "https://appxcontent.kaxa.in/website/bulk_uploader_images/173",
+        200
+      ],
+      [
+        "https://appxcontent.kaxa.in/paperimages/1731933020_173193302",
+        200
+      ],
+      [
+        "https://appxcontent.kaxa.in/website/bulk_uploader_images/173",
+        200
+      ]
+    ]
+  }
+}

@@ -1,0 +1,1313 @@
+{
+  "mode": "apply",
+  "scope": "SSC CGL full",
+  "in_scope": 352,
+  "switched": 344,
+  "switched_by_category": {
+    "SSC CGL": 344
+  },
+  "skipped": {
+    "sections_source='unknown' (no real sections: single General section)": 8
+  },
+  "skipped_tests": [
+    {
+      "id": "OLIVEBOARD_434__mocks_wallah_cgl1_1",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_435__mocks_wallah_cgl1_2",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_436__mocks_wallah_cgl1_3",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_467__SSC_CGL_MOCKS_2025SSC_CGL_58",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_468__SSC_CGL_MOCKS_2025SSC_CGL_59",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_469__SSC_CGL_MOCKS_2025SSC_CGL_60",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_470__SSC_CGL_MOCKS_2025SSC_CGL_61",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    },
+    {
+      "id": "OLIVEBOARD_471__SSC_CGL_MOCKS_2025SSC_CGL_62",
+      "category": "SSC CGL",
+      "sections_source": "unknown",
+      "reason": "sections_source='unknown' (no real sections: single General section)"
+    }
+  ],
+  "override_matches": [
+    {
+      "id": "OLIVEBOARD_100_CGL_Tier-2_Mock14",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_101_CGL_Tier-2_Mock15",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_102_CGL_Tier-2_Mock16",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_103_CGL_Tier-2_Mock17",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_104_CGL_Tier-2_Mock18",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_108_CGL_Tier-2_Mock19",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_111_OLIVEBOARD_CGL_2025_T-2_MOCK_-1",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_113_OLIVEBOARD_CGL_2025_T-2_MOCK_-3",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_114_OLIVEBOARD_CGL_2025_T-2_MOCK_-4",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_115_OLIVEBOARD_CGL_2025_T-2_MOCK_-5",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_116_OLIVEBOARD_CGL_2025_T-2_MOCK_-6",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_117_OLIVEBOARD_CGL_2025_T-2_MOCK_-7",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_118_OLIVEBOARD_CGL_2025_T-2_MOCK_-8",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_119_OLIVEBOARD_CGL_2025_T-2_MOCK_-9",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_120_OLIVEBOARD_CGL_2025_T-2_MOCK_-10",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_121_OLIVEBOARD_CGL_2025_T-2_MOCK_-11",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_122_OLIVEBOARD_CGL_2025_T-2_MOCK_-12",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_123_OLIVEBOARD_CGL_2025_T-2_MOCK_-13",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_124_OLIVEBOARD_CGL_2025_T-2_MOCK_-14",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_125_OLIVEBOARD_CGL_2025_T-2_MOCK_-15",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_126_OLIVEBOARD_CGL_2025_T-2_MOCK_-16",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_127_OLIVEBOARD_CGL_2025_T-2_MOCK_-17",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_128_OLIVEBOARD_CGL_2025_T-2_MOCK_-18",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_129_OLIVEBOARD_CGL_2025_T-2_MOCK_-19",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_130_OLIVEBOARD_CGL_2025_T-2_MOCK_-20",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_131_OLIVEBOARD_CGL_2025_T-2_MOCK_-21",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_132_OLIVEBOARD_CGL_2025_T-2_MOCK_-22",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_133_OLIVEBOARD_CGL_2025_T-2_MOCK_-23",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_134_OLIVEBOARD_CGL_2025_T-2_MOCK_-24",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_135_OLIVEBOARD_CGL_2025_T-2_MOCK_-25",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_136_OLIVEBOARD_CGL_2025_T-2_MOCK_-26",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_137_OLIVEBOARD_CGL_2025_T-2_MOCK_-27",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_143_OLIVEBOARD_CGL_2025_T-2_MOCK_-28",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_144_OLIVEBOARD_CGL_2025_T-2_MOCK_-29",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_145_OLIVEBOARD_CGL_2025_T-2_MOCK_-30",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_391__mocks_wallah_free_SSC_CGL_2025_Tier_II_31_31_20260110_165502_915601",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_392__mocks_wallah_free_SSC_CGL_2025_Tier_II_32_32_20260110_165510_325098",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_393__mocks_wallah_free_SSC_CGL_2025_Tier_II_33_33_20260110_165517_575497",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_394__mocks_wallah_free_SSC_CGL_2025_Tier_II_34_34_20260110_165524_384882",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_395__mocks_wallah_free_SSC_CGL_2025_Tier_II_35_35_20260110_165531_658274",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_396__mocks_wallah_free_SSC_CGL_2025_Tier_II_36_36_20260110_165538_759348",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_397__mocks_wallah_free_SSC_CGL_2025_Tier_II_37_37_20260110_165545_780371",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_398__mocks_wallah_free_SSC_CGL_2025_Tier_II_38_38_20260110_165552_727403",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_399__mocks_wallah_free_SSC_CGL_2025_Tier_II_39_39_20260110_165559_783463",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_400__mocks_wallah_free_SSC_CGL_2025_Tier_II_40_40_20260110_165607_067123",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_401__mocks_wallah_free_SSC_CGL_2025_Tier_II_41_41_20260110_165614_413420",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_402__mocks_wallah_free_SSC_CGL_2025_Tier_II_42_42_20260110_165621_576935",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_403__mocks_wallah_free_SSC_CGL_2025_Tier_II_43_43_20260110_165628_905098",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_404__mocks_wallah_free_SSC_CGL_2025_Tier_II_44_44_20260110_165636_146849",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_405__mocks_wallah_free_SSC_CGL_2025_Tier_II_45_45_20260110_165643_263614",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_406__mocks_wallah_free_SSC_CGL_2025_Tier_II_46_46_20260110_165650_772037",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_407__mocks_wallah_free_SSC_CGL_2025_Tier_II_47_47_20260110_165657_827764",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_408__mocks_wallah_free_SSC_CGL_2025_Tier_II_48_48_20260110_165705_290305",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_409__mocks_wallah_free_SSC_CGL_2025_Tier_II_49_49_20260110_165712_820037",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_410__mocks_wallah_free_SSC_CGL_2025_Tier_II_50_50_20260110_165719_789263",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_411__mocks_wallah_free_SSC_CGL_2025_Tier_II_51_51_20260110_165726_737366",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_412__mocks_wallah_free_SSC_CGL_2025_Tier_II_52_52_20260110_165734_039650",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_413__mocks_wallah_free_SSC_CGL_2025_Tier_II_53_53_20260110_165741_099315",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_414__mocks_wallah_free_SSC_CGL_2025_Tier_II_54_54_20260110_165748_174283",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_415__mocks_wallah_free_SSC_CGL_2025_Tier_II_55_55_20260110_165755_376340",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_416__mocks_wallah_free_SSC_CGL_2025_Tier_II_56_56_20260110_165802_331787",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_417__mocks_wallah_free_SSC_CGL_2025_Tier_II_57_57_20260110_165809_392794",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_418__mocks_wallah_free_SSC_CGL_2025_Tier_II_58_58_20260110_165816_603523",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_419__mocks_wallah_free_SSC_CGL_2025_Tier_II_59_59_20260110_165823_443976",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_420__mocks_wallah_free_SSC_CGL_2025_Tier_II_60_60_20260110_165830_743001",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_421__mocks_wallah_free_SSC_CGL_2025_Tier_II_61_61_20260110_165837_635300",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_422__mocks_wallah_free_SSC_CGL_2025_Tier_II_62_62_20260110_165844_705785",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_423__mocks_wallah_free_SSC_CGL_2025_Tier_II_63_63_20260110_165851_966856",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_424__mocks_wallah_free_SSC_CGL_2025_Tier_II_64_64_20260110_165859_264857",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_425__mocks_wallah_free_SSC_CGL_2025_Tier_II_65_65_20260110_165906_690038",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_426__mocks_wallah_free_SSC_CGL_2025_Tier_II_66_66_20260110_165913_746269",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_427__mocks_wallah_free_SSC_CGL_2025_Tier_II_67_67_20260110_165920_806589",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_428__mocks_wallah_free_SSC_CGL_2025_Tier_II_68_68_20260110_165928_004298",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_429__mocks_wallah_free_SSC_CGL_2025_Tier_II_69_69_20260110_165935_038972",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_430__mocks_wallah_free_SSC_CGL_2025_Tier_II_70_70_20260110_165942_118572",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_431__mocks_wallah_free_SSC_CGL_2025_Tier_II_71_71_20260110_165949_057386",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_79_CGL_Tier-2_Mock1",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_80_CGL_Tier-2_Mock2",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_81_CGL_Tier-2_Mock3",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_82_CGL_Tier-2_Mock4",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_83_CGL_Tier-2_Mock5",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_84_CGL_Tier-2_Mock6",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_85_CGL_Tier-2_Mock7",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_86_CGL_Tier-2_Mock8",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_90_CGL_Tier-2_Mock9",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_96_CGL_Tier-2_Mock10",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_97_CGL_Tier-2_Mock11",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_98_CGL_Tier-2_Mock12",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    },
+    {
+      "id": "OLIVEBOARD_99_CGL_Tier-2_Mock13",
+      "rule": "SSC CGL Tier-2 Paper-I (5-module layout: 30m Maths, 30m Reasoning, 39m English, 21m GA, 15m Computer = 135m)",
+      "minutes": [
+        30,
+        30,
+        39,
+        21,
+        15
+      ],
+      "total_changed_from": null
+    }
+  ],
+  "samples": [
+    {
+      "id": "OLIVEBOARD_10__SSC_CGL_MOCKS_2025_SSC_CGL4",
+      "title": "SSC CGL MOCKS 2025 SSC CGL4",
+      "total_seconds": 3600,
+      "source": "default_proportional",
+      "sections": [
+        {
+          "name": "PART A",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "PART B",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "PART C",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "PART D",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "OLIVEBOARD_1134__the_solvers_SSC_CGL_2026_Sectional_Timing_Tier_I_1_1_20260522_175832",
+      "title": "SSC CGL 2026 Sectional Timing Tier I 1",
+      "total_seconds": 3600,
+      "source": "default_proportional",
+      "sections": [
+        {
+          "name": "LR",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "GA",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "QA",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "EL",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "OLIVEBOARD_1135__the_solvers_SSC_CGL_2026_Sectional_Timing_Tier_I_2_2_20260522_175836",
+      "title": "SSC CGL 2026 Sectional Timing Tier I 2",
+      "total_seconds": 3600,
+      "source": "default_proportional",
+      "sections": [
+        {
+          "name": "LR",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "GA",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "QA",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        },
+        {
+          "name": "EL",
+          "playable_questions": 25,
+          "seconds": 900,
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "OLIVEBOARD_100_CGL_Tier-2_Mock14",
+      "title": "CGL Tier-2 Mock14",
+      "total_seconds": 8100,
+      "source": "override_table",
+      "sections": [
+        {
+          "name": "Section 1: Mathematical Abilities",
+          "playable_questions": 30,
+          "seconds": 1800,
+          "minutes": 30
+        },
+        {
+          "name": "Section 2: Reasoning and General Intelligence",
+          "playable_questions": 30,
+          "seconds": 1800,
+          "minutes": 30
+        },
+        {
+          "name": "Section 3: English Language and Comprehension",
+          "playable_questions": 45,
+          "seconds": 2340,
+          "minutes": 39
+        },
+        {
+          "name": "Section 4: General Awareness",
+          "playable_questions": 25,
+          "seconds": 1260,
+          "minutes": 21
+        },
+        {
+          "name": "Section 5: Computer Knowledge Module",
+          "playable_questions": 20,
+          "seconds": 900,
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "OLIVEBOARD_101_CGL_Tier-2_Mock15",
+      "title": "CGL Tier-2 Mock15",
+      "total_seconds": 8100,
+      "source": "override_table",
+      "sections": [
+        {
+          "name": "Section 1: Mathematical Abilities",
+          "playable_questions": 30,
+          "seconds": 1800,
+          "minutes": 30
+        },
+        {
+          "name": "Section 2: Reasoning and General Intelligence",
+          "playable_questions": 30,
+          "seconds": 1800,
+          "minutes": 30
+        },
+        {
+          "name": "Section 3: English Language and Comprehension",
+          "playable_questions": 45,
+          "seconds": 2340,
+          "minutes": 39
+        },
+        {
+          "name": "Section 4: General Awareness",
+          "playable_questions": 25,
+          "seconds": 1260,
+          "minutes": 21
+        },
+        {
+          "name": "Section 5: Computer Knowledge Module",
+          "playable_questions": 20,
+          "seconds": 900,
+          "minutes": 15
+        }
+      ]
+    }
+  ],
+  "already_sectional_before": 344,
+  "admin_overrides_in_scope": [
+    {
+      "test_id": "OLIVEBOARD_100_CGL_Tier-2_Mock14",
+      "timing_mode": "sectional"
+    }
+  ]
+}
